@@ -12,9 +12,10 @@ platform debug statistics at boot.
 - Product: FM1 Foundation
 - `fm1-base` revision: `4860f8cd8ae671a8f69cccf279fbc1c2dc475680`
 - Workflow: `foundation-native-probe`
-- Diagnostic workflow run: to be attached
+- Diagnostic workflow run: https://github.com/BridgeTech-Agent-Lab/fm1-firmware/actions/runs/50541282558
 - Package SHA-256: to be attached
-- Foundation DEV ID: to be attached
+- Foundation DEV ID: `g2d03a1a2`
+- Package identity: `FM-1_726600`
 - FM-1 model: FM-1; exact hardware revision not recorded
 - Flash JEDEC ID: not recorded
 - Measurement duration: 15 minutes
@@ -39,6 +40,7 @@ stat 3/3 seq 3 up 0:15 [periodic,on] boots 1 crashes 0 late 0 maxus 529 gap 2033
 
 ## Status
 
-The runtime result is healthy for this tested 15-minute session. The record is
-not yet complete as release provenance because the diagnostic workflow URL,
-package SHA-256, DEV ID, and flash JEDEC ID still need to be attached.
+The runtime result is healthy for this tested 15-minute session. The workflow
+URL, package identity, and DEV ID are now recorded. The package SHA-256 and
+flash JEDEC ID still need to be attached from the downloaded artifact and the
+tested physical FM-1 respectively.
