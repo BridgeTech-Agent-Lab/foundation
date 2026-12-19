@@ -85,8 +85,8 @@ are intentionally separate from product-specific sound design and UI.
 - [x] Add a target resource and callback budget gate. `sizes.json` is checked
   against product-owned flash/RAM/pool/RAM-text budgets, unsafe callback
   operations and unbounded loop growth are rejected statically, and the
-  remaining hardware timing measurement is explicitly identified as a bench
-  task.
+  remaining hardware timing measurement is defined by
+  `docs/fm1-target-performance-measurement.md` and remains a bench task.
 
 ## Reusable modulation
 
