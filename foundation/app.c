@@ -711,6 +711,9 @@ void app_init(void)
     voice.note_source = FM_NOTE_SOURCE_COUNT;
     foundation_lfo_init();
     foundation_input_init();
+#ifdef FM1B_DBGSTATS
+    plat_stats_enable(1);
+#endif
 }
 
 static uint32_t foundation_pitch_increment(void)
