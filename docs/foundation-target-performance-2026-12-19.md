@@ -17,7 +17,7 @@ platform debug statistics at boot.
 - Foundation DEV ID: `g2d03a1a2`
 - Package identity: `FM-1_726600`
 - FM-1 model: FM-1; exact hardware revision not recorded
-- Flash JEDEC ID: not recorded
+- Flash JEDEC ID: `0x856014` (older Puya flash)
 - Measurement duration: 15 minutes
 
 ## Raw platform record
@@ -40,7 +40,5 @@ stat 3/3 seq 3 up 0:15 [periodic,on] boots 1 crashes 0 late 0 maxus 529 gap 2033
 
 ## Status
 
-The runtime result is healthy for this tested 15-minute session. The workflow
-URL, package identity, and DEV ID are now recorded. The package SHA-256 and
-flash JEDEC ID still need to be attached from the downloaded artifact and the
-tested physical FM-1 respectively.
+The runtime result is healthy for this tested 15-minute session. Workflow,
+package, identity, build, device, and flash provenance are now recorded.
