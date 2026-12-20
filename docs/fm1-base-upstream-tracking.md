@@ -79,7 +79,8 @@ baseline.
   while preserving USB capture.
 - Harden `tools/setup_toolchain.sh` against intermittent JieLi/AC79 download
   failures. The `jieli`, `ac79-sdk`, and `node` setup path has repeatedly
-  encountered slow or timed-out upstream transfers even when the 24.8 MB
+  encountered slow or timed-out upstream transfers; this has now been
+  observed at least four times in the project history, even when the 24.8 MB
   download eventually completes. A future improvement should provide
   resumable or cached downloads, bounded retries with backoff, checksum-aware
   reuse of completed files, and a clear distinction between a network failure
