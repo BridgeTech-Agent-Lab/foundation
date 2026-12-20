@@ -1,0 +1,107 @@
+# Foundation and product maturity audit
+
+Audit baseline: Foundation commit
+`3fdb12cd7b8173340a291fd5d29ac4e9a608d68d`, with the native
+FM-1 packaging path pinned to `fm1-base` commit
+`4860f8cd8ae671a8f69cccf279fbc1c2dc475680`.
+
+This audit records whether Foundation, NRDLR, BoarO, and Laboratory are ready
+for continued controlled development. It is not a claim that every
+experimental feature is finished or that external services such as Firmware
+Hub have completed their own indexing.
+
+## Status legend
+
+- **Green** — the contract or validation item is complete for the current
+  scope.
+- **Amber** — usable and controlled, but a known technical or external item
+  remains open.
+- **Deferred** — intentionally not part of this maturity gate.
+
+## Shared Foundation baseline
+
+| Area | Status | Evidence or boundary |
+| --- | --- | --- |
+| Product starter | Green | `tools/create_native_product.py` generates the shared framework, workflows, provenance files, and conformance record. |
+| Inheritance contract | Green | `tools/check_foundation_inheritance.py` validates snapshot SHA, framework inventory, workflow integration, licenses, and conformance markers. |
+| New-product CI enforcement | Green | The generated native workflow runs the inheritance check before target setup and build. Foundation CI validates the generated starter. |
+| Existing-product retrofit | Green | NRDLR, BoarO, and Laboratory each carry a snapshot, conformance record, validator, and workflow check. |
+| Target/resource safety | Green | Target arithmetic, resource-budget, and callback-safety checks are part of the Foundation/product workflows. |
+| 0x856014 hardware | Green | Existing Foundation target validation is recorded for the known Puya variant. |
+| 0xB36014 hardware | Deferred | A separate hardware unit and validation record are still pending. |
+| Bluetooth | Deferred | Reserved for a future Foundation generation. |
+
+The inheritance rule does not require every product to consume every Foundation
+service. Each product records its copied framework subset and intentional
+omissions. Existing products do not silently follow Foundation `main`.
+
+## Product snapshots and validation
+
+| Product | Foundation snapshot | Contract check | Native validation | Hardware baseline | Browser/release baseline | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| NRDLR | `549c90fdc969e51080531aef29444e6c0baafdb0` | Pass | Pass, including host smoke and audio evidence | Current v1.0.3 behavior tested successfully | v1.0.3 install tested successfully | Amber |
+| BoarO | `29c3edb415be40c3c9dcabfcea2a5ca187130732` | Pass | Pass after full-SHA workflow correction | Current v1.1.1 behavior tested successfully | v1.1.1 install tested successfully | Amber |
+| Laboratory | `1ebfc2cdd263517250e5b6365d2fad80ef5f3ce8` | Pass | Pass, including generator, USB, measurement, scope, and DEV paths | Generator and USB/scope paths tested successfully | No public release baseline yet | Amber |
+
+The three local inheritance validators pass against the checked-in snapshots
+and workflows. The retrofit changed provenance and pre-build validation only;
+it did not change product audio, controls, or page behavior, so it does not
+require a new hardware flash by itself.
+
+## Remaining product work
+
+### NRDLR
+
+- Diagnose the contained eighth-part stereo buzz with stereo WAV and
+  oscilloscope evidence before removing the seven-part stereo containment.
+- Resolve the minor display interaction issue observed when all LFOs are active
+  while changing parts.
+- Perform the formal target timing/resource measurement using the NRDLR-specific
+  measurement contract.
+- Firmware Hub indexing remains an external follow-up; repository metadata,
+  release assets, identity, and browser installation are not the same as Hub
+  catalog acceptance.
+
+### BoarO
+
+- Refine Bass Balls Response and Distortion behavior against the physical pedal
+  or reference recordings.
+- Refine Germanium OD Gain, Bias, and Volts behavior against reference
+  measurements and recordings.
+- Keep those changes grouped into a meaningful release rather than cosmetic
+  micro-releases.
+- Firmware Hub indexing remains an external follow-up.
+
+### Laboratory
+
+- Continue the function-generator and two-channel Left/Right oscilloscope
+  work.
+- Add the reusable FX test routing and measurement views when the experiment
+  contract is ready.
+- Establish a public release/browser-install baseline after the instrument
+  contract stabilizes.
+- Keep calibrated DC/CV output explicitly outside the current FM-1 scope.
+
+## Foundation work remaining
+
+- Harden toolchain acquisition against transient upstream mirror failures with
+  bounded retries, caching, and unchanged provenance checks.
+- Consider promoting the elapsed-time ARP service fully into Foundation only
+  when its timing contract is finalized for all consumers.
+- Add product-owned LFO modulation-route conventions when a product requires
+  them; the LFO engine itself is already reusable.
+
+## Maturity decision
+
+Foundation is mature enough to serve as the controlled base for current
+product work. NRDLR and BoarO are mature enough for refinement releases, and
+Laboratory is mature enough for measurement and effect experiments. The
+overall program remains **Amber** because the known audio-modeling work,
+Laboratory release baseline, 0xB36014 validation, and Firmware Hub indexing
+are not complete.
+
+No new synth should be bootstrapped until the Amber items are either resolved
+or explicitly accepted as product-specific deferrals. Foundation Library is
+outside this inheritance contract: it is a reusable effect catalog/library,
+not an FM-1 product interface. Its future maturity gate should cover effect
+module contracts, catalog metadata, and Laboratory validation instead.

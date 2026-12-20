@@ -146,6 +146,7 @@ compatibility and recovery records belong with the product repository.
 | [`docs/fm1-native-foundation.md`](docs/fm1-native-foundation.md) | Foundation scope and validation contract |
 | [`docs/extending-foundation.md`](docs/extending-foundation.md) | Guidance for future instruments |
 | [`docs/foundation-todo.md`](docs/foundation-todo.md) | Reusable-work backlog from Foundation and product integrations |
+| [`docs/foundation-maturity-audit.md`](docs/foundation-maturity-audit.md) | Current Foundation and product readiness audit |
 | [`docs/policies/foundation-inheritance.md`](docs/policies/foundation-inheritance.md) | Mandatory Foundation bootstrap and snapshot policy |
 | [`docs/foundation-compatibility.md`](docs/foundation-compatibility.md) | Compatibility contract and validation boundary |
 | [`docs/foundation-compatibility.json`](docs/foundation-compatibility.json) | Machine-readable compatibility matrix |
