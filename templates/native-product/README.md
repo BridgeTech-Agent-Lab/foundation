@@ -26,6 +26,11 @@ The generated repository includes an MPL-2.0 `LICENSE` and a
 `THIRD_PARTY_NOTICES.md` file documenting the pinned `fm1-base` platform,
 recursive board support, and optional component obligations.
 
+It also includes `foundation.snapshot` and
+`docs/foundation-conformance.md`. Keep both files with the product: they
+record the exact Foundation commit and the boundary between inherited and
+product-owned behavior.
+
 Use `tools/create_native_product.py` from the Foundation repository to create
 a new product repository with this starter, the shared framework headers and
 tests, the touch-contract checker, and a configured native CI workflow.
@@ -42,6 +47,10 @@ The generated product owns:
 - `resource-budget.json` and `tools/check_target_budget.py`, which check the
   generated flash/RAM report and enforce the audio-callback safety contract;
 - the copied `framework/` services, runtime sources, and tests;
+- `foundation.snapshot` and `docs/foundation-conformance.md`, recording the
+  inherited Foundation commit and conformance boundary;
+- `tools/check_foundation_inheritance.py`, which validates the bootstrap
+  contract before the native build;
 - the native workflow under `.github/workflows/`.
 - `install.html`, a browser installer page with `${version}` release
   placeholders;

@@ -6,10 +6,12 @@ from __future__ import annotations
 import argparse
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 
 PINNED_BASE = "4860f8cd8ae671a8f69cccf279fbc1c2dc475680"
+FOUNDATION_REPOSITORY = "https://github.com/BridgeTech-Agent-Lab/foundation"
 TOKEN_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 
 
@@ -47,6 +49,15 @@ def main() -> None:
     root = Path(__file__).resolve().parents[1]
     template = root / "templates" / "native-product"
     output = args.output.resolve()
+    try:
+        foundation_commit = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            text=True,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SystemExit("could not determine the Foundation commit") from exc
+    if not re.fullmatch(r"[0-9a-f]{40}", foundation_commit):
+        raise SystemExit("Foundation checkout did not provide a full commit SHA")
     values = {
         "PRODUCT_SLUG": args.slug,
         "PRODUCT_DIR": args.slug,
@@ -55,6 +66,8 @@ def main() -> None:
         "PRODUCT_REPOSITORY": args.repository,
         "PRODUCT_LICENSE": args.license_name,
         "FM1_BASE_REF": PINNED_BASE,
+        "FOUNDATION_REPOSITORY": FOUNDATION_REPOSITORY,
+        "FOUNDATION_COMMIT": foundation_commit,
     }
 
     product_dir = output / args.slug
@@ -71,6 +84,19 @@ def main() -> None:
     app_header_path.write_text(app_header)
     copy_if_missing(template / "tests" / "basic.txt",
                     product_dir / "tests" / "basic.txt", args.force)
+
+    snapshot = replace_tokens(
+        (template / "foundation.snapshot").read_text(), values)
+    copy_if_missing(template / "foundation.snapshot",
+                    output / "foundation.snapshot", args.force)
+    (output / "foundation.snapshot").write_text(snapshot)
+
+    conformance = replace_tokens(
+        (template / "docs" / "foundation-conformance.md").read_text(),
+        values)
+    copy_if_missing(template / "docs" / "foundation-conformance.md",
+                    output / "docs" / "foundation-conformance.md", args.force)
+    (output / "docs" / "foundation-conformance.md").write_text(conformance)
 
     workflow = replace_tokens(
         (template / "native-probe.yml").read_text(), values)
@@ -142,6 +168,8 @@ def main() -> None:
                     tools_destination / "check_target_budget.py", args.force)
     copy_if_missing(root / "tools" / "check_target_budget_test.py",
                     tools_destination / "check_target_budget_test.py", args.force)
+    copy_if_missing(root / "tools" / "check_foundation_inheritance.py",
+                    tools_destination / "check_foundation_inheritance.py", args.force)
     copy_if_missing(root / "tools" / "release_preflight.py",
                     tools_destination / "release_preflight.py", args.force)
     copy_if_missing(root / "tools" / "deploy-web-assets.sh",

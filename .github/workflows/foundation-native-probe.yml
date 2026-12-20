@@ -17,7 +17,9 @@ on:
       - "tools/release_preflight.py"
       - "tools/create_native_product.py"
       - "tools/check_foundation_compatibility.py"
+      - "tools/check_foundation_inheritance.py"
       - "templates/native-product/**"
+      - "docs/policies/**"
       - "docs/foundation-compatibility.json"
       - "docs/foundation-compatibility.md"
       - "docs/extending-foundation.md"
@@ -121,6 +123,18 @@ jobs:
           test -s "$starter/THIRD_PARTY_NOTICES.md"
           grep -Fq '4860f8cd8ae671a8f69cccf279fbc1c2dc475680' \
             "$starter/THIRD_PARTY_NOTICES.md"
+          test -s "$starter/foundation.snapshot"
+          grep -Fq 'schema=1' "$starter/foundation.snapshot"
+          foundation_commit="$(git rev-parse HEAD)"
+          grep -Fq "commit=$foundation_commit" \
+            "$starter/foundation.snapshot"
+          test -s "$starter/docs/foundation-conformance.md"
+          test -s "$starter/tools/check_foundation_inheritance.py"
+          python3 tools/check_foundation_inheritance.py \
+            --root "$starter" \
+            --product-dir starter-check \
+            --workflow ".github/workflows/starter-check-native-probe.yml" \
+            --expected-commit "$foundation_commit"
           test -s "$starter/framework/touch.h"
           test -s "$starter/framework/cc.h"
           grep -Fq 'fm_midi_cc_route_value' "$starter/framework/cc.h"
