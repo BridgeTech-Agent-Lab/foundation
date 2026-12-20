@@ -1,183 +1,153 @@
 # FM-1 Native Instrument Foundation
 
-This repository contains the reusable native instrument foundation for the
-M-VAVE FM-1. It provides shared control, display, encoder, gesture, LED, MIDI,
-and persistence services, along with a small Foundation probe application used
-to validate those services on host and FM-1 hardware.
+Foundation is a reusable starting point for building native firmware for the
+M-VAVE FM-1.
+
+It provides the common infrastructure that every instrument needs—controls,
+encoders, buttons, LEDs, display pages, MIDI, input handling, persistence,
+assets, testing, and release packaging—so a new synth can spend its time on
+its sound and musical character.
 
 ![Foundation splash screen](foundation-splash.png)
 
-The Foundation is built through the native
-[`fm1-base`](https://github.com/charlesvestal/fm1-base) packaging path. It
-produces a complete native `.fwsc` package and does not transplant an
-application into the stock V16 package.
+## Why use Foundation?
 
-## Current Foundation baseline
+Starting an FM-1 firmware project from scratch means solving the same
+platform problems repeatedly:
 
-The current Foundation includes:
+- How should the seven encoders accelerate?
+- How do pages open and close consistently?
+- Which button exits a page?
+- How should MIDI, keybed input, panic, and note release interact?
+- How do assets, package identity, checksums, and browser installation work?
+- How can a product be tested before flashing hardware?
 
-- native package generation from the pinned `fm1-base` revision;
-- the seven-encoder control and acceleration services;
-- gesture routing, soft-takeover support, MIDI channel and note-range policy,
-  and MIDI panic handling;
-- normalized MIDI note events and a source-independent keybed/MIDI ownership
-  tracker for duplicate notes, overlapping sources, release ordering, and
-  product-selected gate or pitch policy;
-- a callback-driven input pump that combines touch edge detection, retained
-  key mappings, MIDI source policy, realtime/CC dispatch, and panic recovery;
-- a `-4…+4` onboard-keybed transpose range while retaining full `0–127`
-  external-MIDI acceptance;
-- display redraw/signature infrastructure with a full 240×240 canvas;
-- a 240×240 raster Foundation splash screen shown for three seconds at boot,
-  with a centered generated `VERSION: DEV` or release-version label;
-- a manifest-driven raster asset pipeline with deterministic generated headers
-  and compressed-byte budgets;
-- a reusable release preflight for package identity, manifest metadata,
-  checksums, and exact candidate handoff structure;
-- a declared resource-budget gate for flash, RAM, pool, RAM-text, and the
-  static audio-callback timing/safety contract;
-- composited button/key LED services;
-- latest non-panic MIDI CC number/value diagnostics on the Foundation DEV screen;
-- a reusable, audio-neutral FX management shell with registered effect slots,
-  FX entry/page cycling, HOME exit, SELECT effect bypass, and K1–K4 parameter
+Foundation provides tested answers to those questions. Your product still owns
+its oscillator, voice, filter, effects, presets, and musical interface, but
+the surrounding infrastructure starts from a known, reusable baseline.
+
+Foundation services are optional at the product level. A synth can use the
+MIDI page without using the arpeggiator, or use the FX shell without adopting
+Foundation's LFO service.
+
+## What is included?
+
+The shared framework/ directory contains reusable services for:
+
+- seven-encoder controls and acceleration;
+- touch/keybed input, MIDI input, note ownership, panic, and gate tracking;
+- display state, page families, page indicators, Credits, MIDI, FX, and stub
+  page renderers;
+- button and key LED composition;
+- MIDI source selection, clock handling, CC monitoring, and optional CC
   routing;
-- a descriptor-based short-page router: GLO cycles the three Foundation MIDI
-  pages, FX opens its page, the active entry button remains lit, HOME exits,
-  and declared octave/ARP performance controls remain available on short
-  pages, with range-based directional LED availability levels;
-- a higher-level page controller that centralizes short-page routing, declared
-  exit handling, performance-button availability, and active-page LED
-  composition, plus reusable family position/count metadata for `current/total`
-  page indicators;
-- callback-driven standard renderers for Credits, MIDI, FX, and inert stub
-  pages, with product-owned typography/color bridges, optional decoration, and
-  consistent multi-page family indicators. Stub pages use their declared
-  family name as the title rather than a generic placeholder;
-- inert two-page stub families for EDIT, ENV, LFO, SAVE, REC, and SEQ so new
-  products can exercise the complete short-page routing contract;
-- a reusable MIDI input-source policy with ALL, OFF, USB, and TRS/MIDI modes;
-  Bluetooth remains intentionally deferred to a future Foundation generation;
-- an optional absolute MIDI CC-to-control router. Products declare their CC
-  map and retain ownership of applying values, dirty-state tracking, and
-  persistence;
-- a fixed-point LFO service with up to 16 product-selected slots, five
-  waveforms, free-running rate, depth, offset, polarity, reset, retrigger,
-  and note-triggered delay support;
-- an optional normalized LFO control layer mapping product-owned 7-bit values
-  to rate, depth, offset, delay, waveform, enable, polarity, and retrigger;
-- a two-slot LFO reference integration: LFO 1 modulates oscillator pitch and
-  LFO 2 modulates oscillator amplitude. Each page uses K1 for rate, K2 for
-  depth, K3 for waveform, K4 for delay, and SELECT for enable/disable. Both
-  slots default OFF and note-triggered delay ranges from 0 to 2000 ms;
-- a reusable Credits content descriptor showing the generated development or
-  release package identity alongside Foundation attribution;
-- a clocked arpeggiator with adjustable 40–240 BPM internal timing, MIDI clock
-  support, straight/triplet divisions, four playback types, and ARP-button
-  activation, implemented through the reusable `framework/arp.h` service;
-- versioned persistence headers and deferred/coalesced save scheduling for
-  products that opt into storage, plus a product-owned schema/migration
-  boundary for evolving explicit payload formats;
-- a monophonic band-limited saw probe with FM-1 keybed and MIDI input.
+- arpeggiation and fixed-point LFO modulation;
+- an audio-neutral FX management shell;
+- deferred persistence and schema migration helpers;
+- target-safety, resource-budget, and callback-timing checks.
 
-The Foundation remains a reusable development baseline rather than a finished
-public synthesizer. The current
-[`foundation-v1.0.4` validation release](https://github.com/BridgeTech-Agent-Lab/foundation/releases/tag/foundation-v1.0.4)
-includes the live MIDI CC diagnostic and has been tested on FM-1 hardware with
-USB MIDI note and CC input. The older
-[`foundation-probe-v1.0.1` release](https://github.com/BridgeTech-Agent-Lab/foundation/releases/tag/foundation-probe-v1.0.1)
-is retained as historical validation evidence.
+The repository also includes:
 
-## Build and CI
+- a small Foundation probe application;
+- a copyable native-product starter;
+- deterministic raster-asset generation;
+- native host smoke tests and FM-1 package builds;
+- release preflight, checksums, browser installer packaging, and deployable
+  website candidates.
 
-The pinned upstream foundation revision is:
+Foundation is not a finished synthesizer or a complete sound engine. It gives
+your product a stable platform on which to build one.
 
-```text
-4860f8cd8ae671a8f69cccf279fbc1c2dc475680
-```
+## Create a new FM-1 firmware project
 
-The current workflow is:
+Use the starter generator from this repository:
 
-- [`foundation-native-probe.yml`](.github/workflows/foundation-native-probe.yml)
-- [`foundation-web-candidate.yml`](.github/workflows/foundation-web-candidate.yml)
+~~~sh
+python3 tools/create_native_product.py \
+  --slug my-synth \
+  --display-name "My Synth" \
+  --id-prefix FM-1_7268 \
+  --repository https://github.com/you/my-synth \
+  --output ../my-synth
+~~~
 
-The Foundation workflow checks out the pinned `fm1-base` repository recursively,
-overlays the Foundation application, builds the native `.fwsc`, runs host tests,
-verifies package identity and audio evidence, and creates a handoff candidate
-containing `README.md`, `SHA256SUMS`, and the firmware package at its root.
+The generated project includes:
 
-The web workflow can be run manually against a published Foundation release.
-It verifies the release package and checksum, renders the version and package
-identity into the browser installer, and produces a deployable website
-candidate for end-to-end validation.
+- a minimal native application and host test;
+- the shared Foundation framework and tests;
+- a recorded Foundation commit in foundation.snapshot;
+- a conformance document explaining what the product uses and omits;
+- native and browser-release workflows;
+- license and third-party notice files;
+- asset-generation and release/deployment tools;
+- target arithmetic and resource-budget checks.
 
-With the repository's CI environment prepared, the target commands are:
+Every new product must record the exact Foundation commit it inherits and
+keep that snapshot with its source. Read the
+[Foundation inheritance policy](docs/policies/foundation-inheritance.md)
+before adding product-specific code.
 
-```sh
-.venv/bin/python tools/build.py foundation --no-ble
-.venv/bin/python tools/build.py foundation --host
-```
+## Typical development cycle
 
-The host executable and native package are diagnostic build outputs. A
-successful build is not authorization to flash hardware; review the generated
-candidate and checksum first, then authorize a separate hardware preflight.
+1. Generate the product starter.
+2. Make the first native host build pass.
+3. Add the product's sound engine and controls.
+4. Extend the host tests as features are added.
+5. Run the native workflow and inspect the candidate package and checksum.
+6. Flash hardware only after the candidate has been reviewed.
+7. Use the release workflow to create and validate browser-install assets.
 
-Older `attempt*`, `phase-a`, and exploratory Foundation workflows and documents
-remain in the repository as historical evidence. They are not current product
-build paths.
+The native build uses the open-source
+[fm1-base](https://github.com/charlesvestal/fm1-base) packaging path and
+produces a complete .fwsc application package. It does not replace the
+FM-1 bootloader or factory region.
 
-## Hardware and recovery safety
+## Existing Foundation-based products
 
-The normal installation path writes the application package only. It does not
-replace the FM-1 bootloader or factory region. Before installing a development
-candidate, inspect the exact package, verify its SHA-256, keep stable power
-connected, close other MIDI applications, and retain a known recovery path.
+These projects demonstrate different ways to use the same base:
 
-The two known flash IDs, `0x856014` and `0xB36014`, must be treated as separate
-hardware validation cases. A package manifest can declare both IDs, but success
-on one unit does not by itself prove behavior on the other. Product-specific
-compatibility and recovery records belong with the product repository.
+- [BoarO](https://github.com/BridgeTech-Agent-Lab/boaro), a playable
+  low-register bass synthesizer with MIDI, arpeggiation, and effects;
+- [NRDLR](https://github.com/BridgeTech-Agent-Lab/nrdlr), a mathematical
+  drone instrument with LFOs, MIDI CC, and stereo routing;
+- [Laboratory](https://github.com/BridgeTech-Agent-Lab/foundation-laboratory),
+  a function generator and two-channel measurement instrument.
 
-## Repository guide
+Their snapshots are intentionally pinned. A product adopts a newer Foundation
+revision only through a deliberate, tested migration.
 
-| Path | Purpose |
-| --- | --- |
-| [`foundation/`](foundation/) | Reusable native FM-1 Foundation probe |
-| [`framework/`](framework/) | Shared control, display, encoder, page router, Credits, arpeggiator, FX-shell, LFO, gesture, input, LED, MIDI, and note-ownership services |
-| [`docs/fm1-native-foundation.md`](docs/fm1-native-foundation.md) | Foundation scope and validation contract |
-| [`docs/extending-foundation.md`](docs/extending-foundation.md) | Guidance for future instruments |
-| [`docs/foundation-todo.md`](docs/foundation-todo.md) | Reusable-work backlog from Foundation and product integrations |
-| [`docs/foundation-maturity-audit.md`](docs/foundation-maturity-audit.md) | Current Foundation and product readiness audit |
-| [`docs/policies/foundation-inheritance.md`](docs/policies/foundation-inheritance.md) | Mandatory Foundation bootstrap and snapshot policy |
-| [`docs/foundation-compatibility.md`](docs/foundation-compatibility.md) | Compatibility contract and validation boundary |
-| [`docs/foundation-compatibility.json`](docs/foundation-compatibility.json) | Machine-readable compatibility matrix |
-| [`docs/foundation-lfo-contract.md`](docs/foundation-lfo-contract.md) | Reusable LFO behavior and product integration contract |
-| [`docs/midi-cc-policy.md`](docs/midi-cc-policy.md) | MIDI CC allocation and product mapping policy |
-| [`templates/native-product/`](templates/native-product/) | Copyable product app and CI starter |
-| [`tools/create_native_product.py`](tools/create_native_product.py) | Generate a configured starter repository |
-| [`tools/check_foundation_inheritance.py`](tools/check_foundation_inheritance.py) | Validate a product's Foundation snapshot and bootstrap contract |
-| [`docs/migrations/`](docs/migrations/) | Historical product repository migrations |
-| [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Redistribution and licensing checklist |
+## Safety and compatibility
 
-## Related projects and migration history
+Before flashing any development candidate:
 
-BoarO is a released retro low-register bass instrument maintained in its
-[dedicated repository](https://github.com/BridgeTech-Agent-Lab/boaro), which
-contains its canonical source, release assets, browser installer, user manual,
-and Firmware Hub metadata. Its migration record is in
-[`docs/migrations/boaro-dedicated-repository.md`](docs/migrations/boaro-dedicated-repository.md).
+- verify the package SHA-256;
+- keep stable power connected;
+- close other MIDI applications;
+- retain a known-good recovery path;
+- treat the 0x856014 and 0xB36014 flash variants as separate validation
+  targets.
 
-NRDLR / The Nerdler is a native drone-synth prototype maintained in its
-[dedicated repository](https://github.com/BridgeTech-Agent-Lab/nrdlr). Its
-source, workflow, assets, and release history are no longer duplicated here.
-Its migration is recorded in
-[`docs/migrations/nrdlr-dedicated-repository.md`](docs/migrations/nrdlr-dedicated-repository.md).
+Hardware validation for one flash variant does not automatically validate the
+other.
+
+## Further reading
+
+- [Extending Foundation](docs/extending-foundation.md)
+- [Foundation inheritance policy](docs/policies/foundation-inheritance.md)
+- [Maturity audit](docs/foundation-maturity-audit.md)
+- [FM-1 Foundation scope and validation](docs/fm1-native-foundation.md)
+- [Foundation compatibility contract](docs/foundation-compatibility.md)
+- [LFO contract](docs/foundation-lfo-contract.md)
+- [MIDI CC policy](docs/midi-cc-policy.md)
+- [Foundation TODO](docs/foundation-todo.md)
+- [Native product starter](templates/native-product/)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Licensing
 
-The Foundation is built on the pinned `fm1-base` project, which is licensed
-file-by-file under MPL-2.0 and includes additional component notices. Review
-the upstream [`LICENSING.md`](https://github.com/charlesvestal/fm1-base/blob/main/LICENSING.md)
-and preserve the applicable notices when redistributing source or firmware.
-The Foundation application files identify themselves as MPL-2.0. See
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for this project's
-redistribution checklist and optional-component licensing notes.
+Foundation application files are licensed under MPL-2.0. The project also
+packages the upstream fm1-base platform and preserves its applicable
+component notices. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
+the upstream
+[LICENSING.md](https://github.com/charlesvestal/fm1-base/blob/main/LICENSING.md)
+before redistributing source or firmware.
