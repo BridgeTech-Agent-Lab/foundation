@@ -8,6 +8,11 @@ encoders, buttons, LEDs, display pages, MIDI, input handling, persistence,
 assets, testing, and release packaging—so a new synth can spend its time on
 its sound and musical character.
 
+Foundation is built on the open-source
+[fm1-base project](https://github.com/charlesvestal/fm1-base), created and
+maintained by Charles Vestal. FM-1 Foundation adds reusable
+instrument-development services on top of that platform.
+
 ![Foundation splash screen](foundation-splash.png)
 
 ## Why use Foundation?
