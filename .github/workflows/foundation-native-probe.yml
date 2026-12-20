@@ -340,8 +340,8 @@ jobs:
               "id_prefix": 'id_prefix = "FM-1_7266"',
               "usb_manufacturer": 'usb_manufacturer = "FM1 Foundation"',
               "usb_product": 'usb_product = "FM1 Foundation"',
-              "repo": 'repo = "https://github.com/BridgeTech-Agent-Lab/fm1-firmware"',
-              "site": 'site = "https://github.com/BridgeTech-Agent-Lab/fm1-firmware"',
+              "repo": 'repo = "https://github.com/BridgeTech-Agent-Lab/foundation"',
+              "site": 'site = "https://github.com/BridgeTech-Agent-Lab/foundation"',
               "tagline": 'tagline = "FM-1 native instrument foundation"',
               "description": 'description = "Reusable FM-1 native instrument foundation probe."',
               "licence": 'licence = "MPL-2.0"',
@@ -615,7 +615,7 @@ jobs:
           assert manifest.get("name") == "FM1 Foundation", manifest
           assert manifest.get("license") == "MPL-2.0", manifest
           assert f'id_prefix = "{os.environ["FOUNDATION_ID_PREFIX"]}"' in Path("foundation/fm1.toml").read_text()
-          assert "BridgeTech-Agent-Lab/fm1-firmware" in manifest.get("source", ""), manifest
+          assert "BridgeTech-Agent-Lab/foundation" in manifest.get("source", ""), manifest
           wav = Path("foundation/build/host/foundation-native.wav")
           with wave.open(str(wav), "rb") as stream:
               frames = stream.readframes(stream.getnframes())
@@ -788,7 +788,7 @@ jobs:
             --manifest-id foundation \
             --manifest-name "FM1 Foundation" \
             --license MPL-2.0 \
-            --source-url https://github.com/BridgeTech-Agent-Lab/fm1-firmware \
+            --source-url https://github.com/BridgeTech-Agent-Lab/foundation \
             --identity-prefix "$FOUNDATION_ID_PREFIX" \
             --version "$FOUNDATION_RELEASE_VERSION"
 

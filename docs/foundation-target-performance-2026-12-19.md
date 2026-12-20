@@ -12,7 +12,7 @@ platform debug statistics at boot.
 - Product: FM1 Foundation
 - `fm1-base` revision: `4860f8cd8ae671a8f69cccf279fbc1c2dc475680`
 - Workflow: `foundation-native-probe`
-- Diagnostic workflow run: https://github.com/BridgeTech-Agent-Lab/fm1-firmware/actions/runs/50541282558
+- Diagnostic workflow run: https://github.com/BridgeTech-Agent-Lab/foundation/actions/runs/50541282558
 - Package SHA-256: `772641dc1c240b1483d5d229f097431f64b257a381825226baed3151b6a1d473`
 - Foundation DEV ID: `g2d03a1a2`
 - Package identity: `FM-1_726600`

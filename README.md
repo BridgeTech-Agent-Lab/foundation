@@ -81,10 +81,10 @@ The current Foundation includes:
 
 The Foundation remains a reusable development baseline rather than a finished
 public synthesizer. The current
-[`foundation-v1.0.4` validation release](https://github.com/BridgeTech-Agent-Lab/fm1-firmware/releases/tag/foundation-v1.0.4)
+[`foundation-v1.0.4` validation release](https://github.com/BridgeTech-Agent-Lab/foundation/releases/tag/foundation-v1.0.4)
 includes the live MIDI CC diagnostic and has been tested on FM-1 hardware with
 USB MIDI note and CC input. The older
-[`foundation-probe-v1.0.1` release](https://github.com/BridgeTech-Agent-Lab/fm1-firmware/releases/tag/foundation-probe-v1.0.1)
+[`foundation-probe-v1.0.1` release](https://github.com/BridgeTech-Agent-Lab/foundation/releases/tag/foundation-probe-v1.0.1)
 is retained as historical validation evidence.
 
 ## Build and CI
