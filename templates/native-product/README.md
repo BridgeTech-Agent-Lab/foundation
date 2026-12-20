@@ -3,6 +3,25 @@
 This directory is a small, copyable starting point for a new native FM-1
 instrument. It is deliberately a product skeleton, not a finished voice.
 
+## Required Foundation inheritance
+
+Every new FM-1 synth must be created from this Foundation starter. Before
+adding product-specific voice or UI code, record the exact Foundation commit
+used and create a conformance note that lists the shared services adopted,
+the services intentionally omitted, and any product-owned extensions.
+
+The complete rule is defined in the Foundation repository's
+[`foundation-inheritance.md`](https://github.com/BridgeTech-Agent-Lab/foundation/blob/main/docs/policies/foundation-inheritance.md).
+The Foundation snapshot and conformance record are source-provenance files;
+keep them with the product for every release. Existing products update their
+snapshot deliberately when they need a Foundation correction or capability;
+they do not silently follow Foundation `main`.
+
+Do not bootstrap a new product by copying an older synth repository or by
+selectively copying helpers from another product. Use
+`tools/create_native_product.py` and keep the generated shared framework,
+tests, license files, asset pipeline, and workflows together.
+
 The generated repository includes an MPL-2.0 `LICENSE` and a
 `THIRD_PARTY_NOTICES.md` file documenting the pinned `fm1-base` platform,
 recursive board support, and optional component obligations.
