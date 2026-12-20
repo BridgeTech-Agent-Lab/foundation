@@ -60,6 +60,39 @@ int main(void)
                "elapsed clock advances at the real-time period"))
         return 1;
 
+    FmArpeggiator keyed;
+    Log keyed_log = {0};
+    FmArpOutput keyed_output = {note, silence, &keyed_log};
+    fm_arp_init(&keyed, 120u, FM_ARP_CLOCK_INTERNAL, 1u,
+                FM_ARP_TYPE_UP, keyed_output);
+    fm_arp_start(&keyed);
+    fm_arp_retrigger_from_note(&keyed);
+    fm_arp_note_on(&keyed, 60);
+    if (!check(fm_arp_steps(&keyed) == 1u && keyed_log.notes[0] == 60,
+               "first key retriggers an internal ARP immediately"))
+        return 1;
+    fm_arp_tick_elapsed_ms(&keyed, 249u);
+    if (!check(fm_arp_steps(&keyed) == 1u,
+               "key retrigger preserves the internal phase"))
+        return 1;
+    fm_arp_retrigger_from_note(&keyed);
+    fm_arp_note_on(&keyed, 64);
+    if (!check(fm_arp_steps(&keyed) == 1u,
+               "adding a chord note does not restart the pattern"))
+        return 1;
+
+    FmArpeggiator midi_keyed;
+    Log midi_keyed_log = {0};
+    FmArpOutput midi_keyed_output = {note, silence, &midi_keyed_log};
+    fm_arp_init(&midi_keyed, 120u, FM_ARP_CLOCK_MIDI, 1u,
+                FM_ARP_TYPE_UP, midi_keyed_output);
+    fm_arp_start(&midi_keyed);
+    fm_arp_note_on(&midi_keyed, 60);
+    fm_arp_retrigger_from_note(&midi_keyed);
+    if (!check(fm_arp_steps(&midi_keyed) == 0u && !midi_keyed_log.note_count,
+               "MIDI clock remains transport-controlled"))
+        return 1;
+
     fm_arp_init(&arp, 120u, FM_ARP_CLOCK_INTERNAL, 1u,
                 FM_ARP_TYPE_UP, output);
     fm_arp_note_on(&arp, 60);

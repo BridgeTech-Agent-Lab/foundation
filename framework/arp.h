@@ -271,6 +271,18 @@ static inline int fm_arp_note_off(FmArpeggiator *arp, int note)
     return 1;
 }
 
+/* Prepare an internally clocked ARP for a newly pressed performance key. The
+ * subsequent note-on emits the first note immediately. Keeping the reset
+ * separate lets note-on remain the single output event and keeps MIDI-clock
+ * transport authoritative. */
+static inline void fm_arp_retrigger_from_note(FmArpeggiator *arp)
+{
+    if (!arp || !arp->active || arp->clock_source != FM_ARP_CLOCK_INTERNAL)
+        return;
+    fm_arp_reset_clock(arp);
+    fm_arp_reset_sequence(arp);
+}
+
 static inline void fm_arp_start(FmArpeggiator *arp)
 {
     arp->active = 1u;

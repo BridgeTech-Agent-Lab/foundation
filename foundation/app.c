@@ -307,6 +307,10 @@ static void foundation_input_note(void *context,
         || (!event->on && !event->transition.became_released))
         return;
     if (event->on) {
+        uint8_t was_empty = fm_arp_held_count(&instrument->arp) == 0u;
+        if (instrument->arp.active && was_empty
+            && event->source == FM_NOTE_SOURCE_KEYBED)
+            fm_arp_retrigger_from_note(&instrument->arp);
         if (!fm_arp_note_on(&instrument->arp, event->note))
             return;
         if (instrument->arp.active)
