@@ -298,7 +298,7 @@ static inline void fm_arp_panic(FmArpeggiator *arp)
     fm_arp_silence(arp);
 }
 
-static inline void fm_arp_tick(FmArpeggiator *arp)
+static inline void fm_arp_advance(FmArpeggiator *arp, uint32_t elapsed_q16)
 {
     if (!arp->active || !arp->held_count) {
         if (arp->active)
@@ -307,8 +307,8 @@ static inline void fm_arp_tick(FmArpeggiator *arp)
     }
     if (arp->clock_source == FM_ARP_CLOCK_INTERNAL) {
         uint32_t period = fm_arp_period_q16(arp);
-        arp->internal_phase_q16 += 65536u;
-        if (arp->internal_phase_q16 >= period) {
+        arp->internal_phase_q16 += elapsed_q16;
+        while (arp->internal_phase_q16 >= period) {
             arp->internal_phase_q16 -= period;
             fm_arp_trigger(arp);
         }
@@ -320,6 +320,24 @@ static inline void fm_arp_tick(FmArpeggiator *arp)
             fm_arp_trigger(arp);
         }
     }
+}
+
+/* The legacy one-frame tick remains useful to small host tests. Products with
+ * a real foreground clock should use elapsed milliseconds so UI or storage
+ * work cannot turn a delayed frame into permanent ARP drag. */
+static inline void fm_arp_tick(FmArpeggiator *arp)
+{
+    fm_arp_advance(arp, 65536u);
+}
+
+static inline void fm_arp_tick_elapsed_ms(FmArpeggiator *arp,
+                                          uint32_t elapsed_ms)
+{
+    uint64_t elapsed_q16 = (uint64_t)elapsed_ms * 60u * 65536u;
+    elapsed_q16 = (elapsed_q16 + 500u) / 1000u;
+    if (elapsed_q16 > 0xFFFFFFFFu)
+        elapsed_q16 = 0xFFFFFFFFu;
+    fm_arp_advance(arp, (uint32_t)elapsed_q16);
 }
 
 static inline void fm_arp_realtime(FmArpeggiator *arp, uint8_t status)

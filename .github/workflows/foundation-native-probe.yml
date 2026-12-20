@@ -424,6 +424,7 @@ jobs:
           grep -Fq 'fm_midi_is_stop' foundation/framework/input.h
           grep -Fq 'B_ARP' foundation/app.c
           grep -Fq 'fm_arp_tick' foundation/app.c
+          grep -Fq 'fm_arp_tick_elapsed_ms' foundation/app.c
           grep -Fq 'fm_arp_realtime' foundation/app.c
           grep -Fq 'fm_arp_note_on' foundation/app.c
           grep -Fq 'fm_arp_note_off' foundation/app.c

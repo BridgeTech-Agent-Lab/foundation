@@ -48,6 +48,7 @@ typedef struct {
     uint8_t midi_channel;
     uint8_t midi_input_mode;
     FmArpeggiator arp;
+    uint32_t arp_last_ms;
     FmNoteTracker notes;
     uint8_t cc_seen;
     uint8_t cc_number;
@@ -707,6 +708,7 @@ void app_init(void)
     fm_arp_init(&voice.arp, FOUNDATION_DEFAULT_TEMPO,
                 FOUNDATION_CLOCK_INTERNAL, FOUNDATION_DEFAULT_CLOCK_RATE,
                 FOUNDATION_ARP_UP, arp_output);
+    voice.arp_last_ms = plat_ms();
     voice.note = -1;
     voice.note_source = FM_NOTE_SOURCE_COUNT;
     foundation_lfo_init();
@@ -1400,11 +1402,17 @@ void app_ui_init(void)
 }
 void app_frame(void)
 {
+    uint32_t now_ms;
+    uint32_t elapsed_ms;
+
     fm_touch_poll();
     drain_touch();
     drain_buttons();
     drain_encoders();
-    fm_arp_tick(&voice.arp);
+    now_ms = plat_ms();
+    elapsed_ms = now_ms - voice.arp_last_ms;
+    voice.arp_last_ms = now_ms;
+    fm_arp_tick_elapsed_ms(&voice.arp, elapsed_ms);
     update_lights();
     draw_ui();
 }

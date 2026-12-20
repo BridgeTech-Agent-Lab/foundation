@@ -42,6 +42,23 @@ int main(void)
     Log log = {0};
     FmArpOutput output = {note, silence, &log};
     FmArpeggiator arp;
+    Log timed_log = {0};
+    FmArpOutput timed_output = {note, silence, &timed_log};
+    FmArpeggiator timed;
+
+    fm_arp_init(&timed, 120u, FM_ARP_CLOCK_INTERNAL, 1u,
+                FM_ARP_TYPE_UP, timed_output);
+    fm_arp_note_on(&timed, 60);
+    fm_arp_note_on(&timed, 64);
+    fm_arp_start(&timed);
+    fm_arp_tick_elapsed_ms(&timed, 249u);
+    if (!check(fm_arp_steps(&timed) == 1u,
+               "elapsed clock preserves a not-yet-due step"))
+        return 1;
+    fm_arp_tick_elapsed_ms(&timed, 1u);
+    if (!check(fm_arp_steps(&timed) == 2u && timed_log.notes[1] == 64,
+               "elapsed clock advances at the real-time period"))
+        return 1;
 
     fm_arp_init(&arp, 120u, FM_ARP_CLOCK_INTERNAL, 1u,
                 FM_ARP_TYPE_UP, output);
