@@ -313,7 +313,7 @@ static inline void fm_arp_panic(FmArpeggiator *arp)
 static inline void fm_arp_advance(FmArpeggiator *arp, uint32_t elapsed_q16)
 {
     if (!arp->active || !arp->held_count) {
-        if (arp->active)
+        if (arp->active && arp->note_valid)
             fm_arp_silence(arp);
         return;
     }

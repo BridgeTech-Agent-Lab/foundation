@@ -93,6 +93,19 @@ int main(void)
                "MIDI clock remains transport-controlled"))
         return 1;
 
+    FmArpeggiator quiet;
+    Log quiet_log = {0};
+    FmArpOutput quiet_output = {note, silence, &quiet_log};
+    fm_arp_init(&quiet, 120u, FM_ARP_CLOCK_INTERNAL, 1u,
+                FM_ARP_TYPE_UP, quiet_output);
+    fm_arp_start(&quiet);
+    unsigned initial_silences = quiet_log.silences;
+    fm_arp_tick_elapsed_ms(&quiet, 100u);
+    fm_arp_tick_elapsed_ms(&quiet, 100u);
+    if (!check(quiet_log.silences == initial_silences,
+               "empty ARP does not repeat silence callbacks"))
+        return 1;
+
     fm_arp_init(&arp, 120u, FM_ARP_CLOCK_INTERNAL, 1u,
                 FM_ARP_TYPE_UP, output);
     fm_arp_note_on(&arp, 60);
