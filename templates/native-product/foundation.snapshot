@@ -2,3 +2,4 @@
 schema=1
 source=__FOUNDATION_REPOSITORY__
 commit=__FOUNDATION_COMMIT__
+framework=__FOUNDATION_FRAMEWORK__

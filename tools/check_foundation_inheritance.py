@@ -10,7 +10,7 @@ from pathlib import Path
 
 FOUNDATION_REPOSITORY = "https://github.com/BridgeTech-Agent-Lab/foundation"
 SHA_RE = re.compile(r"[0-9a-f]{40}")
-REQUIRED_FRAMEWORK = (
+COMPLETE_FRAMEWORK = (
     "arp.h", "cc.h", "control.h", "credits.h", "display.h", "encoder.h",
     "fx.h", "gesture.h", "input.h", "instrument.c", "instrument.h", "led.h",
     "lfo.h", "lfo_control.h", "midi.h", "note.h", "page.h", "persistence.h",
@@ -45,10 +45,20 @@ def parse_snapshot(path: Path) -> dict[str, str]:
 
 
 def check(root: Path, product_dir: Path, workflow: Path,
-          expected_commit: str | None) -> None:
-    commit = parse_snapshot(root / "foundation.snapshot")["commit"]
+          expected_commit: str | None, require_complete: bool) -> None:
+    snapshot = parse_snapshot(root / "foundation.snapshot")
+    commit = snapshot["commit"]
     if expected_commit and commit != expected_commit:
         fail(f"snapshot commit {commit} does not match {expected_commit}")
+    framework_names = tuple(
+        name.strip() for name in snapshot.get("framework", "").split(",")
+        if name.strip())
+    if not framework_names:
+        fail("snapshot must list copied framework files")
+    if len(set(framework_names)) != len(framework_names):
+        fail("snapshot framework inventory contains duplicates")
+    if require_complete and set(framework_names) != set(COMPLETE_FRAMEWORK):
+        fail("starter framework inventory does not match the current baseline")
 
     conformance = root / "docs" / "foundation-conformance.md"
     if not conformance.is_file():
@@ -69,18 +79,25 @@ def check(root: Path, product_dir: Path, workflow: Path,
         fail("starter README does not include the Foundation inheritance rule")
 
     product = root / product_dir
-    for name in ("app.c", "app.h", "tests/basic.txt"):
+    test_path = product / "tests" / "basic.txt"
+    if not test_path.is_file():
+        test_path = product / "basic.txt"
+    for name in ("app.c", "app.h"):
         if not (product / name).is_file():
             fail(f"product starter file is missing: {product_dir / name}")
+    if not test_path.is_file():
+        fail(f"product test file is missing: {test_path}")
 
     framework = root / "framework"
-    for name in REQUIRED_FRAMEWORK:
+    for name in framework_names:
         if not (framework / name).is_file():
             fail(f"required framework file is missing: framework/{name}")
 
-    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "resource-budget.json"):
+    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
         if not (root / name).is_file():
             fail(f"required provenance file is missing: {name}")
+    if require_complete and not (root / "resource-budget.json").is_file():
+        fail("starter provenance file is missing: resource-budget.json")
 
     workflow_path = root / workflow
     if not workflow_path.is_file():
@@ -104,9 +121,10 @@ def main() -> None:
     parser.add_argument("--product-dir", type=Path, required=True)
     parser.add_argument("--workflow", type=Path, required=True)
     parser.add_argument("--expected-commit")
+    parser.add_argument("--require-complete", action="store_true")
     args = parser.parse_args()
     check(args.root.resolve(), args.product_dir, args.workflow,
-          args.expected_commit)
+          args.expected_commit, args.require_complete)
 
 
 if __name__ == "__main__":

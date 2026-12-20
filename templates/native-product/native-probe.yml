@@ -64,7 +64,8 @@ jobs:
           set -euo pipefail
           python3 tools/check_foundation_inheritance.py \
             --product-dir "${PRODUCT_DIR}" \
-            --workflow ".github/workflows/${PRODUCT_SLUG}-native-probe.yml"
+            --workflow ".github/workflows/${PRODUCT_SLUG}-native-probe.yml" \
+            --require-complete
           python3 tools/check_touch_contract.py \
             --header "${PRODUCT_DIR}/app.h" \
             --source "${PRODUCT_DIR}/app.c"

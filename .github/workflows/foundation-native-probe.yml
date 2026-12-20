@@ -134,7 +134,8 @@ jobs:
             --root "$starter" \
             --product-dir starter-check \
             --workflow ".github/workflows/starter-check-native-probe.yml" \
-            --expected-commit "$foundation_commit"
+            --expected-commit "$foundation_commit" \
+            --require-complete
           test -s "$starter/framework/touch.h"
           test -s "$starter/framework/cc.h"
           grep -Fq 'fm_midi_cc_route_value' "$starter/framework/cc.h"
