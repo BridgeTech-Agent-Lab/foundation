@@ -5,6 +5,14 @@ are intentionally separate from product-specific sound design and UI.
 
 ## Bootstrap contract
 
+- [ ] Harden pinned toolchain acquisition for Foundation and every generated
+  product workflow. Add bounded retries with backoff around
+  `tools/setup_toolchain.sh`, cache verified SDK/toolchain checkouts by their
+  lock-file hashes, and make tag-to-commit resolution robust against transient
+  Gitee mirror failures. Preserve the pinned commit and checksum checks; a
+  retry or cache hit must never weaken provenance. Validate the solution first
+  in Foundation, then regenerate or update the starter so NRDLR, BoarO,
+  Laboratory, and future synths inherit the same reliability layers.
 - [x] Provide a documented product starter template, or a checked helper, that
   enables `APP_TOUCH` in `app.h`, calls `touch_on(1)` during UI initialization,
   calls `touch_poll()` once per foreground frame, and exposes `touch_keys()`.
@@ -89,6 +97,11 @@ are intentionally separate from product-specific sound design and UI.
   `docs/fm1-target-performance-measurement.md` and remains a bench task.
 
 ## Reusable modulation
+
+- [ ] Promote BoarO's elapsed-time ARP advancement into Foundation. Preserve
+  the simple one-frame test helper, add elapsed-time catch-up behavior with
+  bounded target-safe arithmetic, and update consuming product snapshots only
+  after Foundation and product timing tests pass.
 
 - [x] Add a fixed-point LFO bank with up to 16 product-selected slots, sine,
   triangle, rising/falling saw, and square waveforms, free-running rate,
