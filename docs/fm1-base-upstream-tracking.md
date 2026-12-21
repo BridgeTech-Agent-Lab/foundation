@@ -93,6 +93,17 @@ baseline.
   files, and a clear distinction between a network failure and a bad upstream
   revision/tag.
 
+Foundation now has a workflow-level mitigation while the upstream script
+remains unchanged: the native Foundation build, clean upstream build, and
+generated product starter cache the complete `.toolchain` state under keys
+containing the pinned fm1-base revision and `toolchain.lock` hash. They still
+run `setup_toolchain.sh` on every job, with three attempts, a ten-minute limit
+per attempt, and increasing short delays. The setup script therefore remains
+the authority for `.pin`, sparse-checkout, commit, and checksum validation;
+the cache only avoids repeating work that has already been verified. The
+Foundation workflow also checks that newly generated product workflows retain
+this mitigation.
+
 ## Status
 
 This is a tracking record, not an upgrade request. No Foundation or product
