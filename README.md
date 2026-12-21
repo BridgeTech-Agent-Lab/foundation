@@ -144,6 +144,8 @@ other.
 - [Foundation compatibility contract](docs/foundation-compatibility.md)
 - [LFO contract](docs/foundation-lfo-contract.md)
 - [MIDI CC policy](docs/midi-cc-policy.md)
+- [USB audio contract](docs/foundation-usb-audio-contract.md)
+- [fm1-base upstream tracking](docs/fm1-base-upstream-tracking.md)
 - [Foundation TODO](docs/foundation-todo.md)
 - [Native product starter](templates/native-product/)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
