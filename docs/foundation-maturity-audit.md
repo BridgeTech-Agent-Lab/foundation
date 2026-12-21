@@ -27,6 +27,7 @@ Hub have completed their own indexing.
 | New-product CI enforcement | Green | The generated native workflow runs the inheritance check before target setup and build. Foundation CI validates the generated starter. |
 | Existing-product retrofit | Green | NRDLR, BoarO, and Laboratory each carry a snapshot, conformance record, validator, and workflow check. |
 | Target/resource safety | Green | Target arithmetic, resource-budget, and callback-safety checks are part of the Foundation/product workflows. |
+| Elapsed-time ARP and note retriggering | Green | `framework/arp.h` provides elapsed-time advancement and note-trigger retriggering with deterministic host coverage. |
 | 0x856014 hardware | Green | Existing Foundation target validation is recorded for the known Puya variant. |
 | 0xB36014 hardware | Deferred | A separate hardware unit and validation record are still pending. |
 | Bluetooth | Deferred | Reserved for a future Foundation generation. |
@@ -64,10 +65,8 @@ require a new hardware flash by itself.
 
 ### BoarO
 
-- Refine Bass Balls Response and Distortion behavior against the physical pedal
-  or reference recordings.
-- Refine Germanium OD Gain, Bias, and Volts behavior against reference
-  measurements and recordings.
+- Replace the current FX implementations with Laboratory-refined versions
+  after the Library contracts and characterization work are complete.
 - Keep those changes grouped into a meaningful release rather than cosmetic
   micro-releases.
 - Firmware Hub indexing remains an external follow-up.
@@ -82,12 +81,14 @@ require a new hardware flash by itself.
   contract stabilizes.
 - Keep calibrated DC/CV output explicitly outside the current FM-1 scope.
 
+## Foundation work completed
+
+- Hardened toolchain acquisition against transient upstream mirror failures with
+  bounded retries, verified caching, and unchanged provenance checks across
+  Foundation, BoarO, NRDLR, Laboratory, and the generated product starter.
+
 ## Foundation work remaining
 
-- Harden toolchain acquisition against transient upstream mirror failures with
-  bounded retries, caching, and unchanged provenance checks.
-- Consider promoting the elapsed-time ARP service fully into Foundation only
-  when its timing contract is finalized for all consumers.
 - Add product-owned LFO modulation-route conventions when a product requires
   them; the LFO engine itself is already reusable.
 
