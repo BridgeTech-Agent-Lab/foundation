@@ -26,6 +26,7 @@ on:
       - "docs/foundation-todo.md"
       - "docs/fm1-target-performance-measurement.md"
       - "docs/fm1-native-foundation.md"
+      - "docs/foundation-screen-mirror.md"
       - ".github/workflows/foundation-native-build.yml"
   workflow_dispatch:
     inputs:
@@ -396,6 +397,12 @@ jobs:
               text, count = re.subn(rf'(?m)^{re.escape(key)}\s*=.*$', replacement, text, count=1)
               if count != 1:
                   raise SystemExit(f"metadata update failed for {key}")
+          if re.search(r'(?m)^mirror\s*=', text):
+              text, count = re.subn(r'(?m)^mirror\s*=.*$', 'mirror = true', text, count=1)
+              if count != 1:
+                  raise SystemExit("mirror metadata update failed")
+          else:
+              text += "\nmirror = true\n"
           if __import__("os").environ.get("FOUNDATION_TARGET_MEASUREMENT") == "true":
               text += "\ndebug_stats = true\n"
           path.write_text(text)
@@ -515,7 +522,11 @@ jobs:
           grep -Fq 'FOUNDATION_OCTAVE_MIN = -4' foundation/app.c
           grep -Fq 'FOUNDATION_OCTAVE_MAX = 4' foundation/app.c
           grep -Fq 'licence = "MPL-2.0"' foundation/fm1.toml
+          grep -Fq 'mirror = true' foundation/fm1.toml
           grep -Fq '#define APP_SPLASH' foundation/app.h
+          grep -Fq '#define APP_REDRAW' foundation/app.h
+          grep -Fq 'void app_redraw(void)' foundation/app.h
+          grep -Fq 'fm_display_invalidate(&voice.display)' foundation/app.c
           grep -Fq '#define APP_CANVAS_PX (240u * 240u)' foundation/app.h
           grep -Fq 'cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK)' foundation/app.c
           grep -Fq '#include "ui/foundation_splash_assets.h"' foundation/app.c
