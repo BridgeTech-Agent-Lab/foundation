@@ -15,9 +15,9 @@ flashing another package.
 
 ## Procedure
 
-1. Run `.github/workflows/foundation-native-probe.yml` manually with
+1. Run `.github/workflows/foundation-native-build.yml` manually with
    `target_measurement` set to `true`.
-2. Download the resulting `foundation-native-probe-<run>-candidate` artifact.
+2. Download the resulting `foundation-native-build-<run>-candidate` artifact.
    This is a diagnostic package, not a release candidate.
 3. Flash it to an FM-1 with stable power and no other MIDI application using
    the normal development install path.

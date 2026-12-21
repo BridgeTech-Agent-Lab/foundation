@@ -4,7 +4,7 @@
     "name": "FM-1 Native Instrument Foundation",
     "fm1_base_repository": "https://github.com/charlesvestal/fm1-base",
     "fm1_base_revision": "4860f8cd8ae671a8f69cccf279fbc1c2dc475680",
-    "workflow": ".github/workflows/foundation-native-probe.yml"
+    "workflow": ".github/workflows/foundation-native-build.yml"
   },
   "build": {
     "native_command": ".venv/bin/python tools/build.py foundation --no-ble",

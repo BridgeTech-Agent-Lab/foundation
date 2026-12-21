@@ -2,7 +2,7 @@
 
 The Phase A workflow described by this document has been retired. The
 current Foundation native build and validation path is
-`.github/workflows/foundation-native-probe.yml`.
+`.github/workflows/foundation-native-build.yml`.
 
 This is the first experiment in the corrected firmware path.
 

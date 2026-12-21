@@ -15,7 +15,7 @@ python3 tools/check_foundation_compatibility.py \
   --matrix docs/foundation-compatibility.json \
   --header foundation/app.h \
   --source foundation/app.c \
-  --workflow .github/workflows/foundation-native-probe.yml
+  --workflow .github/workflows/foundation-native-build.yml
 ```
 
 The Puya `0x856014` unit is hardware-validated. The UC25HQ80 `0xB36014`

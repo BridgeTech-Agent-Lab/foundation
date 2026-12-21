@@ -177,7 +177,7 @@ working keybed, MIDI, oscillator, and MASTER paths remain intact.
 
 ## CI handoff
 
-A successful `foundation-native-probe` run also creates a uniquely named
+A successful `foundation-native-build` run also creates a uniquely named
 candidate artifact. The artifact contains exactly `README.md`, `SHA256SUMS`,
 and `foundation-usb.fwsc` at its root. The README records the workflow run,
 source revision, package identity, size, and hash; the checksum file is

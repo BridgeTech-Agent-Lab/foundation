@@ -13,7 +13,7 @@ product build.
 | Upstream project | `charlesvestal/fm1-base` |
 | Foundation pin | `4860f8cd8ae671a8f69cccf279fbc1c2dc475680` |
 | Pinned commit date | 2026-12-05 |
-| Foundation workflow | `.github/workflows/foundation-native-probe.yml` |
+| Foundation workflow | `.github/workflows/foundation-native-build.yml` |
 | Adoption policy | Deliberate review, followed by Foundation validation |
 
 The pin is part of Foundation's build provenance. Product workflows checkout
