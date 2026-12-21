@@ -80,7 +80,7 @@ baseline.
 - Harden `tools/setup_toolchain.sh` against intermittent JieLi/AC79 download
   failures. The `jieli`, `ac79-sdk`, and `node` setup path has repeatedly
   encountered slow or timed-out upstream transfers; this has now been
-  observed at least six times in the project history, including another
+  observed at least seven times in the project history, including another
   occurrence during the 2026-12-20 Foundation Laboratory build cycle. The
   latest report again affected the
   [`fw-AC79_AIoT_SDK.git`](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git)
