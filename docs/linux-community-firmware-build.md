@@ -1,6 +1,13 @@
-# Linux community FM-1 Dinghy build
+# Historical Linux community FM-1 Dinghy build
 
-This repository now includes `.github/workflows/linux-community-firmware-build.yml`, a proof-of-concept GitHub Actions workflow that builds the documented community example firmware, Dinghy, on an Ubuntu-hosted runner.
+The proof-of-concept workflow described by this document has been retired
+from the Foundation repository. It is retained here as historical project
+documentation; it is not part of the active Foundation build or release
+pipeline.
+
+The retired workflow was a proof-of-concept GitHub Actions workflow that
+built the documented community example firmware, Dinghy, on an Ubuntu-hosted
+runner.
 
 ## Pinned sources
 
@@ -10,7 +17,7 @@ This repository now includes `.github/workflows/linux-community-firmware-build.y
 
 ## Build flow
 
-The workflow uses the same container/build flow documented by `maxfridbe/mvave-fm1`:
+It used the same container/build flow documented by `maxfridbe/mvave-fm1`:
 
 1. `./mvave-build.sh fetch-vendor`
 2. `./mvave-build.sh image`
@@ -19,7 +26,9 @@ The workflow uses the same container/build flow documented by `maxfridbe/mvave-f
 5. `git -C src/dinghy checkout --detach 14cda7a85d867d9fce7fdc1359b811866cad360e`
 6. `./mvave-build.sh build dinghy`
 
-The workflow records the source revisions, vendor SHA-256 hashes, and the resulting `.fwsc` SHA-256 in the GitHub Actions step summary. It uploads the `.fwsc` and its SHA-256 file only if the build succeeds.
+It recorded the source revisions, vendor SHA-256 hashes, and the resulting
+`.fwsc` SHA-256 in the GitHub Actions step summary. It uploaded the `.fwsc`
+and its SHA-256 file only if the build succeeded.
 
 ## Constraints
 

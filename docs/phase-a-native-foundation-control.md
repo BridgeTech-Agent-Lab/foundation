@@ -1,12 +1,16 @@
-# Phase A: native fm1-base foundation control
+# Historical Phase A: native fm1-base foundation control
+
+The Phase A workflow described by this document has been retired. The
+current Foundation native build and validation path is
+`.github/workflows/foundation-native-probe.yml`.
 
 This is the first experiment in the corrected firmware path.
 
-The workflow checks out the pinned `fm1-base` repository recursively, which
+The retired workflow checked out the pinned `fm1-base` repository recursively, which
 includes its pinned `felucca-bsp` submodule. It then invokes fm1-base's own
 build system to produce the complete template package.
 
-The workflow deliberately does not:
+It deliberately did not:
 
 - download or modify official V16 firmware;
 - change the fm1-base application boundary;
