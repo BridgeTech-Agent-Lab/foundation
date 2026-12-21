@@ -5,7 +5,7 @@ are intentionally separate from product-specific sound design and UI.
 
 ## Bootstrap contract
 
-- [ ] Harden pinned toolchain acquisition for Foundation and every generated
+- [x] Harden pinned toolchain acquisition for Foundation and every generated
   product workflow. Add bounded retries with backoff around
   `tools/setup_toolchain.sh`, cache verified SDK/toolchain checkouts by their
   lock-file hashes, and make tag-to-commit resolution robust against transient
@@ -98,7 +98,7 @@ are intentionally separate from product-specific sound design and UI.
 
 ## Reusable modulation
 
-- [ ] Promote BoarO's elapsed-time ARP advancement into Foundation. Preserve
+- [x] Promote BoarO's elapsed-time ARP advancement into Foundation. Preserve
   the simple one-frame test helper, add elapsed-time catch-up behavior with
   bounded target-safe arithmetic, and update consuming product snapshots only
   after Foundation and product timing tests pass.
