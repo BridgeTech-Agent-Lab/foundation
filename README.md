@@ -149,6 +149,7 @@ other.
 - [fm1-base upstream tracking](docs/fm1-base-upstream-tracking.md)
 - [Foundation TODO](docs/foundation-todo.md)
 - [Native product starter](templates/native-product/)
+- [FM-1 product release contract](docs/firmware-hub-product-release-contract.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Licensing

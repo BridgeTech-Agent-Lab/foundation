@@ -143,7 +143,17 @@ def main() -> None:
                        f"# {args.display_name} native product")
     )
 
-    copy_if_missing(template / "LICENSE", output / "LICENSE", args.force)
+    copy_if_missing(root / "LICENSE", output / "LICENSE", args.force)
+    hub_metadata = replace_tokens(
+        (template / "fmhub.json").read_text(), values)
+    copy_if_missing(template / "fmhub.json", output / "fmhub.json", args.force)
+    (output / "fmhub.json").write_text(hub_metadata)
+    copy_if_missing(template / "fmhub.md", output / "fmhub.md", args.force)
+    contract = (root / "docs" / "firmware-hub-product-release-contract.md").read_text()
+    copy_if_missing(root / "docs" / "firmware-hub-product-release-contract.md",
+                    output / "docs" / "firmware-hub-product-release-contract.md",
+                    args.force)
+    (output / "docs" / "firmware-hub-product-release-contract.md").write_text(contract)
     notices = replace_tokens(
         (template / "THIRD_PARTY_NOTICES.md").read_text(), values)
     copy_if_missing(template / "THIRD_PARTY_NOTICES.md",
@@ -177,6 +187,8 @@ def main() -> None:
                     tools_destination / "check_target_budget_test.py", args.force)
     copy_if_missing(root / "tools" / "check_foundation_inheritance.py",
                     tools_destination / "check_foundation_inheritance.py", args.force)
+    copy_if_missing(root / "tools" / "check_fmhub_metadata.py",
+                    tools_destination / "check_fmhub_metadata.py", args.force)
     copy_if_missing(root / "tools" / "release_preflight.py",
                     tools_destination / "release_preflight.py", args.force)
     copy_if_missing(root / "tools" / "deploy-web-assets.sh",

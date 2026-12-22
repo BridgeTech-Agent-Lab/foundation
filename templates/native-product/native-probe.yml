@@ -15,6 +15,9 @@ on:
       - 'install.html'
       - 'web/**'
       - 'resource-budget.json'
+      - 'fmhub.json'
+      - 'fmhub.md'
+      - 'docs/firmware-hub-product-release-contract.md'
       - 'tools/**'
       - '.github/workflows/__PRODUCT_SLUG__-native-probe.yml'
       - '.github/workflows/__PRODUCT_SLUG__-web-candidate.yml'
@@ -75,6 +78,7 @@ jobs:
             --budget resource-budget.json \
             --source-root .
           python3 tools/check_target_budget_test.py
+          python3 tools/check_fmhub_metadata.py
 
       - name: Set up uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d

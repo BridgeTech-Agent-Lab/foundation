@@ -18,6 +18,7 @@ on:
       - "tools/create_native_product.py"
       - "tools/check_foundation_compatibility.py"
       - "tools/check_foundation_inheritance.py"
+      - "tools/check_fmhub_metadata.py"
       - "templates/native-product/**"
       - "docs/policies/**"
       - "docs/foundation-compatibility.json"
@@ -28,6 +29,7 @@ on:
       - "docs/fm1-native-foundation.md"
       - "docs/foundation-screen-mirror.md"
       - "docs/foundation-usb-audio-contract.md"
+      - "docs/firmware-hub-product-release-contract.md"
       - ".github/workflows/foundation-native-build.yml"
   workflow_dispatch:
     inputs:
@@ -122,6 +124,12 @@ jobs:
           test -s "$starter/web/vendor/fm1-base/NOTICE.md"
           test -s "$starter/LICENSE"
           grep -Fq 'Mozilla Public License Version 2.0' "$starter/LICENSE"
+          cmp -s "$starter/LICENSE" LICENSE
+          test -s "$starter/fmhub.json"
+          ! grep -Fq '"license"' "$starter/fmhub.json"
+          grep -Fq '"kinds": ["synth"]' "$starter/fmhub.json"
+          test -s "$starter/fmhub.md"
+          test -s "$starter/docs/firmware-hub-product-release-contract.md"
           test -s "$starter/THIRD_PARTY_NOTICES.md"
           grep -Fq '4860f8cd8ae671a8f69cccf279fbc1c2dc475680' \
             "$starter/THIRD_PARTY_NOTICES.md"
@@ -132,6 +140,7 @@ jobs:
             "$starter/foundation.snapshot"
           test -s "$starter/docs/foundation-conformance.md"
           test -s "$starter/tools/check_foundation_inheritance.py"
+          test -s "$starter/tools/check_fmhub_metadata.py"
           python3 tools/check_foundation_inheritance.py \
             --root "$starter" \
             --product-dir starter-check \

@@ -1,0 +1,10 @@
+{
+  "what": "TODO: describe what this firmware is and what players can do with it.",
+  "displayname": "__PRODUCT_DISPLAY_NAME__",
+  "author": "TODO: replace with the author's name",
+  "kinds": ["synth"],
+  "image": "docs/card.png",
+  "color": "#45B8C8",
+  "sounds": "none",
+  "verify": "TODO: add the Hub-issued verify token"
+}
