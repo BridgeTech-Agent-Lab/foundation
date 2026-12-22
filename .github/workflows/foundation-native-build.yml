@@ -27,6 +27,7 @@ on:
       - "docs/fm1-target-performance-measurement.md"
       - "docs/fm1-native-foundation.md"
       - "docs/foundation-screen-mirror.md"
+      - "docs/foundation-usb-audio-contract.md"
       - ".github/workflows/foundation-native-build.yml"
   workflow_dispatch:
     inputs:
@@ -433,6 +434,7 @@ jobs:
           test -x "$host_bin"
           "$host_bin" foundation/tests/basic.txt foundation/build/host
           test -s foundation/build/host/foundation-native.wav
+          test -s foundation/build/host/foundation-usb-output.wav
           test -s foundation/build/host/high-note.wav
 
       - name: Verify target resource and callback budget
@@ -678,6 +680,14 @@ jobs:
               frames = stream.readframes(stream.getnframes())
               assert stream.getnframes() > 0
               assert any(frames)
+          usb_wav = Path("foundation/build/host/foundation-usb-output.wav")
+          with wave.open(str(usb_wav), "rb") as stream:
+              usb_frames = stream.readframes(stream.getnframes())
+              usb_frame_count = stream.getnframes()
+              usb_channels = stream.getnchannels()
+              assert usb_channels == 2, usb_channels
+              assert usb_frame_count > 0
+              assert any(usb_frames)
           evidence = Path("native-foundation-evidence.txt")
           evidence.write_text(
               f"fm1_base_revision {__import__('os').environ['FM1_BASE_REF']}\n"
@@ -692,6 +702,11 @@ jobs:
               f"foundation_build_id {expected_build_id}\n"
               f"host_wav_bytes {wav.stat().st_size}\n"
               f"host_pcm_bytes {len(frames)}\n"
+              f"host_usb_wav_bytes {usb_wav.stat().st_size}\n"
+              f"host_usb_channels {usb_channels}\n"
+              f"host_usb_frames {usb_frame_count}\n"
+              f"host_usb_pcm_bytes {len(usb_frames)}\n"
+              "foundation_usb_output_stereo true\n"
               "native_fm1_base_packaging true\n"
               "stock_v16_payload_transplant false\n"
               "foundation_probe_voice true\n"
@@ -868,4 +883,5 @@ jobs:
             fm1-base/foundation/build/**/*.json
             fm1-base/foundation/build/**/*.sha256
             fm1-base/foundation/build/host/foundation-native.wav
+            fm1-base/foundation/build/host/foundation-usb-output.wav
             fm1-base/foundation/build/host/high-note.wav

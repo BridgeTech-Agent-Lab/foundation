@@ -27,10 +27,10 @@ not need a second audio callback or a USB-specific output service.
 
 ### Host
 
-The native smoke suite should eventually record a Foundation output fixture and
-verify that it is stereo, non-silent, and generated without enabling USB input.
-The fixture is a routing check, not a claim about acoustic loudness or a
-calibrated measurement.
+The native smoke suite records `foundation-usb-output.wav` while the Foundation
+voice is active. CI verifies that the fixture is stereo, non-silent, and
+generated without enabling USB input. The fixture is a routing check, not a
+claim about acoustic loudness or a calibrated measurement.
 
 ### Hardware
 
