@@ -208,3 +208,22 @@ This was a product-owned unity-build integration omission. Future bootstrap
 hardening could either validate that every product-owned framework source is
 reachable from the unity translation unit or provide a clearer convention for
 linking product framework implementations.
+
+### Phasewalk release preparation — non-compact Firmware Hub identity encoding — 2026-12-23
+
+The initial Phasewalk release workflow and release preflight encoded all three
+semantic-version components as two decimal digits. For example, `v1.0.0`
+would have produced an unnecessarily long identity suffix instead of following
+the compact encoding already used by the established products.
+
+Phasewalk now uses the shared compact form:
+
+```text
+FM-1_<prefix><major><minor><patch as two digits>
+```
+
+With the current Phasewalk prefix `FM-1_8315`, the `v1.0.0` candidate is
+`FM-1_83151000`. The native workflow, web installer generation, and release
+preflight now calculate the same value and reject versions that cannot fit the
+encoding. A future Foundation hardening round should centralize this helper so
+new products cannot drift between package, web, and release checks.
