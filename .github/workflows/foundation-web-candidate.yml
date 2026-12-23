@@ -9,7 +9,7 @@ on:
       release_tag:
         description: "FM1 Foundation release tag whose firmware package should be deployed"
         required: true
-        default: foundation-v1.0.5
+        default: foundation-v1.0.6
       template_ref:
         description: "Branch or ref containing the website templates"
         required: true
