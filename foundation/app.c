@@ -1263,28 +1263,28 @@ static void draw_lfo_page(void)
     cv_text(20, 62, &FONT_XS, "RATE", C_GRAY);
     foundation_int_text(control->rate, value);
     cv_text(20, 78, &FONT_B, value, C_HI);
-    cv_text(92, 62, &FONT_XS, "PHASE", C_GRAY);
-    foundation_int_text(control->phase, value);
-    cv_text(92, 78, &FONT_B, value, C_HI);
-    cv_text(164, 62, &FONT_XS, "DELAY", C_GRAY);
-    foundation_int_text((int32_t)fm_lfo_control_delay_ms(control), value);
-    cv_text(164, 78, &FONT_B, value, C_HI);
-    cv_text(20, 112, &FONT_XS, "DEPTH", C_GRAY);
+    cv_text(92, 62, &FONT_XS, "DEPTH", C_GRAY);
     foundation_int_text(control->depth, value);
-    cv_text(20, 128, &FONT_B, value, C_HI);
-    cv_text(92, 112, &FONT_XS, "WAVE", C_GRAY);
-    cv_text(92, 128, &FONT_B,
+    cv_text(92, 78, &FONT_B, value, C_HI);
+    cv_text(164, 62, &FONT_XS, "WAVE", C_GRAY);
+    cv_text(164, 78, &FONT_B,
             control->waveform <= FM_LFO_SQUARE
                 ? foundation_lfo_waveform_name[control->waveform] : "?",
             C_HI);
-    cv_text(164, 112, &FONT_XS, "MODE", C_GRAY);
+    cv_text(20, 112, &FONT_XS, "PHASE", C_GRAY);
+    foundation_int_text(control->phase, value);
+    cv_text(20, 128, &FONT_B, value, C_HI);
+    cv_text(92, 112, &FONT_XS, "MODE", C_GRAY);
     mode[0] = control->mode & FM_LFO_MODE_INVERT ? 'I' : '-';
     mode[1] = '-';
     mode[2] = control->mode & FM_LFO_MODE_RESET ? 'R' : '-';
     mode[3] = '-';
     mode[4] = control->mode & FM_LFO_MODE_SYNC ? 'S' : '-';
     mode[5] = 0;
-    cv_text(164, 128, &FONT_B, mode, C_HI);
+    cv_text(92, 128, &FONT_B, mode, C_HI);
+    cv_text(164, 112, &FONT_XS, "DELAY", C_GRAY);
+    foundation_int_text((int32_t)fm_lfo_control_delay_ms(control), value);
+    cv_text(164, 128, &FONT_B, value, C_HI);
     cv_text(20, 166, &FONT_XS, "ALGO I/R/S  PRESET PHASE", C_GRAY);
     cv_text(20, 184, &FONT_XS, "K1 RATE  K2 DEPTH", C_GRAY);
     cv_text(20, 202, &FONT_XS, "K3 WAVE  K4 DELAY", C_GRAY);
