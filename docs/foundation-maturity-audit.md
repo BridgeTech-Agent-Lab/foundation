@@ -42,7 +42,7 @@ omissions. Existing products do not silently follow Foundation `main`.
 | --- | --- | --- | --- | --- | --- | --- |
 | NRDLR | `549c90fdc969e51080531aef29444e6c0baafdb0` | Pass | Pass, including host smoke and audio evidence | Current v1.0.3 behavior tested successfully | v1.0.3 install tested successfully | Amber |
 | BoarO | `29c3edb415be40c3c9dcabfcea2a5ca187130732` | Pass | Pass after full-SHA workflow correction | Current v1.1.1 behavior tested successfully | v1.1.1 install tested successfully | Amber |
-| Laboratory | `1ebfc2cdd263517250e5b6365d2fad80ef5f3ce8` | Pass | Pass, including generator, USB, measurement, scope, and DEV paths | Generator and USB/scope paths tested successfully | No public release baseline yet | Amber |
+| Laboratory | `60f8551bb20d0bc7de107b0c9890a0a0b3f54b32` | Pass | Pass, including generator, USB, measurement, scope, DEV, and shared output paths | Generator, USB/scope, and `-24 dB` MAIN output paths tested successfully | Current public release baseline | Amber |
 
 The three local inheritance validators pass against the checked-in snapshots
 and workflows. The retrofit changed provenance and pre-build validation only;
@@ -86,6 +86,9 @@ require a new hardware flash by itself.
 - Hardened toolchain acquisition against transient upstream mirror failures with
   bounded retries, verified caching, and unchanged provenance checks across
   Foundation, BoarO, NRDLR, Laboratory, and the generated product starter.
+- Adopted the shared `framework/output.h` MAIN output service in Laboratory;
+  its conservative `-24 dB` boot default is now covered by native and hardware
+  verification.
 
 ## Foundation work remaining
 
