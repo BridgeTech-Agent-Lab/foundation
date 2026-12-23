@@ -569,6 +569,7 @@ jobs:
           grep -Fq 'howlin_wolf_frames_packed_size' foundation/ui/howlin_wolf_assets.h
           grep -Fq 'expect howlin_active 1' foundation/tests/basic.txt
           grep -Fq 'expect howlin_frame 16' foundation/tests/basic.txt
+          grep -Fq 'expect howlin_home_led 1' foundation/tests/basic.txt
           test -s foundation/framework/control.h
           test -s foundation/framework/cc.h
           grep -Fq 'fm_midi_cc_route_value' foundation/framework/cc.h

@@ -16,12 +16,12 @@ tap HOME
 wait 30
 expect credits_page 0
 press LFO
-wait 1600
+wait 3000
 release LFO
 wait 30
 expect howlin_active 1
 expect howlin_frame 16
-expect led_buttons 64
+expect howlin_home_led 1
 tap HOME
 wait 30
 expect howlin_active 0

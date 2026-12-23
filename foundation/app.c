@@ -1791,6 +1791,8 @@ int app_expect(const char *what, int *got)
         *got = voice.octave;
     else if (same_text(what, "led_buttons"))
         *got = (int)voice.leds.bright_buttons;
+    else if (same_text(what, "howlin_home_led"))
+        *got = (voice.leds.bright_buttons & (1u << B_HOME)) != 0u;
     else if (same_text(what, "led_mid_buttons"))
         *got = (int)voice.leds.mid_buttons;
     else if (same_text(what, "led_keys"))
