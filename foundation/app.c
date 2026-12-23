@@ -25,6 +25,7 @@
 #include "identity.h"
 #include "ui/bricks_assets.h"
 #include "ui/foundation_splash_assets.h"
+#include "ui/howlin_wolf_assets.h"
 
 typedef struct {
     uint32_t phase;
@@ -55,6 +56,10 @@ typedef struct {
     uint8_t cc_number;
     uint8_t cc_value;
     FmMainOutput main_output;
+    uint8_t howlin_active;
+    uint8_t howlin_phase;
+    uint8_t howlin_frame;
+    uint32_t howlin_next_ms;
     /* The probe carries the reusable persistence scheduler but deliberately
      * does not save its own controls or live performance state. */
     FmPersistenceDeferred persistence;
@@ -65,6 +70,12 @@ static FoundationOscillator voice;
 static uint8_t foundation_note_source_for(int note);
 
 enum { FOUNDATION_PLAY_HOLD_FRAMES = 90 };
+enum { FOUNDATION_HOWLIN_FORWARD = 0, FOUNDATION_HOWLIN_PEAK_HOLD = 1,
+       FOUNDATION_HOWLIN_REVERSE = 2, FOUNDATION_HOWLIN_START_HOLD = 3 };
+enum { FOUNDATION_HOWLIN_FORWARD_MS = 67,
+       FOUNDATION_HOWLIN_PEAK_HOLD_MS = 2000,
+       FOUNDATION_HOWLIN_REVERSE_MS = 33,
+       FOUNDATION_HOWLIN_START_HOLD_MS = 5000 };
 enum { FOUNDATION_CONTROL_COUNT = NE };
 enum { FOUNDATION_LFO_PITCH = 0u, FOUNDATION_LFO_AMPLITUDE = 1u,
        FOUNDATION_LFO_COUNT = 2u };
@@ -481,6 +492,60 @@ static void drain_touch(void)
     fm_input_pump_touch(&voice.input, fm_touch_keys());
 }
 
+static void foundation_howlin_start(void)
+{
+    voice.howlin_active = 1u;
+    voice.howlin_phase = FOUNDATION_HOWLIN_FORWARD;
+    voice.howlin_frame = 0u;
+    voice.howlin_next_ms = plat_ms() + FOUNDATION_HOWLIN_FORWARD_MS;
+}
+
+static void foundation_howlin_stop(void)
+{
+    voice.howlin_active = 0u;
+    fm_display_invalidate(&voice.display);
+}
+
+static void foundation_howlin_tick(uint32_t now_ms)
+{
+    if (!voice.howlin_active)
+        return;
+    while ((int32_t)(now_ms - voice.howlin_next_ms) >= 0) {
+        switch (voice.howlin_phase) {
+        case FOUNDATION_HOWLIN_FORWARD:
+            if (voice.howlin_frame + 1u < howlin_wolf_frame_count) {
+                ++voice.howlin_frame;
+                voice.howlin_next_ms += FOUNDATION_HOWLIN_FORWARD_MS;
+            } else {
+                voice.howlin_phase = FOUNDATION_HOWLIN_PEAK_HOLD;
+                voice.howlin_next_ms = now_ms +
+                    FOUNDATION_HOWLIN_PEAK_HOLD_MS;
+            }
+            break;
+        case FOUNDATION_HOWLIN_PEAK_HOLD:
+            voice.howlin_phase = FOUNDATION_HOWLIN_REVERSE;
+            voice.howlin_frame = howlin_wolf_frame_count - 2u;
+            voice.howlin_next_ms = now_ms + FOUNDATION_HOWLIN_REVERSE_MS;
+            break;
+        case FOUNDATION_HOWLIN_REVERSE:
+            if (voice.howlin_frame > 0u) {
+                --voice.howlin_frame;
+                voice.howlin_next_ms += FOUNDATION_HOWLIN_REVERSE_MS;
+            } else {
+                voice.howlin_phase = FOUNDATION_HOWLIN_START_HOLD;
+                voice.howlin_next_ms = now_ms +
+                    FOUNDATION_HOWLIN_START_HOLD_MS;
+            }
+            break;
+        default:
+            voice.howlin_phase = FOUNDATION_HOWLIN_FORWARD;
+            voice.howlin_frame = 0u;
+            voice.howlin_next_ms = now_ms + FOUNDATION_HOWLIN_FORWARD_MS;
+            break;
+        }
+    }
+}
+
 static void drain_buttons(void)
 {
     FmGestureEvents events = fm_gesture_update(
@@ -489,11 +554,21 @@ static void drain_buttons(void)
 
     if (events.long_press & (1u << B_PLAY))
         foundation_panic();
+    if (voice.howlin_active) {
+        if (events.short_press & (1u << B_HOME))
+            foundation_howlin_stop();
+        return;
+    }
     if (voice.credits_page) {
         /* EDIT remains the entry indicator for this long-press modal page.
          * HOME is the universal short-page and modal-page exit control. */
         if (events.short_press & (1u << foundation_credits.exit_button))
             voice.credits_page = 0u;
+        return;
+    }
+    if (voice.pages.active_id == FM_PAGE_NONE &&
+        (events.long_press & (1u << B_LFO))) {
+        foundation_howlin_start();
         return;
     }
     if (voice.pages.active_id != FM_PAGE_NONE) {
@@ -722,6 +797,8 @@ static void update_lights(void)
     }
     if (voice.arp.active)
         bright_buttons |= 1u << B_ARP;
+    if (voice.howlin_active)
+        bright_buttons |= 1u << B_HOME;
     fm_led_compose(&voice.leds, all_buttons, all_keys, bright_buttons,
                    voice.input.touch_keys, midi_keys, 1);
     fm_led_range_indicate(
@@ -1338,6 +1415,150 @@ static void draw_fx_page(void)
     fm_standard_render_fx(&foundation_render_ops, &model);
 }
 
+static uint8_t foundation_howlin_window[4096];
+
+static void draw_howlin_row(const uint8_t *row, uint32_t width,
+                            int32_t origin_x, int32_t origin_y)
+{
+    uint32_t x = 0u;
+
+    while (x < width) {
+        uint32_t color_index =
+            (row[x >> 1] >> ((x & 1u) * 4u)) & 0x0Fu;
+        uint32_t start = x++;
+        while (x < width &&
+               (((row[x >> 1] >> ((x & 1u) * 4u)) & 0x0Fu) ==
+                color_index))
+            ++x;
+        cv_rect(origin_x + (int32_t)start, origin_y,
+                (int32_t)(x - start), 1, howlin_wolf_colors[color_index]);
+    }
+}
+
+static void draw_howlin_background(void)
+{
+    static uint8_t row[(240u + 1u) / 2u];
+    uint32_t input = 0u;
+    uint32_t output = 0u;
+    uint32_t window_position = 0u;
+    uint32_t row_bytes = 0u;
+    uint8_t control = 0u;
+    uint8_t control_bits = 0u;
+
+    while (output < howlin_wolf_background_packed_size &&
+           input < howlin_wolf_background_data_size) {
+        if (!control_bits) {
+            control = howlin_wolf_background_data[input++];
+            control_bits = 8u;
+        }
+        if (control & 1u) {
+            uint8_t value = howlin_wolf_background_data[input++];
+            foundation_howlin_window[window_position] = value;
+            row[row_bytes++] = value;
+            window_position = (window_position + 1u) & 4095u;
+            ++output;
+            if (row_bytes == sizeof row) {
+                draw_howlin_row(row, howlin_wolf_display_size, 0,
+                                (int32_t)(output / sizeof row) - 1);
+                row_bytes = 0u;
+            }
+        } else {
+            uint32_t offset =
+                ((uint32_t)howlin_wolf_background_data[input] << 4) |
+                ((uint32_t)howlin_wolf_background_data[input + 1u] >> 4);
+            uint32_t length =
+                (howlin_wolf_background_data[input + 1u] & 0x0Fu) + 3u;
+            input += 2u;
+            for (uint32_t index = 0u;
+                 index < length && output < howlin_wolf_background_packed_size;
+                 ++index) {
+                uint8_t value =
+                    foundation_howlin_window[(window_position - offset) & 4095u];
+                foundation_howlin_window[window_position] = value;
+                row[row_bytes++] = value;
+                window_position = (window_position + 1u) & 4095u;
+                ++output;
+                if (row_bytes == sizeof row) {
+                    draw_howlin_row(row, howlin_wolf_display_size, 0,
+                                    (int32_t)(output / sizeof row) - 1);
+                    row_bytes = 0u;
+                }
+            }
+        }
+        control >>= 1;
+        --control_bits;
+    }
+}
+
+static void foundation_howlin_decode_frame(uint32_t frame_index,
+                                           uint8_t *frame)
+{
+    uint32_t input = 0u;
+    uint32_t output = 0u;
+    uint32_t window_position = 0u;
+    uint8_t control = 0u;
+    uint8_t control_bits = 0u;
+    uint32_t start = frame_index * howlin_wolf_frame_packed_size;
+    uint32_t end = start + howlin_wolf_frame_packed_size;
+    uint32_t total = howlin_wolf_frame_packed_size * howlin_wolf_frame_count;
+
+    while (output < total && input < howlin_wolf_frames_data_size) {
+        if (!control_bits) {
+            control = howlin_wolf_frames_data[input++];
+            control_bits = 8u;
+        }
+        if (control & 1u) {
+            uint8_t value = howlin_wolf_frames_data[input++];
+            foundation_howlin_window[window_position] = value;
+            if (output >= start && output < end)
+                frame[output - start] = value;
+            window_position = (window_position + 1u) & 4095u;
+            ++output;
+        } else {
+            uint32_t offset =
+                ((uint32_t)howlin_wolf_frames_data[input] << 4) |
+                ((uint32_t)howlin_wolf_frames_data[input + 1u] >> 4);
+            uint32_t length =
+                (howlin_wolf_frames_data[input + 1u] & 0x0Fu) + 3u;
+            input += 2u;
+            for (uint32_t index = 0u;
+                 index < length && output < total; ++index) {
+                uint8_t value =
+                    foundation_howlin_window[(window_position - offset) & 4095u];
+                foundation_howlin_window[window_position] = value;
+                if (output >= start && output < end)
+                    frame[output - start] = value;
+                window_position = (window_position + 1u) & 4095u;
+                ++output;
+            }
+        }
+        control >>= 1;
+        --control_bits;
+    }
+}
+
+static void draw_howlin_wolf(void)
+{
+    static uint8_t frame[186u * 186u / 2u];
+    static int32_t cached_frame = -1;
+    static uint8_t cached_active;
+    uint32_t frame_width = howlin_wolf_frame_width;
+    uint32_t frame_height = howlin_wolf_frame_height;
+
+    if (!cached_active || cached_frame != (int32_t)voice.howlin_frame) {
+        foundation_howlin_decode_frame(voice.howlin_frame, frame);
+        cached_frame = voice.howlin_frame;
+        cached_active = 1u;
+    }
+    draw_howlin_background();
+    for (uint32_t y = 0u; y < frame_height; ++y)
+        draw_howlin_row(
+            &frame[y * ((frame_width + 1u) / 2u)], frame_width,
+            (int32_t)howlin_wolf_frame_origin_x,
+            (int32_t)howlin_wolf_frame_origin_y + (int32_t)y);
+    cv_blit(0, 0);
+}
+
 void app_splash(void)
 {
     draw_foundation_splash();
@@ -1365,6 +1586,8 @@ static void draw_ui(void)
         signature = fm_display_signature_mix(
             signature, (uint32_t)fm_fx_shell_value(&voice.fx, parameter));
     signature = fm_display_signature_mix(signature, voice.gate);
+    signature = fm_display_signature_mix(signature, voice.howlin_active);
+    signature = fm_display_signature_mix(signature, voice.howlin_frame);
     signature = fm_display_signature_mix(signature, voice.credits_page);
     signature = fm_display_signature_mix(signature, voice.pages.active_id);
     signature = fm_display_signature_mix(signature, voice.midi_channel);
@@ -1422,6 +1645,10 @@ static void draw_ui(void)
         return;
 
     cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
+    if (voice.howlin_active) {
+        draw_howlin_wolf();
+        return;
+    }
     if (voice.credits_page) {
         draw_credits_page();
         return;
@@ -1525,6 +1752,7 @@ void app_frame(void)
     elapsed_ms = now_ms - voice.arp_last_ms;
     voice.arp_last_ms = now_ms;
     fm_arp_tick_elapsed_ms(&voice.arp, elapsed_ms);
+    foundation_howlin_tick(now_ms);
     update_lights();
     draw_ui();
 }
@@ -1578,6 +1806,10 @@ int app_expect(const char *what, int *got)
         *got = voice.main_output.gain_q12;
     else if (same_text(what, "credits_page"))
         *got = voice.credits_page;
+    else if (same_text(what, "howlin_active"))
+        *got = voice.howlin_active;
+    else if (same_text(what, "howlin_frame"))
+        *got = voice.howlin_frame + 1;
     else if (same_text(what, "midi_channel"))
         *got = voice.midi_channel;
     else if (same_text(what, "midi_input"))
