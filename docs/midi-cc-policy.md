@@ -93,7 +93,7 @@ future discovery mechanism.
   product-owned unless a product profile explicitly documents them.
 - Keep effect send/depth controls separate from effect-specific parameters.
   CC 91–95 describe standardized effect-depth semantics; they do not define
-  how a bit crusher, Bass Balls model, or Germanium overdrive must work.
+  how a bit crusher, Baseket Balls model, or Discontinued OD must work.
 - Do not allocate 120–127, 96–101, or bank/data-entry controls to ordinary
   product parameters. Foundation already excludes 120–127 from its shared
   CC route helper.

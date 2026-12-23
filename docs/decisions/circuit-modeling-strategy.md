@@ -14,8 +14,8 @@ machine-readable behavioral description that the DSP implementation can use.
 This strategy applies especially to:
 
 - the ladder filter;
-- Germanium Overdrive;
-- Bass Balls-style twin dynamic filters;
+- Discontinued OD;
+- Baseket Balls-style twin dynamic filters;
 - future nonlinear filters, distortions, envelope filters, and related analog
   circuit recreations.
 
@@ -93,14 +93,14 @@ The model should characterize cutoff and resonance response, resonance gain,
 self-oscillation threshold, saturation behavior, envelope modulation, and
 behavior near the minimum and maximum cutoff settings.
 
-### Germanium Overdrive
+### Discontinued OD
 
 The model should characterize the static nonlinear transfer curve, asymmetric
 clipping, bias behavior, gain and headroom relationship, supply-voltage
 influence, frequency response, and the interaction between Gain, Bias, and
 Volts.
 
-### Bass Balls-style filter
+### Baseket Balls-style filter
 
 The model should characterize the envelope follower attack and release, the
 response control, the relationship between the two dynamic filters, filter

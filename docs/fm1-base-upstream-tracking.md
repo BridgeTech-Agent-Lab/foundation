@@ -76,7 +76,9 @@ baseline.
 
 - True USB / SPEAKER / HEADPHONES muting and routing would require a small
   `fm1-base` platform enhancement to independently control the local DAC path
-  while preserving USB capture.
+  while preserving USB capture. The preferred next step is an upstream feature
+  request; any implementation should first prove the platform API and target
+  hardware behavior, then arrive as a small tested patch or pull request.
 - Harden `tools/setup_toolchain.sh` against intermittent JieLi/AC79 download
   failures. The `jieli`, `ac79-sdk`, and `node` setup path has repeatedly
   encountered slow or timed-out upstream transfers; this has now been
