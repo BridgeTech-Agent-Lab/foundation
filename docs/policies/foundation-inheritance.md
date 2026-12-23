@@ -47,6 +47,28 @@ pipeline, and native/web workflow are the starting point. Do not bootstrap a
 new product by copying an older synth repository or by selectively copying
 helpers from an existing product.
 
+## Bootstrap reliability contract
+
+A freshly generated product should reach its first green verified handoff
+candidate in no more than two native CI runs: at most one build may fail
+during bootstrap. This is a reliability target for the Foundation starter and
+its workflow, not a promise that later product-specific feature work cannot
+fail.
+
+The count begins with the first CI run of the generated repository and does
+not reset when the same commit is retried. After a bootstrap failure, record
+the failing stage, exact error, classification, and correction before the next
+run. Classify the failure as one of:
+
+- Foundation starter/workflow defect;
+- product-local scaffold defect; or
+- expected product-specific implementation failure.
+
+The first successful run must produce the verified handoff candidate and pass
+the native host, package, identity, metadata, and target-safety checks. A
+bootstrap that needs more than one failing run is a Foundation starter-quality
+incident and must be added to the starter incident log for later hardening.
+
 ## Snapshot updates
 
 An existing product does not silently follow Foundation `main`. Its snapshot
