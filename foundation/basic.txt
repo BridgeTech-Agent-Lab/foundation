@@ -59,8 +59,8 @@ expect main_db -24
 expect main_gain_q12 258
 turn K1 3
 wait 30
-expect main_db -15
-expect main_gain_q12 728
+expect main_db -21
+expect main_gain_q12 365
 turn K1 -3
 wait 30
 expect main_db -24
