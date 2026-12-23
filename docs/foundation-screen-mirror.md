@@ -6,8 +6,9 @@ lets us capture the exact 240x240 device display as a PNG and, when needed,
 exercise the panel from a computer. It does not change the audio path or the
 normal user interface when no mirror client is connected.
 
-The Foundation workflow writes `mirror = true` into the generated `fm1.toml`
-and enables the immediate-mode redraw hook. If a mirror frame cannot fit in
+The Foundation workflow and the native-product starter write `mirror = true`
+into the generated `fm1.toml` for development and candidate builds, and enable
+the immediate-mode redraw hook. If a mirror frame cannot fit in
 the USB transfer ring, the platform asks the app to invalidate and redraw its
 screen; Foundation implements that with `app_redraw()` and the shared display
 state. This keeps the captured image recoverable without maintaining a second

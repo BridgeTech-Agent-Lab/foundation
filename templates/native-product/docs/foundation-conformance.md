@@ -16,6 +16,10 @@ For audio-producing products, explicitly record whether `framework/output.h`
 is adopted. If adopted, apply MAIN attenuation after voice/FX processing and
 before writing the stereo `lr` buffer; preserve the −24 dB safe boot default.
 
+Development and candidate builds inherit Foundation's screen-mirror contract:
+the generated `fm1.toml` must contain `mirror = true`, and the product must
+remain compatible with exact PNG capture through `tools/fm1_mirror.py`.
+
 ## Intentionally omitted Foundation services
 
 List the available Foundation services that this product does not currently

@@ -74,6 +74,11 @@ The generated workflow builds without Bluetooth (`--no-ble`). Bluetooth is an
 explicit later platform choice, not an accidental dependency of a new
 instrument.
 
+Development and candidate builds also enable the `fm1-base` screen mirror.
+This permits exact 240×240 PNG captures for UI validation without changing the
+audio path; the capability is inactive until a mirror client requests a
+session.
+
 The starter includes the optional timed block-render contract from
 `framework/instrument.h`. Its implementation is overlaid and included in the
 FM-1 unity build, so a product can use `FmInstrument` and `fm_render_block()`
