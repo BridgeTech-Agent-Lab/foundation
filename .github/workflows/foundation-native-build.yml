@@ -565,6 +565,8 @@ jobs:
           grep -Fq 'foundation_splash_data_size' foundation/ui/foundation_splash_assets.h
           grep -Fq 'bricks_data_size' foundation/ui/bricks_assets.h
           grep -Fq 'howlin_wolf_frames_data_size' foundation/ui/howlin_wolf_assets.h
+          grep -Fq 'howlin_wolf_frame_packed_size' foundation/ui/howlin_wolf_assets.h
+          grep -Fq 'howlin_wolf_frames_packed_size' foundation/ui/howlin_wolf_assets.h
           grep -Fq 'expect howlin_active 1' foundation/tests/basic.txt
           grep -Fq 'expect howlin_frame 16' foundation/tests/basic.txt
           test -s foundation/framework/control.h

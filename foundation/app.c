@@ -1509,7 +1509,7 @@ static void foundation_howlin_decode_frame(uint32_t frame_index,
     uint8_t control_bits = 0u;
     uint32_t start = frame_index * howlin_wolf_frame_packed_size;
     uint32_t end = start + howlin_wolf_frame_packed_size;
-    uint32_t total = howlin_wolf_frame_packed_size * howlin_wolf_frame_count;
+    uint32_t total = howlin_wolf_frames_packed_size;
 
     while (output < total && input < howlin_wolf_frames_data_size) {
         if (!control_bits) {
