@@ -120,3 +120,21 @@ guarding the splash delay and held-button detection with `#ifndef PLAT_HOST`.
 The correction is product-local; the Foundation starter itself was not the
 source of this failure. Future product feature work should compile host paths
 after adding any target-only platform call.
+
+### Phasewalk UI/engine development — HOME exit hardware discrepancy — 2026-12-23
+
+The Phasewalk DEV page was intentionally entered with EDIT and declared HOME
+as its Foundation page-controller exit. The host scenario verified the return
+to the public page, but hardware initially remained on the DEV screen after
+HOME was pressed.
+
+The product was processing button gestures and encoder input from both
+`app_frame()` and `app_input_only()`. Foundation's reference lifecycle handles
+product gestures once from `app_frame()`; the duplicate path could consume the
+HOME release before the UI frame observed it. Phasewalk made
+`app_input_only()` inert, matching Foundation's pattern, in commit `534db7d`.
+
+This was a product-owned input integration defect, not a Foundation page
+controller defect. Future products should test page entry and HOME exit on
+hardware after adding their first product-owned page family, even when the
+native scenario passes.
