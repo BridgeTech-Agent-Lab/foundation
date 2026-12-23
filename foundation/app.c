@@ -1392,6 +1392,10 @@ static void draw_ui(void)
     signature = fm_display_signature_mix(signature,
                                          voice.lfo_controls[0].depth);
     signature = fm_display_signature_mix(signature,
+                                         voice.lfo_controls[0].phase);
+    signature = fm_display_signature_mix(signature,
+                                         voice.lfo_controls[0].mode);
+    signature = fm_display_signature_mix(signature,
                                          voice.lfo_controls[0].waveform);
     signature = fm_display_signature_mix(signature,
                                          voice.lfo_controls[0].delay);
@@ -1399,6 +1403,10 @@ static void draw_ui(void)
                                          voice.lfo_controls[1].rate);
     signature = fm_display_signature_mix(signature,
                                          voice.lfo_controls[1].depth);
+    signature = fm_display_signature_mix(signature,
+                                         voice.lfo_controls[1].phase);
+    signature = fm_display_signature_mix(signature,
+                                         voice.lfo_controls[1].mode);
     signature = fm_display_signature_mix(signature,
                                          voice.lfo_controls[1].waveform);
     signature = fm_display_signature_mix(signature,
