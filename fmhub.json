@@ -1,0 +1,9 @@
+{
+  "what": "A reusable native FM-1 instrument foundation and playable development probe with a band-limited oscillator, MIDI, keybed control, pages, USB audio, and reusable services for building new firmware.",
+  "displayname": "FM1 Foundation",
+  "author": "Haze Anderson",
+  "kinds": ["synth"],
+  "image": "docs/card.png",
+  "color": "#45B8C8",
+  "sounds": "none"
+}
