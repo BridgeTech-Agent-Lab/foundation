@@ -25,3 +25,31 @@ The next new product should be generated normally and its workflow should be
 parsed locally after any product-specific rename or artifact-name edit. If a
 freshly generated workflow fails without local modification, then the starter
 template itself should be repaired and the Foundation starter checks updated.
+
+## Phasewalk native host smoke — 2026-12-23
+
+Phasewalk reached the native host smoke stage and reported both generated
+starter expectations successfully:
+
+```text
+ok app_name == 10
+ok note == -1
+host: 200 ms simulated, 0 blits, render 0.0% of real time (host CPU)
+Error: Process completed with exit code 1
+```
+
+The failure is a starter workflow/test contradiction. The generated
+`phasewalk/tests/basic.txt` contains only the two expectations above; it never
+sends the host simulator's `wav <file>` command. The shared native workflow
+then unconditionally runs:
+
+```sh
+test -s "${PRODUCT_DIR}/build/host/${PRODUCT_DIR}-native.wav"
+```
+
+Because no `wav` command was issued, that file is not created, so the smoke
+stage exits after the visible expectations pass. The upstream compiler
+warnings are non-fatal and are not the cause. This incident needs a Foundation
+starter decision: either include a minimal WAV capture command in the generated
+smoke test, or make the artifact assertion conditional on a test that requests
+audio capture. No Phasewalk DSP change is indicated by this failure.
