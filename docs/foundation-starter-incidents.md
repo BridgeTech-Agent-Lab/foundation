@@ -114,6 +114,27 @@ starter should either include the splash contract define and stub hook by
 default, or validate that any product implementing `app_splash()` also enables
 `APP_SPLASH`.
 
+### Phasewalk standard credits and splash/DEV expectations — 2026-12-23
+
+Phasewalk also made explicit two product-facing contracts that should be part
+of the Foundation starter rather than rediscovered during product work:
+
+- Every product's Credits screen should use the established Foundation/BoarO
+  template: product name, version, package identity, author, development
+  assistance, upstream platform and author, license, independent-project
+  status, and no-manufacturer-affiliation notice. Product artwork is optional
+  decoration and must not be a prerequisite for a complete Credits screen.
+- The product splash should remain visible for three seconds, and holding
+  `EDIT` during that splash/boot interval should enter the product's DEV mode.
+  DEV mode should expose the generated DEV ID and provide the standard `SEL`
+  page navigation and `HOME` exit behavior.
+
+Phasewalk now implements these expectations locally. The Foundation hardening
+round should add a starter Credits template, a three-second splash contract,
+and native assertions for DEV entry, DEV ID visibility, Credits content, and
+the corresponding exit behavior so new products inherit the behavior by
+construction.
+
 ## Post-bootstrap product implementation incidents
 
 These incidents are kept separate from fresh-starter failures. They begin
