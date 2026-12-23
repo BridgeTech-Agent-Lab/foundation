@@ -571,6 +571,9 @@ static void drain_buttons(void)
         foundation_howlin_start();
         return;
     }
+    if (voice.pages.active_id == FM_PAGE_NONE &&
+        (events.pressed & (1u << B_LFO)))
+        return;
     if (voice.pages.active_id != FM_PAGE_NONE) {
         performance_buttons = fm_page_controller_performance_buttons(
             &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT);
@@ -618,6 +621,12 @@ static void drain_buttons(void)
         if (voice.pages.active_id == FOUNDATION_PAGE_FX ||
             voice.pages.active_id == FOUNDATION_PAGE_FX_2)
             return;
+        return;
+    }
+    if (events.short_press & (1u << B_LFO)) {
+        fm_fx_shell_exit(&voice.fx);
+        (void)fm_page_controller_select(
+            &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT, B_LFO);
         return;
     }
     if (events.short_press & (1u << B_ARP)) {
