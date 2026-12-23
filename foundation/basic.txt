@@ -54,6 +54,19 @@ wait 30
 expect midi_input 0
 tap GLO
 wait 30
+expect midi_page 18
+expect main_db -18
+expect main_gain_q12 516
+turn K1 3
+wait 30
+expect main_db -15
+expect main_gain_q12 728
+turn K1 -3
+wait 30
+expect main_db -18
+expect main_gain_q12 516
+tap GLO
+wait 30
 expect midi_page 1
 expect midi_channel 0
 expect midi_clock_source 0

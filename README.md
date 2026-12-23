@@ -43,6 +43,7 @@ The shared framework/ directory contains reusable services for:
 - touch/keybed input, MIDI input, note ownership, panic, and gate tracking;
 - display state, page families, page indicators, Credits, MIDI, FX, and stub
   page renderers;
+- a conservative MAIN output trim with a safe −18 dB default;
 - button and key LED composition;
 - MIDI source selection, clock handling, CC monitoring, and optional CC
   routing;

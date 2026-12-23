@@ -630,6 +630,12 @@ jobs:
           grep -Fq '"1/32T"' foundation/app.c
           grep -Fq 'expect midi_page 1' foundation/tests/basic.txt
           grep -Fq 'expect midi_page 3' foundation/tests/basic.txt
+          grep -Fq 'expect midi_page 18' foundation/tests/basic.txt
+          grep -Fq 'expect main_db -18' foundation/tests/basic.txt
+          grep -Fq 'expect main_gain_q12 516' foundation/tests/basic.txt
+          grep -Fq 'FOUNDATION_MAIN_DB_DEFAULT = -18' foundation/app.c
+          grep -Fq 'foundation_apply_main_gain' foundation/app.c
+          grep -Fq 'draw_main_output_page' foundation/app.c
           grep -Fq 'expect midi_input 1' foundation/tests/basic.txt
           grep -Fq 'expect midi_clock_source 1' foundation/tests/basic.txt
           grep -Fq 'expect arp_active 1' foundation/tests/basic.txt

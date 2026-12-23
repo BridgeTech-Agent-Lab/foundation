@@ -53,6 +53,8 @@ typedef struct {
     uint8_t cc_seen;
     uint8_t cc_number;
     uint8_t cc_value;
+    int8_t main_db;
+    uint16_t main_gain_q12;
     /* The probe carries the reusable persistence scheduler but deliberately
      * does not save its own controls or live performance state. */
     FmPersistenceDeferred persistence;
@@ -61,8 +63,11 @@ typedef struct {
 static FoundationOscillator voice;
 
 static uint8_t foundation_note_source_for(int note);
+static void foundation_update_main_gain(void);
 
 enum { FOUNDATION_PLAY_HOLD_FRAMES = 90 };
+enum { FOUNDATION_MAIN_DB_MIN = -24, FOUNDATION_MAIN_DB_DEFAULT = -18,
+       FOUNDATION_MAIN_DB_MAX = 0 };
 enum { FOUNDATION_CONTROL_COUNT = NE };
 enum { FOUNDATION_LFO_PITCH = 0u, FOUNDATION_LFO_AMPLITUDE = 1u,
        FOUNDATION_LFO_COUNT = 2u };
@@ -79,6 +84,7 @@ enum { FOUNDATION_ARP_UP = 0, FOUNDATION_ARP_DOWN = 1,
        FOUNDATION_ARP_PINGPONG = 2, FOUNDATION_ARP_RANDOM = 3 };
 enum { FOUNDATION_PAGE_MIDI_MANAGEMENT = 1,
        FOUNDATION_PAGE_MIDI_MONITOR = 2, FOUNDATION_PAGE_MIDI_INPUT = 3,
+       FOUNDATION_PAGE_MAIN_OUTPUT = 18,
        FOUNDATION_PAGE_FX = 4, FOUNDATION_PAGE_FX_2 = 5,
        FOUNDATION_PAGE_EDIT_1 = 6, FOUNDATION_PAGE_EDIT_2 = 7,
        FOUNDATION_PAGE_ENV_1 = 8, FOUNDATION_PAGE_ENV_2 = 9,
@@ -99,6 +105,8 @@ static const FmPageDescriptor foundation_pages[] = {
     {FOUNDATION_PAGE_MIDI_MONITOR, FOUNDATION_PAGE_FAMILY_MIDI, B_GLO,
      B_HOME, FM_PAGE_SHORT, FOUNDATION_SHORT_PERFORMANCE_BUTTONS},
     {FOUNDATION_PAGE_MIDI_INPUT, FOUNDATION_PAGE_FAMILY_MIDI, B_GLO,
+     B_HOME, FM_PAGE_SHORT, FOUNDATION_SHORT_PERFORMANCE_BUTTONS},
+    {FOUNDATION_PAGE_MAIN_OUTPUT, FOUNDATION_PAGE_FAMILY_MIDI, B_GLO,
      B_HOME, FM_PAGE_SHORT, FOUNDATION_SHORT_PERFORMANCE_BUTTONS},
     {FOUNDATION_PAGE_FX, FOUNDATION_PAGE_FAMILY_FX, B_FX, B_HOME,
      FM_PAGE_SHORT, FOUNDATION_SHORT_PERFORMANCE_BUTTONS},
@@ -594,6 +602,26 @@ static void drain_encoders(void)
         fm_lfo_control_apply(control, lfo);
         return;
     }
+    if (voice.pages.active_id == FOUNDATION_PAGE_MAIN_OUTPUT) {
+        int32_t main_delta = fm_encoder_accelerated_delta(
+            &voice.encoder_acceleration[EN_K1], plat_enc(EN_K1));
+        int32_t next = (int32_t)voice.main_db + main_delta;
+
+        for (uint32_t role = EN_SELECT; role <= EN_K4; ++role) {
+            if (role != EN_K1)
+                (void)fm_encoder_accelerated_delta(
+                    &voice.encoder_acceleration[role], plat_enc((int)role));
+        }
+        if (main_delta) {
+            if (next < FOUNDATION_MAIN_DB_MIN)
+                next = FOUNDATION_MAIN_DB_MIN;
+            if (next > FOUNDATION_MAIN_DB_MAX)
+                next = FOUNDATION_MAIN_DB_MAX;
+            voice.main_db = (int8_t)next;
+            foundation_update_main_gain();
+        }
+        return;
+    }
     if (voice.pages.active_id == FOUNDATION_PAGE_MIDI_MANAGEMENT ||
         voice.pages.active_id == FOUNDATION_PAGE_MIDI_MONITOR ||
         voice.pages.active_id == FOUNDATION_PAGE_MIDI_INPUT) {
@@ -715,6 +743,8 @@ void app_init(void)
     voice.arp_last_ms = plat_ms();
     voice.note = -1;
     voice.note_source = FM_NOTE_SOURCE_COUNT;
+    voice.main_db = FOUNDATION_MAIN_DB_DEFAULT;
+    foundation_update_main_gain();
     foundation_lfo_init();
     foundation_input_init();
 #ifdef FM1B_DBGSTATS
@@ -753,6 +783,31 @@ static uint32_t foundation_amplitude(uint32_t amplitude)
     return (uint32_t)(((uint64_t)amplitude * scale) >> 16);
 }
 
+static uint16_t foundation_main_gain_for_db(int32_t db)
+{
+    static const uint16_t gain_q12[] = {
+        258u, 290u, 325u, 365u, 410u, 460u, 516u, 579u, 649u,
+        728u, 817u, 917u, 1029u, 1154u, 1295u, 1453u, 1631u,
+        1830u, 2053u, 2303u, 2584u, 2900u, 3254u, 3651u, 4096u
+    };
+
+    if (db < FOUNDATION_MAIN_DB_MIN)
+        db = FOUNDATION_MAIN_DB_MIN;
+    if (db > FOUNDATION_MAIN_DB_MAX)
+        db = FOUNDATION_MAIN_DB_MAX;
+    return gain_q12[db - FOUNDATION_MAIN_DB_MIN];
+}
+
+static void foundation_update_main_gain(void)
+{
+    voice.main_gain_q12 = foundation_main_gain_for_db(voice.main_db);
+}
+
+static uint32_t foundation_apply_main_gain(uint32_t amplitude)
+{
+    return (amplitude * voice.main_gain_q12 + 2048u) >> 12;
+}
+
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     const uint32_t master = master_q12 > 4096u ? 4096u : master_q12;
@@ -774,6 +829,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 
         uint32_t amplitude = (voice.envelope * master + 2048u) >> 12;
         amplitude = foundation_amplitude(amplitude);
+        amplitude = foundation_apply_main_gain(amplitude);
         int32_t sample = (saw * (int32_t)amplitude) >> 8;
         lr[2 * i] = sample;
         lr[2 * i + 1] = sample;
@@ -1119,6 +1175,37 @@ static void draw_midi_input_page(void)
     fm_standard_render_midi(&foundation_render_ops, &model);
 }
 
+static void draw_main_output_page(void)
+{
+    char page_number[16], page_count[16], main_db[16], master[16];
+
+    foundation_page_strings(page_number, page_count);
+    foundation_int_text(voice.main_db, main_db);
+    foundation_int_text((int32_t)(plat_master() * 100u / 4096u), master);
+    cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
+    cv_rect(9, 8, 222, 224, C_DIM);
+    cv_rect(11, 10, 218, 220, C_BLACK);
+    cv_text(20, 28, &FONT_B, "MAIN OUTPUT", C_HI);
+    cv_text(146, 28, &FONT_XS, page_number, C_GRAY);
+    cv_text(160, 28, &FONT_XS, "/", C_GRAY);
+    cv_text(166, 28, &FONT_XS, page_count, C_GRAY);
+    cv_text(20, 62, &FONT_XS, "MAIN dB", C_GRAY);
+    cv_text(20, 78, &FONT_B, main_db, C_HI);
+    cv_text(92, 62, &FONT_XS, "DEFAULT", C_GRAY);
+    cv_text(92, 78, &FONT_B, "-18 dB", C_HI);
+    cv_text(164, 62, &FONT_XS, "MASTER", C_GRAY);
+    cv_text(164, 78, &FONT_B, master, C_HI);
+    cv_text(20, 118, &FONT_XS, "RANGE", C_GRAY);
+    cv_text(20, 134, &FONT_B, "-24..0", C_HI);
+    cv_text(92, 118, &FONT_XS, "CONTROL", C_GRAY);
+    cv_text(92, 134, &FONT_B, "K1", C_HI);
+    cv_text(164, 118, &FONT_XS, "SAFE START", C_GRAY);
+    cv_text(164, 134, &FONT_B, "LOW", C_HI);
+    cv_text(20, 176, &FONT_XS, "K1 MAIN OUTPUT TRIM", C_GRAY);
+    cv_text(20, 194, &FONT_XS, "LOWER BEFORE PLAYING", C_GRAY);
+    cv_blit(0, 0);
+}
+
 static void draw_credits_page(void)
 {
     FmCreditsRenderModel model = {
@@ -1296,6 +1383,10 @@ static void draw_ui(void)
     signature = fm_display_signature_mix(signature, voice.cc_number);
     signature = fm_display_signature_mix(signature, voice.cc_value);
     signature = fm_display_signature_mix(signature,
+                                         (uint32_t)(voice.main_db -
+                                                    FOUNDATION_MAIN_DB_MIN));
+    signature = fm_display_signature_mix(signature, voice.main_gain_q12);
+    signature = fm_display_signature_mix(signature,
                                          voice.lfo_controls[0].rate);
     signature = fm_display_signature_mix(signature,
                                          voice.lfo_controls[0].depth);
@@ -1332,6 +1423,10 @@ static void draw_ui(void)
     }
     if (voice.pages.active_id == FOUNDATION_PAGE_MIDI_INPUT) {
         draw_midi_input_page();
+        return;
+    }
+    if (voice.pages.active_id == FOUNDATION_PAGE_MAIN_OUTPUT) {
+        draw_main_output_page();
         return;
     }
     if (voice.pages.active_id == FOUNDATION_PAGE_MIDI_MANAGEMENT) {
@@ -1465,8 +1560,13 @@ int app_expect(const char *what, int *got)
     else if (same_text(what, "midi_page"))
         *got = (voice.pages.active_id == FOUNDATION_PAGE_MIDI_MANAGEMENT ||
                 voice.pages.active_id == FOUNDATION_PAGE_MIDI_MONITOR ||
-                voice.pages.active_id == FOUNDATION_PAGE_MIDI_INPUT)
+                voice.pages.active_id == FOUNDATION_PAGE_MIDI_INPUT ||
+                voice.pages.active_id == FOUNDATION_PAGE_MAIN_OUTPUT)
             ? (int)voice.pages.active_id : 0;
+    else if (same_text(what, "main_db"))
+        *got = voice.main_db;
+    else if (same_text(what, "main_gain_q12"))
+        *got = voice.main_gain_q12;
     else if (same_text(what, "credits_page"))
         *got = voice.credits_page;
     else if (same_text(what, "midi_channel"))

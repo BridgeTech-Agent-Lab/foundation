@@ -22,8 +22,8 @@ future products and community listings from inheriting a shared base number.
 This is a single monophonic band-limited saw oscillator with MIDI note handling, onboard
 FM-1 key sensing, a bounded envelope, and simple held-note fallback. The
 current visible-probe increment adds a small native display showing the
-foundation name, current MIDI note number and pitch name, MASTER level, and
-input readiness. It is a
+foundation name, current MIDI note number and pitch name, MASTER level, MAIN
+output trim, and input readiness. It is a
 reusable foundation probe, not a finished product implementation. The
 controller layer captures all seven encoder roles as reusable detent state and
 shows their labels and values on the display; product-specific mappings and
@@ -149,8 +149,8 @@ decisions.
 
 The reusable page router in `framework/page.h` gives short pages explicit
 entry/exit buttons, LED roles, and a declared performance-button mask. The
-Foundation probe uses it for the two-page GLO MIDI family and preserves OCT−/
-OCT+ and ARP on all short pages. HOME is the universal short-page exit;
+Foundation probe uses it for the four-page GLO family: MIDI Management, MIDI
+Monitor, MIDI Input, and MAIN Output. HOME is the universal short-page exit;
 long-press Credits remains isolated and also exits with HOME.
 `fm_led_range_indicate()` expresses directional position in the active range
 using off, dim, mid, and bright states; the same helper can represent a
