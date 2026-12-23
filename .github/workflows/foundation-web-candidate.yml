@@ -9,7 +9,7 @@ on:
       release_tag:
         description: "FM1 Foundation release tag whose firmware package should be deployed"
         required: true
-        default: foundation-v1.0.6
+        default: foundation-v1.0.7
       template_ref:
         description: "Branch or ref containing the website templates"
         required: true
@@ -31,7 +31,7 @@ jobs:
       RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
       PRODUCT_SLUG: foundation
       PRODUCT_DISPLAY_NAME: FM1 Foundation
-      PRODUCT_ID_PREFIX: FM-1_7266
+      PRODUCT_ID_PREFIX: FM-1_8314
 
     steps:
       - name: Check out release source

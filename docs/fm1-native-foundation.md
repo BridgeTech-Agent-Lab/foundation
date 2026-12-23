@@ -11,8 +11,8 @@ metadata. External products such as
 [NRDLR](https://github.com/BridgeTech-Agent-Lab/nrdlr) and future instruments
 are intended to build on this layer rather than define it.
 
-Foundation's community identity namespace is `FM-1_7266`. Development
-packages report `FM-1_726600`; release packages append the major, minor, and
+Foundation's community identity namespace is `FM-1_8314`. Development
+packages report `FM-1_831400`; release packages append the major, minor, and
 patch components as two digits each. Foundation is a reusable probe rather
 than a finished public instrument, but keeping its identity unique prevents
 future products and community listings from inheriting a shared base number.

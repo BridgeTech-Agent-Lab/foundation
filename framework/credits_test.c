@@ -6,7 +6,7 @@
 int main(void)
 {
     const FmCreditsDescriptor credits = {
-        "TEST", "DEV g12345678", "FM-1_726600", "AUTHOR", "FM1-BASE",
+        "TEST", "DEV g12345678", "FM-1_831400", "AUTHOR", "FM1-BASE",
         "MPL-2.0", "INDEPENDENT", 7u
     };
     CHECK(fm_credits_descriptor_valid(&credits));

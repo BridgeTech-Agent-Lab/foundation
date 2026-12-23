@@ -20,6 +20,9 @@ before its first release or Firmware Hub submission.
 
 - The package has a unique `FM-1_` identity, the update loader, and the exact
   expected package name.
+- The identity prefix is checked in the Hub's live identity form before the
+  first release. Record the accepted prefix and version-derived identity; do
+  not assume that an apparently unused numeric range is available.
 - The release is built from the tagged source and includes the checksum and
   package evidence.
 - The release has been installed on real hardware from stock or another
