@@ -153,3 +153,20 @@ a fresh frame. Phasewalk adopted the redraw hook in its product header and
 implementation. This was a product-owned Foundation-integration omission;
 future products should test mirror refresh after introducing display-state
 signature suppression.
+
+### Phasewalk audio-engine development — product framework source not linked — 2026-12-23
+
+Phasewalk's fixed-point binaural engine passed its standalone framework test
+and target-arithmetic check, but the native package link failed with an
+undefined reference to `fm_binaural_phase_increment`.
+
+The new `framework/binaural.c` file was copied by the workflow but was not
+automatically linked by the FM-1 unity build. Phasewalk already included its
+other product-owned framework implementation directly from `app.c`, so the
+engine needed the same explicit inclusion. Phasewalk corrected this in commit
+`afda3e7`.
+
+This was a product-owned unity-build integration omission. Future bootstrap
+hardening could either validate that every product-owned framework source is
+reachable from the unity translation unit or provide a clearer convention for
+linking product framework implementations.
