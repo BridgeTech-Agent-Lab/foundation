@@ -1,5 +1,5 @@
 {
-  "what": "A reusable native FM-1 instrument foundation and playable development probe with a band-limited oscillator, MIDI, keybed control, pages, USB audio, and reusable services for building new firmware.",
+  "what": "Build polished FM-1 instruments faster with Foundation's responsive accelerating encoders, reusable page families, consistent navigation and LED behavior, and developer diagnostics—built on Charles Vestal's open-source fm1-base.",
   "displayname": "FM1 Foundation",
   "author": "Haze Anderson",
   "kinds": ["synth"],
