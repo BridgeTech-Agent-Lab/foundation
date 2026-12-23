@@ -138,3 +138,18 @@ This was a product-owned input integration defect, not a Foundation page
 controller defect. Future products should test page entry and HOME exit on
 hardware after adding their first product-owned page family, even when the
 native scenario passes.
+
+### Phasewalk UI/engine development — mirror refresh omission — 2026-12-23
+
+Phasewalk's native candidate passed its normal build and hardware checks, but
+the manual screen-mirror check failed. The candidate workflow did contain
+`mirror = true`, and the product rendered both pages with `cv_blit()`. The
+product nevertheless omitted Foundation's redraw contract: `APP_REDRAW` and
+`app_redraw()`.
+
+Because the product's display signature correctly suppressed unchanged frames,
+the mirror client's refresh request could not invalidate the screen and obtain
+a fresh frame. Phasewalk adopted the redraw hook in its product header and
+implementation. This was a product-owned Foundation-integration omission;
+future products should test mirror refresh after introducing display-state
+signature suppression.
