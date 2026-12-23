@@ -66,7 +66,7 @@ static uint8_t foundation_note_source_for(int note);
 static void foundation_update_main_gain(void);
 
 enum { FOUNDATION_PLAY_HOLD_FRAMES = 90 };
-enum { FOUNDATION_MAIN_DB_MIN = -24, FOUNDATION_MAIN_DB_DEFAULT = -18,
+enum { FOUNDATION_MAIN_DB_MIN = -24, FOUNDATION_MAIN_DB_DEFAULT = -24,
        FOUNDATION_MAIN_DB_MAX = 0 };
 enum { FOUNDATION_CONTROL_COUNT = NE };
 enum { FOUNDATION_LFO_PITCH = 0u, FOUNDATION_LFO_AMPLITUDE = 1u,
@@ -1192,7 +1192,7 @@ static void draw_main_output_page(void)
     cv_text(20, 62, &FONT_XS, "MAIN dB", C_GRAY);
     cv_text(20, 78, &FONT_B, main_db, C_HI);
     cv_text(92, 62, &FONT_XS, "DEFAULT", C_GRAY);
-    cv_text(92, 78, &FONT_B, "-18 dB", C_HI);
+    cv_text(92, 78, &FONT_B, "-24 dB", C_HI);
     cv_text(164, 62, &FONT_XS, "MASTER", C_GRAY);
     cv_text(164, 78, &FONT_B, master, C_HI);
     cv_text(20, 118, &FONT_XS, "RANGE", C_GRAY);

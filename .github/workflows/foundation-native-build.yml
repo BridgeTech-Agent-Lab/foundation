@@ -631,9 +631,9 @@ jobs:
           grep -Fq 'expect midi_page 1' foundation/tests/basic.txt
           grep -Fq 'expect midi_page 3' foundation/tests/basic.txt
           grep -Fq 'expect midi_page 18' foundation/tests/basic.txt
-          grep -Fq 'expect main_db -18' foundation/tests/basic.txt
-          grep -Fq 'expect main_gain_q12 516' foundation/tests/basic.txt
-          grep -Fq 'FOUNDATION_MAIN_DB_DEFAULT = -18' foundation/app.c
+          grep -Fq 'expect main_db -24' foundation/tests/basic.txt
+          grep -Fq 'expect main_gain_q12 258' foundation/tests/basic.txt
+          grep -Fq 'FOUNDATION_MAIN_DB_DEFAULT = -24' foundation/app.c
           grep -Fq 'foundation_apply_main_gain' foundation/app.c
           grep -Fq 'draw_main_output_page' foundation/app.c
           grep -Fq 'expect midi_input 1' foundation/tests/basic.txt
