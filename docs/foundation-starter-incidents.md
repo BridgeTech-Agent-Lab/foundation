@@ -97,6 +97,23 @@ This is another Foundation starter workflow defect. The native-product
 template should set the product title from `PRODUCT_DISPLAY_NAME` and add a
 preflight assertion that the generated manifest name matches it.
 
+## Bootstrap contract omissions discovered during Phasewalk UI work
+
+### Phasewalk product splash hook not enabled — 2026-12-23
+
+Phasewalk implemented `app_splash()` with a visible product splash and a
+3.2-second delay, but its `app.h` did not define `APP_SPLASH`. fm1-base only
+calls the product splash hook when that contract define is present; otherwise
+it renders its fallback splash and returns immediately. On hardware this made
+the visible splash appear for less than one second even though the delay was
+present in the product source.
+
+Phasewalk corrected its product header by adding `APP_SPLASH`. The incident is
+product-local, but it exposes a Foundation starter hardening opportunity: the
+starter should either include the splash contract define and stub hook by
+default, or validate that any product implementing `app_splash()` also enables
+`APP_SPLASH`.
+
 ## Post-bootstrap product implementation incidents
 
 These incidents are kept separate from fresh-starter failures. They begin
