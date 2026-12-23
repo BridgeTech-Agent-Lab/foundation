@@ -12,13 +12,13 @@ The next Foundation release will be organized around four focused workstreams:
   adjustable range must remain `-24…0 dB`, and a product must not silently
   restore a louder level at boot. `framework/output.h` provides the bounded
   fixed-point service; Foundation integrates it first.
-- [ ] Extend the shared LFO contract with phase offset, explicit invert,
+- [x] Extend the shared LFO contract with phase offset, explicit invert,
   reset/retrigger behavior, and optional lock/sync between selected slots.
   Preserve bounded fixed-point arithmetic and keep product routing and UI
   policy product-owned.
-- [ ] Attempt the formal FM-1 target performance/resource measurement using
-  the existing measurement procedure. If the required hardware evidence is
-  unavailable, record the blocker and leave the claim explicitly unverified.
+- [x] Complete the formal FM-1 target performance/resource measurement using
+  the existing measurement procedure. The clean five-minute record is retained
+  in `docs/foundation-target-performance-2026-12-23.md`.
 - [ ] Attempt the reusable FX Library fixtures for bypass, gain, modulation,
   and stereo behavior. If the fixture contract is not mature enough to be
   trustworthy, document the reason and defer it rather than weakening the
@@ -118,9 +118,8 @@ tag is created merely for an intermediate milestone.
   versions before the existing deferred-write service saves them.
 - [x] Add a target resource and callback budget gate. `sizes.json` is checked
   against product-owned flash/RAM/pool/RAM-text budgets, unsafe callback
-  operations and unbounded loop growth are rejected statically, and the
-  remaining hardware timing measurement is defined by
-  `docs/fm1-target-performance-measurement.md` and remains a bench task.
+  operations and unbounded loop growth are rejected statically. Runtime timing
+  evidence is recorded by `docs/fm1-target-performance-measurement.md`.
 
 ## Reusable modulation
 
@@ -135,7 +134,7 @@ tag is created merely for an intermediate milestone.
 - [x] Add an optional normalized LFO control state that maps product-owned
   7-bit controls to rate, depth, offset, waveform, polarity, enable, and
   retrigger settings without imposing a UI, MIDI, or persistence policy.
-- [ ] Complete the additive LFO phase/mode extension: normalized phase,
+- [x] Complete the additive LFO phase/mode extension: normalized phase,
   invert, reset/retrigger, and bank-master lock/sync with Foundation host and
   hardware evidence.
 - [ ] Add product-owned modulation routes so LFOs can target synth and FX

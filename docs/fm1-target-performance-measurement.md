@@ -73,3 +73,5 @@ date:
 This protocol intentionally does not add app-level timers or change the audio
 callback. If a later product needs stage-by-stage timing, add it as a separate
 product diagnostic and keep the Foundation measurement contract unchanged.
+
+The latest retained result is [the 2026-12-23 Foundation measurement](foundation-target-performance-2026-12-23.md).
