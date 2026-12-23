@@ -75,3 +75,24 @@ successfully after that correction.
 This is a Foundation starter defect, not a Phasewalk application defect. The
 native-product template should receive the equivalent parenthesis fix and a
 small workflow-level check so future products do not inherit it.
+
+## Phasewalk release preflight metadata — 2026-12-23
+
+Phasewalk then reached release preflight but failed the generated manifest
+name check:
+
+```text
+manifest name mismatch: 'BridgeTech Dynamics' != 'Phasewalk'
+```
+
+The starter workflow changes `usb_manufacturer` to `BridgeTech Dynamics` and
+passes the product display name (`Phasewalk`) as the expected manifest name,
+but it does not set fm1-base's optional `title` field. fm1-base therefore uses
+the manufacturer as `firmware.json`'s display name. Phasewalk fixed its copied
+workflow by writing `title = "Phasewalk"` (or replacing an existing title)
+before the build. This keeps the USB manufacturer and user-facing firmware
+name distinct.
+
+This is another Foundation starter workflow defect. The native-product
+template should set the product title from `PRODUCT_DISPLAY_NAME` and add a
+preflight assertion that the generated manifest name matches it.
