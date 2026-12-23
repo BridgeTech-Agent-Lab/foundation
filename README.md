@@ -152,6 +152,7 @@ other.
 - [Screen mirror workflow](docs/foundation-screen-mirror.md)
 - [fm1-base upstream tracking](docs/fm1-base-upstream-tracking.md)
 - [Foundation TODO](docs/foundation-todo.md)
+- [Foundation starter incidents](docs/foundation-starter-incidents.md)
 - [Native product starter](templates/native-product/)
 - [FM-1 product release contract](docs/firmware-hub-product-release-contract.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
