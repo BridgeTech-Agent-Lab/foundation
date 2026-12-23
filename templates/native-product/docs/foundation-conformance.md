@@ -12,6 +12,10 @@ This product was generated from the Foundation native-product starter.
 List the shared Foundation services used by this product and the tests that
 cover them.
 
+For audio-producing products, explicitly record whether `framework/output.h`
+is adopted. If adopted, apply MAIN attenuation after voice/FX processing and
+before writing the stereo `lr` buffer; preserve the −24 dB safe boot default.
+
 ## Intentionally omitted Foundation services
 
 List the available Foundation services that this product does not currently

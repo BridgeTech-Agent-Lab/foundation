@@ -47,6 +47,8 @@ The generated product owns:
 - `resource-budget.json` and `tools/check_target_budget.py`, which check the
   generated flash/RAM report and enforce the audio-callback safety contract;
 - the copied `framework/` services, runtime sources, and tests;
+- the opt-in `framework/output.h` MAIN-output attenuation service, with a
+  conservative −24 dB default when a product adopts it;
 - `foundation.snapshot` and `docs/foundation-conformance.md`, recording the
   inherited Foundation commit and conformance boundary;
 - `tools/check_foundation_inheritance.py`, which validates the bootstrap

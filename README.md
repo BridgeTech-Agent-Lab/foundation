@@ -44,6 +44,8 @@ The shared framework/ directory contains reusable services for:
 - display state, page families, page indicators, Credits, MIDI, FX, and stub
   page renderers;
 - a conservative MAIN output trim with a safe −24 dB default;
+- the reusable `framework/output.h` MAIN-output contract for products that opt
+  into shared output attenuation;
 - button and key LED composition;
 - MIDI source selection, clock handling, CC monitoring, and optional CC
   routing;
@@ -146,6 +148,7 @@ other.
 - [LFO contract](docs/foundation-lfo-contract.md)
 - [MIDI CC policy](docs/midi-cc-policy.md)
 - [USB audio contract](docs/foundation-usb-audio-contract.md)
+- [Output level contract](docs/foundation-output-contract.md)
 - [Screen mirror workflow](docs/foundation-screen-mirror.md)
 - [fm1-base upstream tracking](docs/fm1-base-upstream-tracking.md)
 - [Foundation TODO](docs/foundation-todo.md)

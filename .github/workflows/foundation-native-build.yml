@@ -150,6 +150,10 @@ jobs:
           test -s "$starter/framework/touch.h"
           test -s "$starter/framework/cc.h"
           grep -Fq 'fm_midi_cc_route_value' "$starter/framework/cc.h"
+          test -s "$starter/framework/output.h"
+          grep -Fq 'FM_MAIN_OUTPUT_DB_DEFAULT = -24' \
+            "$starter/framework/output.h"
+          test -s "$starter/framework/output_test.c"
           test -s "$starter/framework/lfo_control.h"
           grep -Fq 'FmLfoControl' "$starter/framework/lfo_control.h"
           test -s "$starter/framework/instrument.c"
@@ -352,6 +356,11 @@ jobs:
             project/framework/lfo_control_test.c \
             -o /tmp/foundation-lfo-control-test
           /tmp/foundation-lfo-control-test
+          echo 'output_test'
+          cc -std=c99 -Wall -Wextra -Werror -Iproject \
+            project/framework/output_test.c \
+            -o /tmp/foundation-output-test
+          /tmp/foundation-output-test
 
       - name: Overlay only the minimal foundation application
         shell: bash
@@ -385,6 +394,7 @@ jobs:
           cp project/framework/credits.h fm1-base/foundation/framework/credits.h
           cp project/framework/lfo.h fm1-base/foundation/framework/lfo.h
           cp project/framework/lfo_control.h fm1-base/foundation/framework/lfo_control.h
+          cp project/framework/output.h fm1-base/foundation/framework/output.h
           cp project/foundation/basic.txt fm1-base/foundation/tests/basic.txt
           python3 - <<'PY'
           from pathlib import Path
@@ -633,8 +643,8 @@ jobs:
           grep -Fq 'expect midi_page 18' foundation/tests/basic.txt
           grep -Fq 'expect main_db -24' foundation/tests/basic.txt
           grep -Fq 'expect main_gain_q12 258' foundation/tests/basic.txt
-          grep -Fq 'FOUNDATION_MAIN_DB_DEFAULT = -24' foundation/app.c
-          grep -Fq 'foundation_apply_main_gain' foundation/app.c
+          grep -Fq 'FM_MAIN_OUTPUT_DB_DEFAULT = -24' foundation/framework/output.h
+          grep -Fq 'fm_main_output_apply' foundation/framework/output.h
           grep -Fq 'draw_main_output_page' foundation/app.c
           grep -Fq 'expect midi_input 1' foundation/tests/basic.txt
           grep -Fq 'expect midi_clock_source 1' foundation/tests/basic.txt

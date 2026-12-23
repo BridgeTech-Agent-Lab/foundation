@@ -33,6 +33,12 @@ The Foundation supplies the FM-1 application lifecycle, audio callback,
 keybed/touch path, MIDI plumbing, display primitives, encoder detents, host
 simulator contract, and native package path.
 
+Audio-producing products may also adopt `framework/output.h`. It provides the
+shared MAIN attenuation contract: a volatile `-24 dB` safe boot default,
+bounded `-24…0 dB` control, and signed stereo-sample scaling. Apply it after
+voice, modulation, mixing, and FX, before writing the `lr` buffer. It is an
+attenuator rather than a limiter and has no effect until the product calls it.
+
 ## Performance input contract
 
 Products that want the complete shared input path should use

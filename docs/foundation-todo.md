@@ -7,10 +7,11 @@ are intentionally separate from product-specific sound design and UI.
 
 The next Foundation release will be organized around four focused workstreams:
 
-- [ ] Promote the safe MAIN output trim into a shared Foundation service and
+- [x] Promote the safe MAIN output trim into a shared Foundation service and
   starter contract. The default must remain conservative at `-24 dB`, the
   adjustable range must remain `-24…0 dB`, and a product must not silently
-  restore a louder level at boot.
+  restore a louder level at boot. `framework/output.h` provides the bounded
+  fixed-point service; Foundation integrates it first.
 - [ ] Extend the shared LFO contract with phase offset, explicit invert,
   reset/retrigger behavior, and optional lock/sync between selected slots.
   Preserve bounded fixed-point arithmetic and keep product routing and UI
