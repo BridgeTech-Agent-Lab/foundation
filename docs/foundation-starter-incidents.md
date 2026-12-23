@@ -227,3 +227,26 @@ With the current Phasewalk prefix `FM-1_8315`, the `v1.0.0` candidate is
 preflight now calculate the same value and reject versions that cannot fit the
 encoding. A future Foundation hardening round should centralize this helper so
 new products cannot drift between package, web, and release checks.
+
+### Phasewalk bootstrap — native handoff evidence gap — 2026-12-23
+
+The Phasewalk native workflow reached the handoff-candidate stage, but its
+candidate artifact did not include the build evidence needed to triage the
+failure. The workflow stopped at an identity assertion:
+
+```text
+AssertionError: ('FM-1_8315010000', 'FM-1_83151000')
+```
+
+The artifact therefore contained no dependable diagnostic record explaining
+which package identity was emitted, which identity was expected, or which
+builder revision and generated inputs produced the package. This slows triage
+and forces the developer to copy evidence from the Actions log manually.
+
+Foundation hardening should make every native candidate publish a small,
+numbered evidence bundle before strict assertions fail. It should include the
+workflow run URL, source and pinned `fm1-base` revisions, release/version
+inputs, generated identity values, manifest summary, package filename and
+checksum, plus the failing assertion context. New products should inherit this
+diagnostic output by default; Phasewalk deliberately does not add that feature
+in this fix cycle.
