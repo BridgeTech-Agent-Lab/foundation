@@ -387,12 +387,14 @@ static void foundation_lfo_init(void)
     pitch->depth = 2u;
     pitch->delay = 0u;
     pitch->enabled = 0u;
-    pitch->retrigger_on_note = 1u;
+    pitch->retrigger_on_note = 0u;
+    pitch->mode = 0u;
     amplitude->rate = 64u;
     amplitude->depth = 64u;
     amplitude->delay = 0u;
     amplitude->enabled = 0u;
-    amplitude->retrigger_on_note = 1u;
+    amplitude->retrigger_on_note = 0u;
+    amplitude->mode = 0u;
     foundation_lfo_apply(FOUNDATION_LFO_PITCH);
     foundation_lfo_apply(FOUNDATION_LFO_AMPLITUDE);
 }
@@ -575,9 +577,28 @@ static void drain_encoders(void)
         int32_t delta;
         int32_t select_delta = fm_encoder_accelerated_delta(
             &voice.encoder_acceleration[EN_SELECT], plat_enc(EN_SELECT));
+        int32_t mode_delta = fm_encoder_accelerated_delta(
+            &voice.encoder_acceleration[EN_ALGO], plat_enc(EN_ALGO));
+        int32_t phase_delta = fm_encoder_accelerated_delta(
+            &voice.encoder_acceleration[EN_PRESET], plat_enc(EN_PRESET));
 
         if (select_delta)
             fm_lfo_control_set_enabled(control, lfo, select_delta > 0);
+        if (mode_delta) {
+            int32_t mode = (int32_t)control->mode +
+                (mode_delta > 0 ? 1 : -1);
+            if (mode < 0)
+                mode = 0;
+            if (mode > 7)
+                mode = 7;
+            fm_lfo_control_set_mode(control, lfo, (uint32_t)mode);
+        }
+        if (phase_delta)
+            fm_lfo_control_set_phase(control, lfo,
+                                     (uint32_t)fm_control_clamp(
+                                         &foundation_lfo_7bit_control,
+                                         (int32_t)control->phase +
+                                         phase_delta));
 
         delta = fm_encoder_accelerated_delta(
             &voice.encoder_acceleration[EN_K1], plat_enc(EN_K1));
@@ -1226,7 +1247,7 @@ static void draw_lfo_page(void)
 {
     uint32_t index = foundation_lfo_index(voice.pages.active_id);
     const FmLfoControl *control = &voice.lfo_controls[index];
-    char value[16], page_number[16], page_count[16];
+    char value[16], page_number[16], page_count[16], mode[8];
     const char *title = index == FOUNDATION_LFO_PITCH
         ? "LFO 1 / PITCH" : "LFO 2 / AMPLITUDE";
 
@@ -1242,6 +1263,12 @@ static void draw_lfo_page(void)
     cv_text(20, 62, &FONT_XS, "RATE", C_GRAY);
     foundation_int_text(control->rate, value);
     cv_text(20, 78, &FONT_B, value, C_HI);
+    cv_text(92, 62, &FONT_XS, "PHASE", C_GRAY);
+    foundation_int_text(control->phase, value);
+    cv_text(92, 78, &FONT_B, value, C_HI);
+    cv_text(164, 62, &FONT_XS, "DELAY", C_GRAY);
+    foundation_int_text((int32_t)fm_lfo_control_delay_ms(control), value);
+    cv_text(164, 78, &FONT_B, value, C_HI);
     cv_text(20, 112, &FONT_XS, "DEPTH", C_GRAY);
     foundation_int_text(control->depth, value);
     cv_text(20, 128, &FONT_B, value, C_HI);
@@ -1250,11 +1277,17 @@ static void draw_lfo_page(void)
             control->waveform <= FM_LFO_SQUARE
                 ? foundation_lfo_waveform_name[control->waveform] : "?",
             C_HI);
-    cv_text(164, 112, &FONT_XS, "DELAY", C_GRAY);
-    foundation_int_text((int32_t)fm_lfo_control_delay_ms(control), value);
-    cv_text(164, 128, &FONT_B, value, C_HI);
-    cv_text(20, 166, &FONT_XS, "K1 RATE  K2 DEPTH", C_GRAY);
-    cv_text(20, 184, &FONT_XS, "K3 WAVE  K4 DELAY", C_GRAY);
+    cv_text(164, 112, &FONT_XS, "MODE", C_GRAY);
+    mode[0] = control->mode & FM_LFO_MODE_INVERT ? 'I' : '-';
+    mode[1] = '-';
+    mode[2] = control->mode & FM_LFO_MODE_RESET ? 'R' : '-';
+    mode[3] = '-';
+    mode[4] = control->mode & FM_LFO_MODE_SYNC ? 'S' : '-';
+    mode[5] = 0;
+    cv_text(164, 128, &FONT_B, mode, C_HI);
+    cv_text(20, 166, &FONT_XS, "ALGO I/R/S  PRESET PHASE", C_GRAY);
+    cv_text(20, 184, &FONT_XS, "K1 RATE  K2 DEPTH", C_GRAY);
+    cv_text(20, 202, &FONT_XS, "K3 WAVE  K4 DELAY", C_GRAY);
     cv_text(20, 214, &FONT_XS,
             control->enabled ? "ACTIVE" : "OFF",
             control->enabled ? C_HI : C_DIM);
@@ -1557,6 +1590,19 @@ int app_expect(const char *what, int *got)
         *got = voice.lfo_controls[FOUNDATION_LFO_PITCH].rate;
     else if (same_text(what, "lfo1_depth"))
         *got = voice.lfo_controls[FOUNDATION_LFO_PITCH].depth;
+    else if (same_text(what, "lfo1_phase"))
+        *got = voice.lfo_controls[FOUNDATION_LFO_PITCH].phase;
+    else if (same_text(what, "lfo1_mode"))
+        *got = voice.lfo_controls[FOUNDATION_LFO_PITCH].mode;
+    else if (same_text(what, "lfo1_invert"))
+        *got = (voice.lfo_controls[FOUNDATION_LFO_PITCH].mode &
+                FM_LFO_MODE_INVERT) != 0u;
+    else if (same_text(what, "lfo1_reset"))
+        *got = (voice.lfo_controls[FOUNDATION_LFO_PITCH].mode &
+                FM_LFO_MODE_RESET) != 0u;
+    else if (same_text(what, "lfo1_sync"))
+        *got = (voice.lfo_controls[FOUNDATION_LFO_PITCH].mode &
+                FM_LFO_MODE_SYNC) != 0u;
     else if (same_text(what, "lfo1_waveform"))
         *got = voice.lfo_controls[FOUNDATION_LFO_PITCH].waveform;
     else if (same_text(what, "lfo1_delay"))
@@ -1567,6 +1613,19 @@ int app_expect(const char *what, int *got)
         *got = voice.lfo_controls[FOUNDATION_LFO_AMPLITUDE].rate;
     else if (same_text(what, "lfo2_depth"))
         *got = voice.lfo_controls[FOUNDATION_LFO_AMPLITUDE].depth;
+    else if (same_text(what, "lfo2_phase"))
+        *got = voice.lfo_controls[FOUNDATION_LFO_AMPLITUDE].phase;
+    else if (same_text(what, "lfo2_mode"))
+        *got = voice.lfo_controls[FOUNDATION_LFO_AMPLITUDE].mode;
+    else if (same_text(what, "lfo2_invert"))
+        *got = (voice.lfo_controls[FOUNDATION_LFO_AMPLITUDE].mode &
+                FM_LFO_MODE_INVERT) != 0u;
+    else if (same_text(what, "lfo2_reset"))
+        *got = (voice.lfo_controls[FOUNDATION_LFO_AMPLITUDE].mode &
+                FM_LFO_MODE_RESET) != 0u;
+    else if (same_text(what, "lfo2_sync"))
+        *got = (voice.lfo_controls[FOUNDATION_LFO_AMPLITUDE].mode &
+                FM_LFO_MODE_SYNC) != 0u;
     else if (same_text(what, "lfo2_waveform"))
         *got = voice.lfo_controls[FOUNDATION_LFO_AMPLITUDE].waveform;
     else if (same_text(what, "lfo2_delay"))

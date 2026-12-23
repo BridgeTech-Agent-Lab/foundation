@@ -189,6 +189,20 @@ expect lfo1_rate 124
 expect lfo1_depth 14
 expect lfo1_waveform 1
 expect lfo1_delay 4
+turn PRESET 4
+turn ALGO 3
+wait 30
+expect lfo1_phase 4
+expect lfo1_mode 3
+expect lfo1_invert 1
+expect lfo1_reset 1
+expect lfo1_sync 0
+turn ALGO 4
+wait 30
+expect lfo1_mode 7
+turn ALGO -7
+wait 30
+expect lfo1_mode 0
 tap LFO
 wait 30
 expect page 11

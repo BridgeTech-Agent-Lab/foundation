@@ -135,6 +135,9 @@ tag is created merely for an intermediate milestone.
 - [x] Add an optional normalized LFO control state that maps product-owned
   7-bit controls to rate, depth, offset, waveform, polarity, enable, and
   retrigger settings without imposing a UI, MIDI, or persistence policy.
+- [ ] Complete the additive LFO phase/mode extension: normalized phase,
+  invert, reset/retrigger, and bank-master lock/sync with Foundation host and
+  hardware evidence.
 - [ ] Add product-owned modulation routes so LFOs can target synth and FX
   parameters without overwriting stored/manual values. Products must define
   range mapping, smoothing, and MIDI CC policy.

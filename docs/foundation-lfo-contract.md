@@ -11,9 +11,10 @@ voice, filter, or effect will consume them.
 - Disabled slots do not advance or consume per-sample processing work.
 - No dynamic memory is used.
 
-Each slot owns a 32-bit wrapping phase accumulator, a precomputed phase
-increment, rate, waveform, depth, offset, polarity, enable state, and note
-retrigger policy.
+Each slot owns a 32-bit wrapping phase accumulator, a phase offset, a
+precomputed phase increment, rate, waveform, depth, offset, polarity,
+inversion, optional master-lock state, enable state, and note retrigger
+policy.
 
 ## Waveforms and output
 
@@ -47,6 +48,31 @@ pages: clockwise enables the selected LFO and counterclockwise disables it.
 Products may choose a different control or expose the same state through MIDI
 CC, but enable state must remain separate from rate and depth.
 
+## Phase, inversion, reset, and lock
+
+The optional control layer exposes phase as a normalized `0…127` value mapped
+to a Q0.32 phase offset. The offset changes the waveform's starting position
+without changing its rate. Inversion flips the bipolar waveform before
+unipolar conversion, so it remains meaningful for both output modes.
+
+The three behavior flags are carried as a compact mode mask:
+
+| Bit | Meaning |
+|---:|---|
+| `1` | invert waveform |
+| `2` | reset/retrigger phase on a new note |
+| `4` | lock phase to the bank master |
+
+The Foundation probe maps these flags to ALGORITHM states `0…7`, while PRESET
+controls phase. One logical encoder step changes one mode state even when the
+physical encoder acceleration is active, so no combination is skipped.
+
+For the two-slot Foundation probe, LFO 1 is the bank master and LFO 2 may
+lock to it. The shared bank service records the master's sampled phase and
+applies it to a locking slot while preserving that slot's own phase offset.
+Products with larger banks may define a different master-selection policy;
+the shared service does not impose destinations or musical routing.
+
 ## Normalized control layer
 
 `framework/lfo_control.h` provides an optional product-owned control state for
@@ -61,8 +87,9 @@ their UI/CC value separately and pass the resulting Q16.16 rate to the core
 setter. The control layer is configuration-time code; it is not intended to
 run in the audio callback.
 
-Rate changes preserve phase. Reset and note retrigger set selected phases to
-zero. When note retrigger is enabled, retrigger also arms the configured delay;
+Rate changes preserve phase. Explicit reset and note retrigger set selected
+base phases to zero while preserving the configured phase offset. When note
+retrigger is enabled, retrigger also arms the configured delay;
 the sample function returns zero modulation until the delay expires. Delay is
 bounded by `FM_LFO_DELAY_MAX_MS` (currently 2000 ms) and is converted to
 samples during configuration rather than in the audio callback. MIDI-clock-

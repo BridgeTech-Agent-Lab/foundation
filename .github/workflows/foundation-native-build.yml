@@ -592,9 +592,15 @@ jobs:
           test -s foundation/framework/lfo.h
           grep -Fq 'FM_LFO_MAX = 16u' foundation/framework/lfo.h
           grep -Fq 'fm_lfo_sample' foundation/framework/lfo.h
+          grep -Fq 'fm_lfo_set_phase_offset_q32' foundation/framework/lfo.h
+          grep -Fq 'fm_lfo_set_sync_to_master' foundation/framework/lfo.h
+          grep -Fq 'fm_lfo_bank_sample' foundation/framework/lfo.h
           test -s foundation/framework/lfo_control.h
           grep -Fq 'FmLfoControl' foundation/framework/lfo_control.h
           grep -Fq 'fm_lfo_control_apply' foundation/framework/lfo_control.h
+          grep -Fq 'FM_LFO_MODE_INVERT' foundation/framework/lfo_control.h
+          grep -Fq 'fm_lfo_control_set_phase' foundation/framework/lfo_control.h
+          grep -Fq 'fm_lfo_control_set_mode' foundation/framework/lfo_control.h
           grep -Fq 'foundation_lfo_init' foundation/app.c
           grep -Fq 'plat_stats_enable(1)' foundation/app.c
           grep -Fq 'foundation_pitch_increment' foundation/app.c
@@ -603,12 +609,16 @@ jobs:
           grep -Fq 'foundation_page_strings' foundation/app.c
           grep -Fq 'page_number' foundation/app.c
           grep -Fq 'fm_lfo_control_set_enabled' foundation/app.c
+          grep -Fq 'plat_enc(EN_ALGO)' foundation/app.c
+          grep -Fq 'plat_enc(EN_PRESET)' foundation/app.c
           grep -Fq 'expect lfo1_rate 124' foundation/tests/basic.txt
           grep -Fq 'expect lfo2_depth 74' foundation/tests/basic.txt
           grep -Fq 'expect lfo1_enabled 0' foundation/tests/basic.txt
           grep -Fq 'expect lfo2_enabled 0' foundation/tests/basic.txt
           grep -Fq 'expect lfo1_delay 4' foundation/tests/basic.txt
           grep -Fq 'expect lfo2_delay 4' foundation/tests/basic.txt
+          grep -Fq 'turn PRESET 4' foundation/tests/basic.txt
+          grep -Fq 'expect lfo1_mode 7' foundation/tests/basic.txt
           grep -Fq 'FmNoteTracker' foundation/app.c
           grep -Fq '#include "framework/input.h"' foundation/app.c
           grep -Fq '#include "framework/render.h"' foundation/app.c
