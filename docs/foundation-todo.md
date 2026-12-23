@@ -3,6 +3,31 @@
 This is the reusable-work backlog for future FM-1 instruments. These items
 are intentionally separate from product-specific sound design and UI.
 
+## Next Foundation release goal
+
+The next Foundation release will be organized around four focused workstreams:
+
+- [ ] Promote the safe MAIN output trim into a shared Foundation service and
+  starter contract. The default must remain conservative at `-24 dB`, the
+  adjustable range must remain `-24…0 dB`, and a product must not silently
+  restore a louder level at boot.
+- [ ] Extend the shared LFO contract with phase offset, explicit invert,
+  reset/retrigger behavior, and optional lock/sync between selected slots.
+  Preserve bounded fixed-point arithmetic and keep product routing and UI
+  policy product-owned.
+- [ ] Attempt the formal FM-1 target performance/resource measurement using
+  the existing measurement procedure. If the required hardware evidence is
+  unavailable, record the blocker and leave the claim explicitly unverified.
+- [ ] Attempt the reusable FX Library fixtures for bypass, gain, modulation,
+  and stereo behavior. If the fixture contract is not mature enough to be
+  trustworthy, document the reason and defer it rather than weakening the
+  release standard.
+
+The release is ready only after Foundation native CI passes, the shared
+framework tests pass, the available hardware checks pass, and each attempted
+workstream has either verified evidence or a documented deferral. No release
+tag is created merely for an intermediate milestone.
+
 ## Bootstrap contract
 
 - [x] Harden pinned toolchain acquisition for Foundation and every generated
