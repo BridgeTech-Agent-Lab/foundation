@@ -96,3 +96,27 @@ name distinct.
 This is another Foundation starter workflow defect. The native-product
 template should set the product title from `PRODUCT_DISPLAY_NAME` and add a
 preflight assertion that the generated manifest name matches it.
+
+## Post-bootstrap product implementation incidents
+
+These incidents are kept separate from fresh-starter failures. They begin
+after the bootstrap candidate has passed and concern product-owned feature
+work, while still recording patterns that can improve Foundation guidance.
+
+### Phasewalk UI/engine development — host smoke link failure — 2026-12-23
+
+The first Phasewalk public/DEV UI implementation failed during native host
+compilation:
+
+```text
+warning: implicit declaration of function 'fm1_delay_ms'
+/usr/bin/ld: undefined reference to `fm1_delay_ms'
+build: the host simulator did not compile
+```
+
+The new splash-time DEV-entry path used the target-only `fm1_delay_ms()` API
+without excluding it from the host build. Phasewalk corrected this by
+guarding the splash delay and held-button detection with `#ifndef PLAT_HOST`.
+The correction is product-local; the Foundation starter itself was not the
+source of this failure. Future product feature work should compile host paths
+after adding any target-only platform call.
