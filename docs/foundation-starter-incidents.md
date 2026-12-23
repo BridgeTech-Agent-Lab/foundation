@@ -53,3 +53,25 @@ warnings are non-fatal and are not the cause. This incident needs a Foundation
 starter decision: either include a minimal WAV capture command in the generated
 smoke test, or make the artifact assertion conditional on a test that requests
 audio capture. No Phasewalk DSP change is indicated by this failure.
+
+## Phasewalk handoff assembly — 2026-12-23
+
+After the host smoke fix, Phasewalk failed while assembling the verified
+handoff candidate:
+
+```text
+Traceback (most recent call last):
+  File "<stdin>", line 10, in <module>
+AttributeError: 'str' object has no attribute 'read_text'
+```
+
+The generated handoff script in the Foundation native-product workflow parses
+the manifest with an unparenthesized path expression. Python therefore binds
+`.read_text()` to the final string literal (`"firmware.json"`) instead of to
+the complete `Path` expression. Phasewalk fixed its copied workflow by
+parenthesizing the path before calling `.read_text()`; the workflow YAML parses
+successfully after that correction.
+
+This is a Foundation starter defect, not a Phasewalk application defect. The
+native-product template should receive the equivalent parenthesis fix and a
+small workflow-level check so future products do not inherit it.
