@@ -164,7 +164,10 @@ static inline void fm_arp_trigger(FmArpeggiator *arp)
     }
     if (arp->type == FM_ARP_TYPE_RANDOM) {
         arp->rng = arp->rng * 1664525u + 1013904223u;
-        ordinal = arp->rng % count;
+        /* The low bits of this LCG have short, power-of-two periods.  Use
+         * the upper state bits for the note mapping so four- and eight-note
+         * random patterns do not collapse into a repeating cycle. */
+        ordinal = (arp->rng >> 16) % count;
         if (count > 1u && ordinal == arp->last_random)
             ordinal = (ordinal + 1u) % count;
         arp->last_random = (uint8_t)ordinal;

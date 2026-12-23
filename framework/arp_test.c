@@ -37,6 +37,51 @@ static void tick_steps(FmArpeggiator *arp, unsigned count)
         fm_arp_tick(arp);
 }
 
+static int check_random_note_counts(void)
+{
+    for (unsigned count = 2u; count <= 8u; ++count) {
+        Log log = {0};
+        FmArpOutput output = {note, silence, &log};
+        FmArpeggiator random;
+
+        fm_arp_init(&random, 120u, FM_ARP_CLOCK_INTERNAL, 1u,
+                    FM_ARP_TYPE_RANDOM, output);
+        for (unsigned index = 0; index < count; ++index)
+            fm_arp_note_on(&random, (int)(60u + index));
+        fm_arp_start(&random);
+        for (unsigned index = 0; index < count * 2u - 1u; ++index)
+            tick_steps(&random, 15u);
+        if (!check(log.note_count == count * 2u,
+                   "random pattern produces the requested test steps"))
+            return 0;
+        for (unsigned index = 0; index < log.note_count; ++index)
+            if (!check(log.notes[index] >= 60 &&
+                       log.notes[index] < (int)(60u + count),
+                       "random pattern stays within held notes"))
+                return 0;
+        for (unsigned index = 1; index < log.note_count; ++index)
+            if (!check(log.notes[index] != log.notes[index - 1u],
+                       "random pattern avoids immediate repeats"))
+                return 0;
+        if (count == 2u) {
+            if (!check(log.notes[0] != log.notes[1] &&
+                       log.notes[1] != log.notes[2] &&
+                       log.notes[0] == log.notes[2],
+                       "two-note random pattern alternates by design"))
+                return 0;
+        } else if (count >= 4u) {
+            int same_cycle = 1;
+            for (unsigned index = 0; index < count; ++index)
+                if (log.notes[index] != log.notes[index + count])
+                    same_cycle = 0;
+            if (!check(!same_cycle,
+                       "random pattern avoids a short count-sized cycle"))
+                return 0;
+        }
+    }
+    return 1;
+}
+
 int main(void)
 {
     Log log = {0};
@@ -144,6 +189,8 @@ int main(void)
         if (!check(log.notes[i] != log.notes[i - 1u],
                    "random pattern avoids immediate repeats"))
             return 1;
+    if (!check_random_note_counts())
+        return 1;
 
     unsigned midi_start = log.note_count;
     fm_arp_stop(&arp);
