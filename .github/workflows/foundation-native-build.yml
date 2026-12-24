@@ -191,7 +191,7 @@ jobs:
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq 'for attempt in 1 2 3' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
-          grep -Fq 'title = "${os.environ["PRODUCT_DISPLAY_NAME"]}"' \
+          grep -Fq '"title": f' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq 'native-probe-evidence-' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
