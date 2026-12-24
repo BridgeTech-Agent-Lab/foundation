@@ -79,7 +79,7 @@
     "hardware": {
       "validated_flash_ids": ["0x856014"],
       "pending_flash_ids": ["0xB36014"],
-      "last_scope": "Foundation MIDI source selection, page routing, and Credits display"
+      "last_scope": "Foundation MAIN output trim, MIDI source selection, LFO controls, Howlin' Wolf animation/audio, page routing, and Credits display"
     }
   }
 }

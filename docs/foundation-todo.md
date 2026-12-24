@@ -3,9 +3,10 @@
 This is the reusable-work backlog for future FM-1 instruments. These items
 are intentionally separate from product-specific sound design and UI.
 
-## Next Foundation release goal
+## Completed Foundation release scope
 
-The next Foundation release will be organized around four focused workstreams:
+The Foundation v1.0.8 release scope was organized around four focused
+workstreams:
 
 - [x] Promote the safe MAIN output trim into a shared Foundation service and
   starter contract. The default must remain conservative at `-24 dB`, the
@@ -24,12 +25,17 @@ The next Foundation release will be organized around four focused workstreams:
   deterministic stereo fixtures and audio-analysis assertions; the remaining
   capture/spectrogram work is a separate workbench task below.
 
-The release is ready only after Foundation native CI passes, the shared
+That release scope was completed only after Foundation native CI passed, the shared
 framework tests pass, the available hardware checks pass, and each attempted
 workstream has either verified evidence or a documented deferral. No release
 tag is created merely for an intermediate milestone.
 
-## Next Foundation hardening round
+The current source is post-`foundation-v1.0.8` and includes cleaned Howlin'
+Wolf frames plus the new one-shot audio variation. Those changes are
+documented in `docs/foundation-howlin-wolf.md`; they are not implicitly part
+of the already published v1.0.8 package until a later release is created.
+
+## Completed Foundation hardening
 
 Phasewalk exposed several starter improvements that are now the next reusable
 platform backlog. They are workflow and contract hardening, not new musical

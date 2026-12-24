@@ -14,6 +14,7 @@ on:
       - "tools/generate_raster_assets.py"
       - "tools/generate_foundation_splash_assets.py"
       - "tools/generate_howlin_wolf_assets.py"
+      - "tools/generate_howlin_wolf_audio.py"
       - "tools/check_touch_contract.py"
       - "tools/release_preflight.py"
       - "tools/fm1_identity.py"
@@ -249,6 +250,8 @@ jobs:
             --manifest docs/ui/raster-assets.json --check
           fm1-base/.venv/bin/python project/tools/generate_howlin_wolf_assets.py \
             --check
+          fm1-base/.venv/bin/python project/tools/generate_howlin_wolf_audio.py \
+            --check
 
       - name: Generate Foundation build identity
         shell: bash
@@ -390,6 +393,7 @@ jobs:
           cp project/foundation/ui/foundation_splash_assets.h fm1-base/foundation/ui/foundation_splash_assets.h
           cp project/foundation/ui/bricks_assets.h fm1-base/foundation/ui/bricks_assets.h
           cp project/foundation/ui/howlin_wolf_assets.h fm1-base/foundation/ui/howlin_wolf_assets.h
+          cp project/foundation/ui/howlin_wolf_audio.h fm1-base/foundation/ui/howlin_wolf_audio.h
           mkdir -p fm1-base/foundation/framework
           cp project/framework/control.h fm1-base/foundation/framework/control.h
           cp project/framework/cc.h fm1-base/foundation/framework/cc.h
@@ -568,6 +572,7 @@ jobs:
           grep -Fq '#include "ui/foundation_splash_assets.h"' foundation/app.c
           grep -Fq '#include "ui/bricks_assets.h"' foundation/app.c
           grep -Fq '#include "ui/howlin_wolf_assets.h"' foundation/app.c
+          grep -Fq '#include "ui/howlin_wolf_audio.h"' foundation/app.c
           grep -Fq 'draw_foundation_splash' foundation/app.c
           grep -Fq 'draw_foundation_bricks' foundation/app.c
           grep -Fq 'draw_howlin_wolf' foundation/app.c
@@ -578,9 +583,14 @@ jobs:
           grep -Fq 'howlin_wolf_frames_data_size' foundation/ui/howlin_wolf_assets.h
           grep -Fq 'howlin_wolf_frame_packed_size' foundation/ui/howlin_wolf_assets.h
           grep -Fq 'howlin_wolf_frames_packed_size' foundation/ui/howlin_wolf_assets.h
+          grep -Fq 'howlin_wolf_audio_1_source_frames' foundation/ui/howlin_wolf_audio.h
+          grep -Fq 'howlin_wolf_audio_2_source_frames' foundation/ui/howlin_wolf_audio.h
+          grep -Fq 'foundation_howlin_audio_start' foundation/app.c
+          grep -Fq 'foundation_howlin_audio_sample' foundation/app.c
           grep -Fq 'expect howlin_active 1' foundation/tests/basic.txt
           grep -Fq 'expect howlin_frame 16' foundation/tests/basic.txt
           grep -Fq 'expect howlin_home_led 1' foundation/tests/basic.txt
+          grep -Fq 'expect howlin_audio_active 1' foundation/tests/basic.txt
           test -s foundation/framework/control.h
           test -s foundation/framework/cc.h
           grep -Fq 'fm_midi_cc_route_value' foundation/framework/cc.h

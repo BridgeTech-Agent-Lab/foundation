@@ -43,6 +43,8 @@ The shared framework/ directory contains reusable services for:
 - touch/keybed input, MIDI input, note ownership, panic, and gate tracking;
 - display state, page families, page indicators, Credits, MIDI, FX, and stub
   page renderers;
+- a standard three-second splash, developer entry path, generated build
+  identity, and Credits-page contract;
 - a conservative MAIN output trim with a safe −24 dB default;
 - the reusable `framework/output.h` MAIN-output contract for products that opt
   into shared output attenuation;
@@ -124,11 +126,6 @@ These projects demonstrate different ways to use the same base:
   drone instrument with LFOs, MIDI CC, and stereo routing;
 - [Laboratory](https://github.com/BridgeTech-Agent-Lab/foundation-laboratory),
   a function generator and two-channel measurement instrument.
-- [Phasewalk](https://github.com/BridgeTech-Agent-Lab/phasewalk), a
-  headphone-first binaural tone experiment with preset listening scenes.
-- [The Elk](https://github.com/BridgeTech-Agent-Lab/the-elk), a development
-  string machine with a 49-voice three-bank string engine, C2 Bass/Perc layer,
-  and Elkorus-inspired stereo Ensemble.
 - [Phasewalk](https://github.com/BridgeTech-Agent-Lab/phasewalk), a
   headphone-first binaural tone experiment with preset listening scenes.
 - [The Elk](https://github.com/BridgeTech-Agent-Lab/the-elk), a development

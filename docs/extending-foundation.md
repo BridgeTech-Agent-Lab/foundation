@@ -6,7 +6,8 @@ product-specific instrument.
 
 ## Starting point
 
-Use the `foundation-probe-v1.0.1` prerelease and preserve these inputs:
+Use the current Foundation source or a tagged Foundation release as the
+reference, and preserve these inputs in the product snapshot:
 
 - `fm1-base` revision `4860f8cd8ae671a8f69cccf279fbc1c2dc475680`
 - Recursive `felucca-bsp` submodule at the revision selected by that checkout
@@ -82,10 +83,13 @@ clear compile-time error instead of a late native link failure. The Foundation
 workflow also runs `tools/check_touch_contract.py` before installing the
 toolchain, so a product with an incomplete lifecycle is rejected early.
 
-The Foundation probe and its workflow are the reference starter structure:
-copy the application overlay, framework headers, generated assets, host
-scenario, and native workflow together, then change only the product-owned
-voice, controls, UI, metadata, and tests.
+The Foundation probe and its workflow are the reference starter structure;
+the old `foundation-probe-v1.0.1` validation record is historical, not the
+recommended starting point. New products should normally be generated with
+`tools/create_native_product.py`, then retain the exact Foundation commit
+recorded in `foundation.snapshot`. Copy the application overlay, framework
+headers, generated assets, host scenario, and native workflow together, then
+change only the product-owned voice, controls, UI, metadata, and tests.
 
 The starter overlays the runtime implementation in `framework/instrument.c`
 and includes it in the FM-1 unity build. Products using the timed
@@ -217,15 +221,16 @@ The standard stub renderer uses the descriptor's entry-button name as its
 title, so inert families appear as `EDIT`, `ENV`, `SAVE`, `REC`, or `SEQ`
 instead of sharing a generic test-page title.
 
-The Foundation probe demonstrates the contract with two GLO pages: MIDI
-Management, MIDI Monitor, and MIDI Input. GLO cycles them, FX opens the FX
-family, and HOME exits any short page. The MIDI Input page uses SELECT for the
-reusable ALL/OFF/USB/TRS source policy; ALL preserves the Foundation default of
-accepting both USB and TRS. OCT−/OCT+ are declared as active performance
-controls on all MIDI pages and the FX page. A future product can grow a family
-from one descriptor to five without changing the router. Long-press informational pages
-such as Credits remain product-controlled modal pages and do not become part
-of the short-page cycle accidentally.
+The Foundation probe demonstrates the contract with four GLO pages: MIDI
+Management, MIDI Monitor, MIDI Input, and MAIN Output. GLO cycles them, FX
+opens the two-page FX family, and HOME exits any short page. The MIDI Input
+page uses SELECT for the reusable ALL/OFF/USB/TRS source policy; ALL preserves
+the Foundation default of accepting both USB and TRS. OCT−/OCT+ are declared
+as active performance controls on all MIDI pages and the FX page. A future
+product can grow a family from one descriptor to five without changing the
+router. Long-press informational pages such as Credits remain
+product-controlled modal pages and do not become part of the short-page cycle
+accidentally.
 
 ## Credits and package identity
 

@@ -1,7 +1,7 @@
 # Foundation and product maturity audit
 
 Audit baseline: Foundation commit
-`3fdb12cd7b8173340a291fd5d29ac4e9a608d68d`, with the native
+`02a19d3bd2e58efb7cc53e1c9362036e5218e795`, with the native
 FM-1 packaging path pinned to `fm1-base` commit
 `4860f8cd8ae671a8f69cccf279fbc1c2dc475680`.
 
@@ -10,8 +10,8 @@ and The Elk are ready for continued controlled development. It is not a claim th
 experimental feature is finished or that external services such as Firmware
 Hub have completed their own indexing.
 
-The audit was refreshed after the Phasewalk release and The Elk bootstrap and
-hardware milestone on 2026-12-23.
+The audit was refreshed after the Foundation v1.0.8 release, the Howlin' Wolf
+asset cleanup, and the latest The Elk bootstrap milestone on 2026-12-24.
 
 ## Status legend
 
@@ -43,6 +43,7 @@ omissions. Existing products do not silently follow Foundation `main`.
 
 | Product | Foundation snapshot | Contract check | Native validation | Hardware baseline | Browser/release baseline | Status |
 | --- | --- | --- | --- | --- | --- | --- |
+| Foundation | `02a19d3bd2e58efb7cc53e1c9362036e5218e795` (current source) | Pass | Pass, including MAIN trim, LFO extension, Howlin' Wolf asset generation, host smoke, package, and evidence checks | 0x856014 probe validation recorded; 0xB36014 remains unvalidated | v1.0.8 published; current source contains post-release Howlin' Wolf raster/audio work | Green |
 | NRDLR | `549c90fdc969e51080531aef29444e6c0baafdb0` | Pass | Pass, including host smoke and audio evidence | Current v1.0.3 behavior tested successfully | v1.0.3 install tested successfully | Amber |
 | BoarO | `29c3edb415be40c3c9dcabfcea2a5ca187130732` | Pass | Pass after full-SHA workflow correction | Current v1.1.1 behavior tested successfully | v1.1.1 install tested successfully | Amber |
 | Laboratory | `60f8551bb20d0bc7de107b0c9890a0a0b3f54b32` | Pass | Pass, including generator, USB, measurement, scope, XY, DEV, and shared output paths | Generator, USB/scope, XY, effects, and `-24 dB` MAIN output paths tested successfully | v1.0.5 published, web install passed, Hub indexed with an initial install | Green |
@@ -72,9 +73,12 @@ require a new hardware flash by itself.
 
 - Replace the current FX implementations with Laboratory-refined versions
   after the Library contracts and characterization work are complete.
-- Investigate a newly reported clipping-like transient during resonant-filter
-  release with headphone and WAV evidence; verify gain staging, MAIN/output
-  placement, and FM-1 working-range headroom before changing DSP.
+- The reported clipping-like resonant-filter transient was not reproduced with
+  the studio reference headphones or USB recordings; it was isolated to the
+  unsuitable or damaged desktop headphones used for the first audition. No
+  BoarO DSP change is currently justified. Continue using the studio
+  headphones for future hardware audio checks and reopen only with reproducible
+  evidence.
 - Keep those changes grouped into a meaningful release rather than cosmetic
   micro-releases.
 - Firmware Hub indexing remains an external follow-up.
@@ -92,8 +96,9 @@ require a new hardware flash by itself.
 - Refine the four listening presets only if hardware listening identifies a
   useful change.
 - Decide whether the XY visualizer needs further polish.
-- Prepare a patch release only after the corrected splash artwork is rebuilt,
-  flashed, and hardware-checked.
+- The public release, corrected splash, mirror path, XY page, and hardware
+  checks are complete. Further work is optional preset or visualizer polish,
+  not a current release blocker.
 
 ### The Elk
 
@@ -116,6 +121,9 @@ require a new hardware flash by itself.
   generated titles, HTTPS repository metadata, long-press timing, Credits LED
   affordances, explicit host MASTER levels, target-safe fixtures, unity-build
   naming, and reusable native evidence bundles.
+- The current source also contains cleaned Howlin' Wolf raster frames, the
+  deterministic generator checks, and the new one-shot audio variation; the
+  published v1.0.8 package predates those maintenance changes.
 
 ## Foundation work remaining
 
@@ -132,8 +140,9 @@ development candidate, the known audio-modeling work continues, 0xB36014
 validation remains deferred, and NRDLR/BoarO Hub records still require
 external administrator attention.
 
-No new synth should be bootstrapped until the Amber items are either resolved
-or explicitly accepted as product-specific deferrals. Foundation Library is
-outside this inheritance contract: it is a reusable effect catalog/library,
-not an FM-1 product interface. Its future maturity gate should cover effect
-module contracts, catalog metadata, and Laboratory validation instead.
+New synths may be bootstrapped from the current Foundation starter when the
+remaining Amber items are explicitly accepted as product-specific deferrals.
+Foundation Library is outside this inheritance contract: it is a reusable
+effect catalog/library, not an FM-1 product interface. Its future maturity
+gate should cover effect-module contracts, catalog metadata, and Laboratory
+validation instead.

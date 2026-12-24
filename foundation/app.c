@@ -25,6 +25,7 @@
 #include "identity.h"
 #include "ui/bricks_assets.h"
 #include "ui/foundation_splash_assets.h"
+#include "ui/howlin_wolf_audio.h"
 #include "ui/howlin_wolf_assets.h"
 
 typedef struct {
@@ -60,6 +61,10 @@ typedef struct {
     uint8_t howlin_phase;
     uint8_t howlin_frame;
     uint32_t howlin_next_ms;
+    uint8_t howlin_audio_active;
+    uint8_t howlin_audio_clip;
+    uint32_t howlin_audio_position;
+    uint32_t howlin_random_state;
     /* The probe carries the reusable persistence scheduler but deliberately
      * does not save its own controls or live performance state. */
     FmPersistenceDeferred persistence;
@@ -76,6 +81,8 @@ enum { FOUNDATION_HOWLIN_FORWARD_MS = 67,
        FOUNDATION_HOWLIN_PEAK_HOLD_MS = 2000,
        FOUNDATION_HOWLIN_REVERSE_MS = 33,
        FOUNDATION_HOWLIN_START_HOLD_MS = 5000 };
+enum { FOUNDATION_HOWLIN_AUDIO_CHOICES = 21u,
+       FOUNDATION_AUDIO_PEAK = 8388607 };
 enum { FOUNDATION_CONTROL_COUNT = NE };
 enum { FOUNDATION_LFO_PITCH = 0u, FOUNDATION_LFO_AMPLITUDE = 1u,
        FOUNDATION_LFO_COUNT = 2u };
@@ -487,6 +494,21 @@ static void drain_midi(void)
     }
 }
 
+static uint32_t foundation_howlin_random(void)
+{
+    voice.howlin_random_state = voice.howlin_random_state * 1664525u +
+                                1013904223u;
+    return voice.howlin_random_state;
+}
+
+static void foundation_howlin_audio_start(void)
+{
+    voice.howlin_audio_clip =
+        (foundation_howlin_random() % FOUNDATION_HOWLIN_AUDIO_CHOICES) == 0u;
+    voice.howlin_audio_position = 0u;
+    voice.howlin_audio_active = 1u;
+}
+
 static void drain_touch(void)
 {
     fm_input_pump_touch(&voice.input, fm_touch_keys());
@@ -498,12 +520,39 @@ static void foundation_howlin_start(void)
     voice.howlin_phase = FOUNDATION_HOWLIN_FORWARD;
     voice.howlin_frame = 0u;
     voice.howlin_next_ms = plat_ms() + FOUNDATION_HOWLIN_FORWARD_MS;
+    foundation_howlin_audio_start();
 }
 
 static void foundation_howlin_stop(void)
 {
     voice.howlin_active = 0u;
+    voice.howlin_audio_active = 0u;
+    voice.howlin_audio_position = 0u;
     fm_display_invalidate(&voice.display);
+}
+
+static int32_t foundation_howlin_audio_sample(uint32_t master)
+{
+    const int8_t *data = voice.howlin_audio_clip
+        ? howlin_wolf_audio_2 : howlin_wolf_audio_1;
+    uint32_t source_frames = voice.howlin_audio_clip
+        ? howlin_wolf_audio_2_source_frames
+        : howlin_wolf_audio_1_source_frames;
+    uint32_t output_frames = source_frames * 2u;
+    uint32_t position = voice.howlin_audio_position;
+    uint32_t source_index;
+    int32_t sample;
+
+    if (!voice.howlin_audio_active || position >= output_frames)
+        return 0;
+    source_index = position >> 1;
+    sample = data[source_index];
+    if ((position & 1u) && source_index + 1u < source_frames)
+        sample = (sample + data[source_index + 1u]) / 2;
+    ++voice.howlin_audio_position;
+    if (voice.howlin_audio_position >= output_frames)
+        voice.howlin_audio_active = 0u;
+    return sample * (int32_t)master * 16;
 }
 
 static void foundation_howlin_tick(uint32_t now_ms)
@@ -541,6 +590,7 @@ static void foundation_howlin_tick(uint32_t now_ms)
             voice.howlin_phase = FOUNDATION_HOWLIN_FORWARD;
             voice.howlin_frame = 0u;
             voice.howlin_next_ms = now_ms + FOUNDATION_HOWLIN_FORWARD_MS;
+            foundation_howlin_audio_start();
             break;
         }
     }
@@ -828,6 +878,13 @@ void app_init(void)
     };
 
     voice = (FoundationOscillator){0};
+    /* Keep host scenarios reproducible while letting hardware startup timing
+     * choose a different point in the Easter-egg clip sequence. */
+#ifdef PLAT_HOST
+    voice.howlin_random_state = 1u;
+#else
+    voice.howlin_random_state = plat_ms() ^ 0x9E3779B9u;
+#endif
     fm_persistence_init(&voice.persistence);
     fm_page_controller_init(&voice.pages);
     fm_fx_shell_init(&voice.fx);
@@ -902,9 +959,13 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 
         uint32_t amplitude = (voice.envelope * master + 2048u) >> 12;
         amplitude = foundation_amplitude(amplitude);
-        amplitude = (uint32_t)fm_main_output_apply(
-            &voice.main_output, (int32_t)amplitude);
         int32_t sample = (saw * (int32_t)amplitude) >> 8;
+        sample += foundation_howlin_audio_sample(master);
+        if (sample > FOUNDATION_AUDIO_PEAK)
+            sample = FOUNDATION_AUDIO_PEAK;
+        else if (sample < -FOUNDATION_AUDIO_PEAK - 1)
+            sample = -FOUNDATION_AUDIO_PEAK - 1;
+        sample = fm_main_output_apply(&voice.main_output, sample);
         lr[2 * i] = sample;
         lr[2 * i + 1] = sample;
     }
@@ -1821,6 +1882,13 @@ int app_expect(const char *what, int *got)
         *got = voice.howlin_active;
     else if (same_text(what, "howlin_frame"))
         *got = voice.howlin_frame + 1;
+    else if (same_text(what, "howlin_audio_active"))
+        *got = voice.howlin_audio_active;
+    else if (same_text(what, "howlin_audio_clip"))
+        *got = voice.howlin_audio_clip;
+    else if (same_text(what, "howlin_audio_position"))
+        *got = voice.howlin_audio_position > 0u
+            ? (int)voice.howlin_audio_position : 0;
     else if (same_text(what, "midi_channel"))
         *got = voice.midi_channel;
     else if (same_text(what, "midi_input"))
