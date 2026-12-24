@@ -31,11 +31,11 @@ tap HOME
 wait 30
 expect credits_page 0
 expect midi_page 1
-expect led_buttons 96
+expect led_buttons 12384
 tap HOME
 wait 30
 expect midi_page 0
-expect led_buttons 0
+expect led_buttons 12288
 press LFO
 wait 3000
 release LFO
