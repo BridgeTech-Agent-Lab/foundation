@@ -122,6 +122,28 @@ fields as insert-or-replace operations, and a starter contract check should
 exercise both an old template without `title` and a newer template that
 already contains it.
 
+## The Elk native package — non-URL site metadata — 2026-12-23
+
+After the title-overlay correction, The Elk reached native package assembly
+and failed with:
+
+```text
+Build failed at Build native package stage
+fm1.toml site 'BridgeTech-Agent-Lab/the-elk': an https:// address
+```
+
+The generated workflow supplied the repository slug as `PRODUCT_REPOSITORY`
+and copied that value into both the `repo` and `site` fields. The pinned
+fm1-base package validator requires `site` to be an HTTPS URL, so the failure
+was metadata-only and occurred before product compilation could complete.
+
+The Elk corrected its workflow to use
+`https://github.com/BridgeTech-Agent-Lab/the-elk` as the repository value.
+This also gives release preflight a valid source URL. Foundation should make
+the starter contract explicit: repository identity and repository URL are
+different concepts, and generated `fm1.toml` site metadata must always be a
+fully qualified HTTPS address.
+
 ## Bootstrap contract omissions discovered during Phasewalk UI work
 
 ### Phasewalk product splash hook not enabled — 2026-12-23
