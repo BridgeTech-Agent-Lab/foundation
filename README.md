@@ -54,6 +54,10 @@ The shared framework/ directory contains reusable services for:
 - deferred persistence and schema migration helpers;
 - target-safety, resource-budget, and callback-timing checks.
 
+Foundation also contains an optional pixel-art Howlin' Wolf visual Easter egg;
+its interaction and generated raster assets are documented in
+[`docs/foundation-howlin-wolf.md`](docs/foundation-howlin-wolf.md).
+
 The repository also includes:
 
 - a small Foundation probe application;
