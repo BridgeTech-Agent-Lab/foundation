@@ -144,6 +144,30 @@ the starter contract explicit: repository identity and repository URL are
 different concepts, and generated `fm1.toml` site metadata must always be a
 fully qualified HTTPS address.
 
+## The Elk native host smoke — long-press test too short — 2026-12-23
+
+The Elk then reached native host smoke and failed only the generated Credits
+expectation:
+
+```text
+ok dev_ui == 0
+FAIL expect credits_page == 1, got 0
+ok credits_page == 0
+host: 518 ms simulated, 5 blits, render 0.0% of real time
+```
+
+The product implementation uses Foundation's standard 90-frame long-press
+threshold. The host advances the foreground UI approximately every 16 ms, so
+the generated test's `wait 100` held EDIT for only about six UI frames. It
+checked `credits_page` before the long-press event could be emitted. The
+compiler warnings in the same log were unrelated and non-fatal.
+
+The Elk corrected its copied smoke test to hold EDIT for 1,600 ms, which
+provides enough time for the standard threshold while remaining a deterministic
+host assertion. Foundation should update the starter test and its bootstrap
+contract checker so long-press scenarios use a duration derived from the
+gesture threshold rather than a sub-threshold fixed delay.
+
 ## Bootstrap contract omissions discovered during Phasewalk UI work
 
 ### Phasewalk product splash hook not enabled — 2026-12-23
