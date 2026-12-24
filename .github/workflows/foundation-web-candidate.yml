@@ -100,11 +100,14 @@ jobs:
           Path("site/install.html").write_text(install)
 
           clean_version = version.split("-", 1)[0]
-          parts = (clean_version.split(".") + ["0", "0"])[:3]
-          if not all(part.isdigit() for part in parts):
-              raise SystemExit(f"release version is not numeric: {version}")
-          identity = os.environ["PRODUCT_ID_PREFIX"] + "".join(
-              f"{int(part):02d}" for part in parts)
+          import sys
+          sys.path.insert(0, str(Path("tools").resolve()))
+          from fm1_identity import expected_identity
+          try:
+              identity = expected_identity(
+                  os.environ["PRODUCT_ID_PREFIX"], clean_version)
+          except ValueError as error:
+              raise SystemExit(str(error)) from error
           installer = (Path("web") / f"{slug}-installer.js").read_text()
           installer = installer.replace("${version}", version)
           installer, bytes_count = installer.replace(

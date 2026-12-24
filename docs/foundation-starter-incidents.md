@@ -225,8 +225,8 @@ FM-1_<prefix><major><minor><patch as two digits>
 With the current Phasewalk prefix `FM-1_8315`, the `v1.0.0` candidate is
 `FM-1_83151000`. The native workflow, web installer generation, and release
 preflight now calculate the same value and reject versions that cannot fit the
-encoding. A future Foundation hardening round should centralize this helper so
-new products cannot drift between package, web, and release checks.
+encoding. Foundation now centralizes this helper so new products cannot drift
+between package, web, and release checks.
 
 ### Phasewalk bootstrap — native handoff evidence gap — 2026-12-23
 
@@ -243,10 +243,35 @@ which package identity was emitted, which identity was expected, or which
 builder revision and generated inputs produced the package. This slows triage
 and forces the developer to copy evidence from the Actions log manually.
 
-Foundation hardening should make every native candidate publish a small,
-numbered evidence bundle before strict assertions fail. It should include the
+Foundation hardening now makes every native candidate publish a small, numbered
+evidence bundle before strict assertions fail. It includes the
 workflow run URL, source and pinned `fm1-base` revisions, release/version
 inputs, generated identity values, manifest summary, package filename and
 checksum, plus the failing assertion context. New products should inherit this
 diagnostic output by default; Phasewalk deliberately does not add that feature
 in this fix cycle.
+
+## Foundation hardening completed — 2026-12-23
+
+The reusable starter now closes the Phasewalk gaps described above:
+
+- `tests/basic.txt` requests a deterministic starter WAV, so the native smoke
+  test and its artifact assertion agree.
+- Handoff assembly parenthesizes the manifest `Path` expression and sets
+  fm1-base's `title` from the product display name before packaging.
+- `tools/fm1_identity.py` is the single identity encoder/decoder used by native
+  CI, web installer generation, and release preflight. Its compact encoding is
+  tested by `tools/fm1_identity_test.py`.
+- `tools/collect_native_evidence.py` creates a numbered, failure-safe bundle
+  with revisions, run metadata, generated IDs, manifest data, package hashes,
+  host WAV names, and a human-readable summary. Native workflows upload it with
+  `if: always()`.
+- The generated starter includes `APP_SPLASH`, a three-second target splash,
+  boot-time EDIT-to-DEV entry, generated DEV/package IDs, a standard Credits
+  screen, HOME exits, and native expectations for those paths.
+- Product-owned generated UI headers are copied into the fm1-base overlay when
+  present, so rasterized UI work does not require a product-local workflow fix.
+
+The Foundation native workflow validates the generated starter contract before
+building the Foundation package. This makes these fixes part of future product
+bootstrapping rather than a checklist to remember manually.

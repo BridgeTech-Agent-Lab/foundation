@@ -143,19 +143,8 @@ jobs:
             echo '#define PRODUCT_VERSION_DISPLAY PRODUCT_VERSION'
             echo '#define PRODUCT_VERSION_LABEL "VERSION: " PRODUCT_VERSION_DISPLAY'
           } > "$RUNNER_TEMP/product_version.h"
-          package_id="$(python3 - <<'PY'
-          import os
-          prefix = os.environ["PRODUCT_ID_PREFIX"]
-          ref = os.environ["GITHUB_REF"]
-          if ref.startswith("refs/tags/"):
-              version = os.environ["GITHUB_REF_NAME"].split("-v", 1)[-1]
-              parts = version.split("-", 1)[0].split(".")
-              values = (parts + ["0", "0"])[:3]
-              print(prefix + "".join(f"{int(value):02d}" for value in values))
-          else:
-              print(prefix + "00")
-          PY
-          )"
+          package_id="$(python3 project/tools/fm1_identity.py \
+            --prefix "$PRODUCT_ID_PREFIX" --version "$release_version")"
           printf '#define PRODUCT_PACKAGE_ID "%s"\n' "$package_id" > \
             "$RUNNER_TEMP/product_identity.h"
           printf 'PRODUCT_EXPECTED_BUILD_ID=%s\n' "$build_id" >> "$GITHUB_ENV"
@@ -184,6 +173,10 @@ jobs:
           mkdir -p "fm1-base/${PRODUCT_DIR}/framework"
           cp project/framework/*.h "fm1-base/${PRODUCT_DIR}/framework/"
           cp project/framework/*.c "fm1-base/${PRODUCT_DIR}/framework/"
+          if compgen -G "project/${PRODUCT_DIR}/ui/*.h" > /dev/null; then
+            mkdir -p "fm1-base/${PRODUCT_DIR}/ui"
+            cp project/${PRODUCT_DIR}/ui/*.h "fm1-base/${PRODUCT_DIR}/ui/"
+          fi
           cp "$RUNNER_TEMP/product_build_id.h" \
             "fm1-base/${PRODUCT_DIR}/build_id.h"
           cp "$RUNNER_TEMP/product_version.h" \
@@ -201,6 +194,7 @@ jobs:
           text = path.read_text()
           updates = {
               "name": f'name = "{os.environ["PRODUCT_SLUG"].upper()}"',
+              "title": f'title = "{os.environ["PRODUCT_DISPLAY_NAME"]}"',
               "id_prefix": f'id_prefix = "{os.environ["PRODUCT_ID_PREFIX"]}"',
               "usb_manufacturer": 'usb_manufacturer = "BridgeTech Dynamics"',
               "usb_product": f'usb_product = "{os.environ["PRODUCT_DISPLAY_NAME"]}"',
@@ -284,19 +278,19 @@ jobs:
           candidate = Path(os.environ["CANDIDATE_DIR"])
           package = candidate / os.environ["CANDIDATE_PACKAGE"]
           manifest = json.loads(
-              Path(os.environ["PRODUCT_DIR"]) / "build" / "firmware.json"
-          .read_text())
+              (Path(os.environ["PRODUCT_DIR"]) / "build" / "firmware.json")
+              .read_text())
           package_hash = hashlib.sha256(package.read_bytes()).hexdigest()
           raw = package.read_bytes()
-          package_identity = "".join(
-              chr((raw[index * 0x30 + 0x2F] - index - 1) & 0xFF)
-              for index in range(20)
-              if raw[index * 0x30 + 0x2F] != 0x7D
-          )
+          import sys
+          sys.path.insert(0, str(Path("../project/tools").resolve()))
+          from fm1_identity import package_identity
+
+          actual_package_identity = package_identity(raw)
           assert manifest.get("id") == os.environ["PRODUCT_SLUG"], manifest
           assert manifest.get("license") == os.environ["PRODUCT_LICENSE"], manifest
-          assert package_identity == os.environ["PRODUCT_EXPECTED_PACKAGE_ID"], (
-              package_identity, os.environ["PRODUCT_EXPECTED_PACKAGE_ID"])
+          assert actual_package_identity == os.environ["PRODUCT_EXPECTED_PACKAGE_ID"], (
+              actual_package_identity, os.environ["PRODUCT_EXPECTED_PACKAGE_ID"])
           build_header = Path(os.environ["PRODUCT_DIR"]) / "build_id.h"
           assert f'#define PRODUCT_BUILD_ID "{os.environ["PRODUCT_EXPECTED_BUILD_ID"]}"' \
               in build_header.read_text()
@@ -349,4 +343,33 @@ jobs:
         with:
           name: __PRODUCT_SLUG__-native-probe-${{ github.run_number }}-candidate
           path: fm1-base/handoff/__PRODUCT_SLUG__-native-probe-${{ github.run_number }}-candidate
+          if-no-files-found: error
+
+      - name: Collect reusable native build evidence
+        if: always()
+        working-directory: fm1-base
+        run: |
+          set +e
+          mkdir -p native-evidence
+          python3 ../project/tools/collect_native_evidence.py \
+            --output "native-evidence" \
+            --product-dir "$PRODUCT_DIR" \
+            --build-root "${PRODUCT_DIR}/build" \
+            --source-root ../project \
+            --base-ref "$FM1_BASE_REF" \
+            --run-url "https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --run-number "$GITHUB_RUN_NUMBER" \
+            --build-id "${PRODUCT_EXPECTED_BUILD_ID:-unknown}" \
+            --package-id "${PRODUCT_EXPECTED_PACKAGE_ID:-unknown}" \
+            --version "${PRODUCT_RELEASE_VERSION:-unknown}"
+          status=$?
+          printf 'evidence_collector_status %s\n' "$status" > native-evidence/collector-status.txt
+          exit 0
+
+      - name: Upload native build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: __PRODUCT_SLUG__-native-probe-evidence-${{ github.run_number }}
+          path: fm1-base/native-evidence
           if-no-files-found: error

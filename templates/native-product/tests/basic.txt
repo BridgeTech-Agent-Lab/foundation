@@ -1,3 +1,22 @@
+wav __PRODUCT_SLUG__-native.wav
 wait 200
 expect app_name 10
 expect note -1
+expect splash_contract 1
+expect build_id_visible 1
+expect package_identity_visible 1
+press EDIT
+reboot
+wait 30
+expect dev_ui 1
+release EDIT
+tap HOME
+wait 10
+expect dev_ui 0
+press EDIT
+wait 100
+expect credits_page 1
+release EDIT
+tap HOME
+wait 10
+expect credits_page 0

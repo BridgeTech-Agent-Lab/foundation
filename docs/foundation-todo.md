@@ -35,24 +35,29 @@ Phasewalk exposed several starter improvements that are now the next reusable
 platform backlog. They are workflow and contract hardening, not new musical
 features:
 
-- [ ] Make the starter smoke test and WAV assertion agree: either request a
+- [x] Make the starter smoke test and WAV assertion agree: request a
   capture in the generated test or make the artifact check conditional.
-- [ ] Fix the starter handoff manifest path expression and add a workflow-level
+- [x] Fix the starter handoff manifest path expression and add a workflow-level
   check so the candidate assembly script cannot bind `.read_text()` to a
   string literal.
-- [ ] Set the generated fm1-base `title` from the product display name and
+- [x] Set the generated fm1-base `title` from the product display name and
   assert that the package manifest uses that name rather than the USB
   manufacturer name.
-- [ ] Centralize compact Firmware Hub identity encoding so native builds, web
+- [x] Centralize compact Firmware Hub identity encoding so native builds, web
   installers, and release preflight cannot drift apart.
-- [ ] Publish a small numbered native evidence bundle before strict handoff
+- [x] Publish a small numbered native evidence bundle before strict handoff
   assertions fail, including revisions, generated identity values, manifest
   summary, package name, checksum, and assertion context.
-- [ ] Make the starter scaffold the standard three-second splash, DEV-entry,
+- [x] Make the starter scaffold the standard three-second splash, DEV-entry,
   generated DEV-ID, Credits template, and native assertions for those paths.
-- [ ] Make the starter overlay copy product-generated UI headers whenever a
+- [x] Make the starter overlay copy product-generated UI headers whenever a
   raster manifest is present, so products do not need to rediscover that
   workflow step.
+
+The implementation is in the native-product template, the Foundation native
+and web workflows, `tools/fm1_identity.py`, and
+`tools/collect_native_evidence.py`. A generated starter is checked during the
+Foundation native build before the Foundation package is built.
 
 ## Bootstrap contract
 

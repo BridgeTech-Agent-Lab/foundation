@@ -9,37 +9,7 @@ import json
 import re
 from pathlib import Path
 
-
-IDENTITY_OFFSET = 0x2F
-IDENTITY_STRIDE = 0x30
-IDENTITY_LENGTH = 20
-VERSION_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-.+)?$")
-IDENTITY_RE = re.compile(r"^FM-1_[0-9A-Fa-f]+$")
-
-
-def expected_identity(prefix: str, version: str) -> str:
-    if not IDENTITY_RE.fullmatch(prefix):
-        raise ValueError(f"invalid identity prefix: {prefix}")
-    if version == "DEV":
-        return prefix + "00"
-    match = VERSION_RE.fullmatch(version)
-    if not match:
-        raise ValueError(f"version must be DEV or MAJOR.MINOR.PATCH: {version}")
-    values = tuple(int(value) for value in match.groups())
-    if any(value > 99 for value in values):
-        raise ValueError(f"version components must fit two digits: {version}")
-    return prefix + "".join(f"{value:02d}" for value in values)
-
-
-def package_identity(package: bytes) -> str:
-    required = (IDENTITY_LENGTH - 1) * IDENTITY_STRIDE + IDENTITY_OFFSET + 1
-    if len(package) < required:
-        raise ValueError("package is too small to contain an FM-1 identity")
-    return "".join(
-        chr((package[index * IDENTITY_STRIDE + IDENTITY_OFFSET] - index - 1) & 0xFF)
-        for index in range(IDENTITY_LENGTH)
-        if package[index * IDENTITY_STRIDE + IDENTITY_OFFSET] != 0x7D
-    )
+from fm1_identity import expected_identity, package_identity
 
 
 def checksum_entry(checksums: Path, package_name: str) -> str:

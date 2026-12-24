@@ -12,10 +12,13 @@ metadata. External products such as
 are intended to build on this layer rather than define it.
 
 Foundation's community identity namespace is `FM-1_8314`. Development
-packages report `FM-1_831400`; release packages append the major, minor, and
-patch components as two digits each. Foundation is a reusable probe rather
-than a finished public instrument, but keeping its identity unique prevents
-future products and community listings from inheriting a shared base number.
+packages report `FM-1_831400`; release packages use the compact Firmware Hub
+encoding `FM-1_<prefix><major><minor><patch-two-digits>` (for example,
+`v1.0.8` is `FM-1_83141008`). The encoding is centralized in
+`tools/fm1_identity.py` and is used by native CI, release preflight, and web
+installer generation. Foundation is a reusable probe rather than a finished
+public instrument, but keeping its identity unique prevents future products
+and community listings from inheriting a shared base number.
 
 ## Scope
 

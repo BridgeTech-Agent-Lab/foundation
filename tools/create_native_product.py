@@ -80,6 +80,8 @@ def main() -> None:
     product_dir = output / args.slug
     copy_if_missing(template / "app.c", product_dir / "app.c", args.force)
     copy_if_missing(template / "version.h", product_dir / "version.h", args.force)
+    copy_if_missing(template / "build_id.h", product_dir / "build_id.h", args.force)
+    copy_if_missing(template / "identity.h", product_dir / "identity.h", args.force)
     app_header = (template / "app.h").read_text()
     app_header = app_header.replace(
         '#define APP_NAME "PRODUCT"',
@@ -89,8 +91,12 @@ def main() -> None:
         raise SystemExit(f"refusing to overwrite {app_header_path}; use --force")
     app_header_path.parent.mkdir(parents=True, exist_ok=True)
     app_header_path.write_text(app_header)
-    copy_if_missing(template / "tests" / "basic.txt",
-                    product_dir / "tests" / "basic.txt", args.force)
+    basic_test = replace_tokens((template / "tests" / "basic.txt").read_text(), values)
+    basic_test_path = product_dir / "tests" / "basic.txt"
+    if basic_test_path.exists() and not args.force:
+        raise SystemExit(f"refusing to overwrite {basic_test_path}; use --force")
+    basic_test_path.parent.mkdir(parents=True, exist_ok=True)
+    basic_test_path.write_text(basic_test)
 
     snapshot = replace_tokens(
         (template / "foundation.snapshot").read_text(), values)
@@ -191,6 +197,12 @@ def main() -> None:
                     tools_destination / "check_fmhub_metadata.py", args.force)
     copy_if_missing(root / "tools" / "release_preflight.py",
                     tools_destination / "release_preflight.py", args.force)
+    copy_if_missing(root / "tools" / "fm1_identity.py",
+                    tools_destination / "fm1_identity.py", args.force)
+    copy_if_missing(root / "tools" / "fm1_identity_test.py",
+                    tools_destination / "fm1_identity_test.py", args.force)
+    copy_if_missing(root / "tools" / "collect_native_evidence.py",
+                    tools_destination / "collect_native_evidence.py", args.force)
     copy_if_missing(root / "tools" / "deploy-web-assets.sh",
                     tools_destination / "deploy-web-assets.sh", args.force)
     print(f"created {output}")
