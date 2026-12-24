@@ -161,6 +161,7 @@ other.
 - [fm1-base upstream tracking](docs/fm1-base-upstream-tracking.md)
 - [Foundation TODO](docs/foundation-todo.md)
 - [Foundation starter incidents](docs/foundation-starter-incidents.md)
+- [Foundation release incidents](docs/foundation-release-incidents.md)
 - [Easter-egg documentation policy](docs/easter-egg-documentation-policy.md)
 - [Native product starter](templates/native-product/)
 - [FM-1 product release contract](docs/firmware-hub-product-release-contract.md)
