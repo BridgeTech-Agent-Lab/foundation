@@ -231,10 +231,12 @@ Foundation native build before the Foundation package is built.
   identity, size, and checksum as one release unit. The updated Foundation
   starter applies this to future products; existing products will migrate when
   their next Foundation-based release is prepared.
-- [ ] Add release-cadence guidance to the shared release workflow: allow at
-  least 24 hours between releases of the same product, while continuing to
-  release promptly when meaningful, validated work remains. This is a release
-  coordination rule, not a reason to delay unrelated products.
+- [x] Document release-cadence guidance: wait at least 24 hours between
+  releases of the same product, and release only when a meaningful, validated
+  body of work has accumulated. If a long period passes without a release, a
+  smaller maintenance release is acceptable so completed work is not stranded
+  indefinitely. This is a release coordination rule, not a reason to delay
+  unrelated products.
 
 ## Lessons from NRDLR
 

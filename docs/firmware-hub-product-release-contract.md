@@ -42,6 +42,14 @@ before its first release or Firmware Hub submission.
 - No release tag is created until native, package, web, and hardware checks
   are complete.
 
+## Release cadence
+
+For a given product, leave at least 24 hours between public releases. Publish
+when a meaningful, validated body of work is ready rather than releasing every
+small commit. If a long period passes without a release, a smaller maintenance
+release is acceptable so completed work is not stranded indefinitely. This
+cadence applies per product and does not delay unrelated products.
+
 ## Automated enforcement
 
 `tools/check_fmhub_metadata.py` enforces the machine-checkable metadata rules.
