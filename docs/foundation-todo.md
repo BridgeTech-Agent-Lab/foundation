@@ -151,6 +151,11 @@ Foundation native build before the Foundation package is built.
   layout contract and field placement. Foundation CI requires new shared-page
   call sites and rejects the retired MAIN Output border layout, preventing a
   family page from silently reverting to an older product-local style.
+- [ ] Nice to have: add an explicit renderer kind to `FmPageDescriptor` so
+  each page declares `MIDI`, `LFO`, `FX`, `MAIN_OUTPUT`, or intentional
+  `CUSTOM` rendering. Use that metadata to make page dispatch and CI coverage
+  exhaustive, reducing the chance that a standard family page silently falls
+  back to a product-local canvas layout.
 - [x] Provide a reusable persistence schema/migration helper. Products own
   explicit payload bytes and migration callbacks; `framework/persistence.h`
   validates the envelope, accepts current records, and migrates supported older
