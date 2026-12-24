@@ -72,6 +72,9 @@ require a new hardware flash by itself.
 
 - Replace the current FX implementations with Laboratory-refined versions
   after the Library contracts and characterization work are complete.
+- Investigate a newly reported clipping-like transient during resonant-filter
+  release with headphone and WAV evidence; verify gain staging, MAIN/output
+  placement, and FM-1 working-range headroom before changing DSP.
 - Keep those changes grouped into a meaningful release rather than cosmetic
   micro-releases.
 - Firmware Hub indexing remains an external follow-up.
