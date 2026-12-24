@@ -67,6 +67,17 @@ typedef struct {
 } FmMidiRenderModel;
 
 typedef struct {
+    const char *main_db;
+    const char *default_db;
+    const char *master;
+    const char *range;
+    const char *control;
+    const char *safe_start;
+    const char *page_number;
+    const char *page_count;
+} FmMainOutputRenderModel;
+
+typedef struct {
     const FmFxDescriptor *effect;
     uint8_t selected;
     const char *selected_label;
@@ -243,6 +254,36 @@ static inline void fm_standard_render_midi(
         fm_render_text(ops, 8, 226, "ARP BUTTON: ON / OFF",
                        FM_RENDER_DIM);
     }
+    fm_render_end(ops);
+}
+
+static inline void fm_standard_render_main_output(
+    const FmStandardRenderOps *ops, const FmMainOutputRenderModel *model)
+{
+    if (!ops || !model)
+        return;
+    fm_render_begin(ops);
+    fm_standard_render_page_indicator(ops, model->page_number,
+                                      model->page_count);
+    fm_render_text(ops, 8, 10, "MAIN OUTPUT", FM_RENDER_TITLE);
+    fm_render_text(ops, 176, 10, "HOME EXIT", FM_RENDER_LABEL);
+
+    fm_render_text(ops, 8, 48, "MAIN dB", FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 64, model->main_db, FM_RENDER_VALUE);
+    fm_render_text(ops, 68, 48, "DEFAULT", FM_RENDER_LABEL);
+    fm_render_text(ops, 68, 64, model->default_db, FM_RENDER_VALUE);
+    fm_render_text(ops, 148, 48, "MASTER", FM_RENDER_LABEL);
+    fm_render_text(ops, 148, 64, model->master, FM_RENDER_VALUE);
+
+    fm_render_text(ops, 8, 94, "RANGE", FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 110, model->range, FM_RENDER_VALUE);
+    fm_render_text(ops, 92, 94, "CONTROL", FM_RENDER_LABEL);
+    fm_render_text(ops, 92, 110, model->control, FM_RENDER_VALUE);
+    fm_render_text(ops, 164, 94, "SAFE START", FM_RENDER_LABEL);
+    fm_render_text(ops, 164, 110, model->safe_start, FM_RENDER_VALUE);
+
+    fm_render_text(ops, 8, 164, "K1 MAIN OUTPUT TRIM", FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 190, "LOWER BEFORE PLAYING", FM_RENDER_DIM);
     fm_render_end(ops);
 }
 

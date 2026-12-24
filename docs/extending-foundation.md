@@ -210,13 +210,15 @@ mask. The lower-level `FmPageRouter` API remains available for compatibility
 and for products that need custom routing.
 
 `framework/render.h` provides the standard callback-driven renderers for the
-Credits, MIDI, FX, and stub-page contracts. A product supplies the small
+Credits, MIDI, MAIN Output, FX, and stub-page contracts. A product supplies the small
 platform bridge that maps shared text styles and rectangles to its fonts,
 colors, and canvas primitives. The shared renderer fixes the layout and field
 positions while models provide product-owned strings, effect descriptors, and
 optional Credits decoration. This keeps a future synth's visual language
 customizable without duplicating page geometry, page numbering, and exit/help
-text.
+text. When adding a page to an existing family, add a model and shared renderer
+path first; do not create a product-local canvas layout unless the page is
+explicitly a product-specific visual exception.
 The standard stub renderer uses the descriptor's entry-button name as its
 title, so inert families appear as `EDIT`, `ENV`, `SAVE`, `REC`, or `SEQ`
 instead of sharing a generic test-page title.

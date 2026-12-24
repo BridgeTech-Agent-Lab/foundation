@@ -616,6 +616,7 @@ jobs:
           test -s foundation/framework/render.h
           grep -Fq 'fm_standard_render_credits' foundation/framework/render.h
           grep -Fq 'fm_standard_render_midi' foundation/framework/render.h
+          grep -Fq 'fm_standard_render_main_output' foundation/framework/render.h
           grep -Fq 'fm_standard_render_fx' foundation/framework/render.h
           grep -Fq 'fm_standard_render_stub' foundation/framework/render.h
           grep -Fq 'model->entry_name ? model->entry_name : "PAGE"' \
@@ -689,7 +690,12 @@ jobs:
           grep -Fq 'expect main_gain_q12 258' foundation/tests/basic.txt
           grep -Fq 'FM_MAIN_OUTPUT_DB_DEFAULT = -24' foundation/framework/output.h
           grep -Fq 'fm_main_output_apply' foundation/framework/output.h
-          grep -Fq 'draw_main_output_page' foundation/app.c
+          grep -Fq 'fm_standard_render_main_output(&foundation_render_ops, &model)' \
+            foundation/app.c
+          if grep -Fq 'cv_text(20, 28, &FONT_B, "MAIN OUTPUT"' foundation/app.c; then
+            echo 'MAIN Output still uses the legacy product-local renderer' >&2
+            exit 1
+          fi
           grep -Fq 'expect midi_input 1' foundation/tests/basic.txt
           grep -Fq 'expect midi_clock_source 1' foundation/tests/basic.txt
           grep -Fq 'expect arp_active 1' foundation/tests/basic.txt

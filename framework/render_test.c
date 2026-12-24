@@ -49,12 +49,16 @@ int main(void)
     };
     FmFxRenderModel fx = {0};
     FmStubRenderModel stub = {"EDIT", "1", "2"};
+    FmMainOutputRenderModel output = {
+        "-24 dB", "-24 dB", "50", "-24..0", "K1", "LOW", "4", "4"
+    };
 
     fm_standard_render_credits(&ops, &credits_model);
     fm_standard_render_midi(&ops, &midi);
+    fm_standard_render_main_output(&ops, &output);
     fm_standard_render_fx(&ops, &fx);
     fm_standard_render_stub(&ops, &stub);
-    CHECK(log.begins == 4u && log.ends == 4u);
+    CHECK(log.begins == 5u && log.ends == 5u);
     CHECK(log.texts > 20u && log.rects >= 2u);
     return 0;
 }

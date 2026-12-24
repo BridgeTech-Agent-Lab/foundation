@@ -430,3 +430,30 @@ lessons, but it still exposed two product-starter risks:
 The current Foundation starter carries the workflow fixes and evidence bundles
 from the Phasewalk cycle. The arithmetic and unity-name lessons remain
 documented hardening candidates rather than reasons to alter The Elk again.
+
+## Foundation page-family extension — legacy renderer regression — 2026-12-24
+
+Foundation's fourth GLO page, MAIN Output, was reachable and functionally
+correct but visibly used an older product-local layout. The first three GLO
+pages used the shared renderer in `framework/render.h`; MAIN Output instead
+used a private `cv_*` canvas implementation with a bordered panel and older
+typography.
+
+The cause was architectural rather than a router failure. Adding a page
+required two separate changes: registering the descriptor and wiring its
+rendering branch. MAIN Output received both, but the shared MIDI renderer had
+no MAIN Output model, so the product-local renderer became the default choice.
+The CI checks only required that `draw_main_output_page()` existed, which
+protected the legacy path instead of requiring the shared visual contract.
+
+The correction adds `FmMainOutputRenderModel` and
+`fm_standard_render_main_output()` to the reusable renderer, routes
+Foundation's MAIN Output adapter through that renderer, and exercises the
+new path in `framework/render_test.c`. The native workflow now requires the
+shared renderer call and rejects the retired MAIN Output drawing signature.
+
+For future family pages, the rule is: add the page's shared model and
+renderer/test path before adding the product descriptor. A product-local
+canvas layout is allowed only when the page is explicitly a product-specific
+visual exception. This keeps page registration, rendering, and visual
+regression coverage coupled during product bootstrapping.

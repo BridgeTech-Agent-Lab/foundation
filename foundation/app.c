@@ -1313,32 +1313,22 @@ static void draw_midi_input_page(void)
 static void draw_main_output_page(void)
 {
     char page_number[16], page_count[16], main_db[16], master[16];
+    FmMainOutputRenderModel model;
 
     foundation_page_strings(page_number, page_count);
     foundation_int_text(voice.main_output.db, main_db);
     foundation_int_text((int32_t)(plat_master() * 100u / 4096u), master);
-    cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
-    cv_rect(9, 8, 222, 224, C_DIM);
-    cv_rect(11, 10, 218, 220, C_BLACK);
-    cv_text(20, 28, &FONT_B, "MAIN OUTPUT", C_HI);
-    cv_text(146, 28, &FONT_XS, page_number, C_GRAY);
-    cv_text(160, 28, &FONT_XS, "/", C_GRAY);
-    cv_text(166, 28, &FONT_XS, page_count, C_GRAY);
-    cv_text(20, 62, &FONT_XS, "MAIN dB", C_GRAY);
-    cv_text(20, 78, &FONT_B, main_db, C_HI);
-    cv_text(92, 62, &FONT_XS, "DEFAULT", C_GRAY);
-    cv_text(92, 78, &FONT_B, "-24 dB", C_HI);
-    cv_text(164, 62, &FONT_XS, "MASTER", C_GRAY);
-    cv_text(164, 78, &FONT_B, master, C_HI);
-    cv_text(20, 118, &FONT_XS, "RANGE", C_GRAY);
-    cv_text(20, 134, &FONT_B, "-24..0", C_HI);
-    cv_text(92, 118, &FONT_XS, "CONTROL", C_GRAY);
-    cv_text(92, 134, &FONT_B, "K1", C_HI);
-    cv_text(164, 118, &FONT_XS, "SAFE START", C_GRAY);
-    cv_text(164, 134, &FONT_B, "LOW", C_HI);
-    cv_text(20, 176, &FONT_XS, "K1 MAIN OUTPUT TRIM", C_GRAY);
-    cv_text(20, 194, &FONT_XS, "LOWER BEFORE PLAYING", C_GRAY);
-    cv_blit(0, 0);
+    model = (FmMainOutputRenderModel){
+        .main_db = main_db,
+        .default_db = "-24 dB",
+        .master = master,
+        .range = "-24..0",
+        .control = "K1",
+        .safe_start = "LOW",
+        .page_number = page_number,
+        .page_count = page_count
+    };
+    fm_standard_render_main_output(&foundation_render_ops, &model);
 }
 
 static void draw_credits_page(void)

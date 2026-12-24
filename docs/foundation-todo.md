@@ -146,8 +146,11 @@ Foundation native build before the Foundation package is built.
   leaves application/dirty-state policy product-owned, and reserves
   channel-mode CCs for panic and transport behavior.
 - [x] Provide callback-driven standard renderers for Credits, MIDI, FX, and
-  inert stub pages. Products supply typography, color, and optional decoration;
-  the shared renderer owns the layout contract and field placement.
+  inert stub pages, plus the shared MAIN Output page. Products supply
+  typography, color, and optional decoration; the shared renderer owns the
+  layout contract and field placement. Foundation CI requires new shared-page
+  call sites and rejects the retired MAIN Output border layout, preventing a
+  family page from silently reverting to an older product-local style.
 - [x] Provide a reusable persistence schema/migration helper. Products own
   explicit payload bytes and migration callbacks; `framework/persistence.h`
   validates the envelope, accepts current records, and migrates supported older
