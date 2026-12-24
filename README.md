@@ -120,6 +120,16 @@ These projects demonstrate different ways to use the same base:
   drone instrument with LFOs, MIDI CC, and stereo routing;
 - [Laboratory](https://github.com/BridgeTech-Agent-Lab/foundation-laboratory),
   a function generator and two-channel measurement instrument.
+- [Phasewalk](https://github.com/BridgeTech-Agent-Lab/phasewalk), a
+  headphone-first binaural tone experiment with preset listening scenes.
+- [The Elk](https://github.com/BridgeTech-Agent-Lab/the-elk), a development
+  string machine with a 49-voice three-bank string engine, C2 Bass/Perc layer,
+  and Elkorus-inspired stereo Ensemble.
+- [Phasewalk](https://github.com/BridgeTech-Agent-Lab/phasewalk), a
+  headphone-first binaural tone experiment with preset listening scenes.
+- [The Elk](https://github.com/BridgeTech-Agent-Lab/the-elk), a development
+  string machine with a 49-voice three-bank string engine, C2 Bass/Perc layer,
+  and Elkorus-inspired stereo Ensemble.
 
 Their snapshots are intentionally pinned. A product adopts a newer Foundation
 revision only through a deliberate, tested migration.

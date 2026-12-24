@@ -5,10 +5,13 @@ Audit baseline: Foundation commit
 FM-1 packaging path pinned to `fm1-base` commit
 `4860f8cd8ae671a8f69cccf279fbc1c2dc475680`.
 
-This audit records whether Foundation, NRDLR, BoarO, and Laboratory are ready
-for continued controlled development. It is not a claim that every
+This audit records whether Foundation, NRDLR, BoarO, Laboratory, Phasewalk,
+and The Elk are ready for continued controlled development. It is not a claim that every
 experimental feature is finished or that external services such as Firmware
 Hub have completed their own indexing.
+
+The audit was refreshed after the Phasewalk release and The Elk bootstrap and
+hardware milestone on 2026-12-23.
 
 ## Status legend
 
@@ -42,7 +45,9 @@ omissions. Existing products do not silently follow Foundation `main`.
 | --- | --- | --- | --- | --- | --- | --- |
 | NRDLR | `549c90fdc969e51080531aef29444e6c0baafdb0` | Pass | Pass, including host smoke and audio evidence | Current v1.0.3 behavior tested successfully | v1.0.3 install tested successfully | Amber |
 | BoarO | `29c3edb415be40c3c9dcabfcea2a5ca187130732` | Pass | Pass after full-SHA workflow correction | Current v1.1.1 behavior tested successfully | v1.1.1 install tested successfully | Amber |
-| Laboratory | `60f8551bb20d0bc7de107b0c9890a0a0b3f54b32` | Pass | Pass, including generator, USB, measurement, scope, DEV, and shared output paths | Generator, USB/scope, and `-24 dB` MAIN output paths tested successfully | Current public release baseline | Amber |
+| Laboratory | `60f8551bb20d0bc7de107b0c9890a0a0b3f54b32` | Pass | Pass, including generator, USB, measurement, scope, XY, DEV, and shared output paths | Generator, USB/scope, XY, effects, and `-24 dB` MAIN output paths tested successfully | v1.0.5 published, web install passed, Hub indexed with an initial install | Green |
+| Phasewalk | Pinned in `foundation.snapshot` | Pass | Pass, including binaural engine, DEV, XY, mirror, and release checks | Stereo headphones and USB audio evidence passed | First public release and web install passed; intentionally not submitted to Hub | Green |
+| The Elk | Pinned in `foundation.snapshot` | Pass | Pass after bootstrap incident fixes, including 49-voice string, Bass/Perc, Ensemble, and MAIN trim | Initial string, MIDI, octave, split, stereo Ensemble, and safe-output checks passed | Development candidate only; no public release or Hub submission yet | Amber |
 
 The three local inheritance validators pass against the checked-in snapshots
 and workflows. The retrofit changed provenance and pre-build validation only;
@@ -73,13 +78,28 @@ require a new hardware flash by itself.
 
 ### Laboratory
 
-- Continue the function-generator and two-channel Left/Right oscilloscope
-  work.
-- Add the reusable FX test routing and measurement views when the experiment
-  contract is ready.
-- Establish a public release/browser-install baseline after the instrument
-  contract stabilizes.
+- Continue the function-generator and two-channel Left/Right measurement work
+  as a changing workbench rather than a permanent effects product.
+- Promote only characterized Library effects and preserve the current safe
+  output and display contracts.
 - Keep calibrated DC/CV output explicitly outside the current FM-1 scope.
+
+### Phasewalk
+
+- Refine the four listening presets only if hardware listening identifies a
+  useful change.
+- Decide whether the XY visualizer needs further polish.
+- Prepare a patch release only after the corrected splash artwork is rebuilt,
+  flashed, and hardware-checked.
+
+### The Elk
+
+- Complete formal target CPU/RAM/resource measurement.
+- Characterize fixed K4 Ensemble levels, sweep behavior, and stereo recording
+  quality with repeatable evidence.
+- Refine the player-facing string-machine interface and add presets.
+- Decide whether the product-local Ensemble is ready to promote into Library
+  and Laboratory before preparing a public release.
 
 ## Foundation work completed
 
@@ -89,6 +109,10 @@ require a new hardware flash by itself.
 - Adopted the shared `framework/output.h` MAIN output service in Laboratory;
   its conservative `-24 dB` boot default is now covered by native and hardware
   verification.
+- The Phasewalk and The Elk bootstrap cycles validated the starter fixes for
+  generated titles, HTTPS repository metadata, long-press timing, Credits LED
+  affordances, explicit host MASTER levels, target-safe fixtures, unity-build
+  naming, and reusable native evidence bundles.
 
 ## Foundation work remaining
 
@@ -100,9 +124,10 @@ require a new hardware flash by itself.
 Foundation is mature enough to serve as the controlled base for current
 product work. NRDLR and BoarO are mature enough for refinement releases, and
 Laboratory is mature enough for measurement and effect experiments. The
-overall program remains **Amber** because the known audio-modeling work,
-Laboratory release baseline, 0xB36014 validation, and Firmware Hub indexing
-are not complete.
+overall program remains **Amber** because The Elk is still an unreleased
+development candidate, the known audio-modeling work continues, 0xB36014
+validation remains deferred, and NRDLR/BoarO Hub records still require
+external administrator attention.
 
 No new synth should be bootstrapped until the Amber items are either resolved
 or explicitly accepted as product-specific deferrals. Foundation Library is

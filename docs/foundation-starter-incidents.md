@@ -380,3 +380,53 @@ The reusable starter now closes the Phasewalk gaps described above:
 The Foundation native workflow validates the generated starter contract before
 building the Foundation package. This makes these fixes part of future product
 bootstrapping rather than a checklist to remember manually.
+
+## The Elk bootstrap target arithmetic — test helper used 64-bit division — 2026-12-23
+
+The Elk reached the bootstrap contract validator and failed before target
+compilation:
+
+```text
+target arithmetic: framework/string_voice_test.c:20: 64-bit division or remainder
+requires an unavailable target runtime helper; use bounded 32-bit/fixed-point
+arithmetic instead
+```
+
+The failure was in a product framework test helper, not in the runtime string
+engine. The test was compiled as part of the target-arithmetic scan because the
+starter workflow checks every product framework source. The Elk rewrote the
+fixture using bounded arithmetic. Foundation should keep test helpers inside
+the same target-safety contract as runtime sources and make the diagnostic
+message point directly to the offending expression.
+
+## The Elk bootstrap unity build — helper-name collision — 2026-12-23
+
+After the arithmetic correction, the native package build failed because two
+product framework implementation files were included into the FM-1 unity
+translation unit and defined the same file-local helper names:
+
+```text
+error: redefinition of 'semitone_increment'
+error: redefinition of 'note_phase_increment'
+```
+
+The monophonic Bass/Perc and polyphonic string implementations had each used
+generic static helper names. The Elk renamed the helpers with implementation
+specific prefixes. Foundation guidance should recommend collision-safe helper
+names for every product-owned `.c` file that is included through unity build,
+and a starter check could compile two representative framework sources
+together to catch this earlier.
+
+## Reusable lessons from The Elk bootstrap
+
+The Elk reduced its bootstrap failures by applying the earlier Phasewalk
+lessons, but it still exposed two product-starter risks:
+
+- generated workflows must distinguish optional metadata fields from required
+  fields and use insert-or-replace behavior;
+- product framework sources, framework tests, and unity inclusion all need to
+  be validated before the expensive target package stage.
+
+The current Foundation starter carries the workflow fixes and evidence bundles
+from the Phasewalk cycle. The arithmetic and unity-name lessons remain
+documented hardening candidates rather than reasons to alter The Elk again.
