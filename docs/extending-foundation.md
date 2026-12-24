@@ -210,7 +210,7 @@ mask. The lower-level `FmPageRouter` API remains available for compatibility
 and for products that need custom routing.
 
 `framework/render.h` provides the standard callback-driven renderers for the
-Credits, MIDI, MAIN Output, FX, and stub-page contracts. A product supplies the small
+Credits, MIDI, MAIN Output, LFO, FX, and stub-page contracts. A product supplies the small
 platform bridge that maps shared text styles and rectangles to its fonts,
 colors, and canvas primitives. The shared renderer fixes the layout and field
 positions while models provide product-owned strings, effect descriptors, and

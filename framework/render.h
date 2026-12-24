@@ -78,6 +78,19 @@ typedef struct {
 } FmMainOutputRenderModel;
 
 typedef struct {
+    const char *title;
+    const char *rate;
+    const char *depth;
+    const char *waveform;
+    const char *phase;
+    const char *mode;
+    const char *delay;
+    const char *active;
+    const char *page_number;
+    const char *page_count;
+} FmLfoRenderModel;
+
+typedef struct {
     const FmFxDescriptor *effect;
     uint8_t selected;
     const char *selected_label;
@@ -284,6 +297,41 @@ static inline void fm_standard_render_main_output(
 
     fm_render_text(ops, 8, 164, "K1 MAIN OUTPUT TRIM", FM_RENDER_LABEL);
     fm_render_text(ops, 8, 190, "LOWER BEFORE PLAYING", FM_RENDER_DIM);
+    fm_render_end(ops);
+}
+
+static inline void fm_standard_render_lfo(
+    const FmStandardRenderOps *ops, const FmLfoRenderModel *model)
+{
+    if (!ops || !model)
+        return;
+    fm_render_begin(ops);
+    fm_standard_render_page_indicator(ops, model->page_number,
+                                      model->page_count);
+    fm_render_text(ops, 8, 10, model->title, FM_RENDER_TITLE);
+    fm_render_text(ops, 176, 10, "HOME EXIT", FM_RENDER_LABEL);
+
+    fm_render_text(ops, 8, 48, "RATE", FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 64, model->rate, FM_RENDER_VALUE);
+    fm_render_text(ops, 68, 48, "DEPTH", FM_RENDER_LABEL);
+    fm_render_text(ops, 68, 64, model->depth, FM_RENDER_VALUE);
+    fm_render_text(ops, 148, 48, "WAVE", FM_RENDER_LABEL);
+    fm_render_text(ops, 148, 64, model->waveform, FM_RENDER_VALUE);
+
+    fm_render_text(ops, 8, 94, "PHASE", FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 110, model->phase, FM_RENDER_VALUE);
+    fm_render_text(ops, 68, 94, "MODE", FM_RENDER_LABEL);
+    fm_render_text(ops, 68, 110, model->mode, FM_RENDER_VALUE);
+    fm_render_text(ops, 148, 94, "DELAY", FM_RENDER_LABEL);
+    fm_render_text(ops, 148, 110, model->delay, FM_RENDER_VALUE);
+
+    fm_render_text(ops, 8, 154, "ALGO I/R/S  PRESET PHASE", FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 178, "K1 RATE  K2 DEPTH", FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 198, "K3 WAVE  K4 DELAY", FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 222, model->active,
+                   model->active && model->active[0] == 'A'
+                       ? FM_RENDER_VALUE : FM_RENDER_DIM);
+    fm_render_text(ops, 146, 222, "SELECT ON/OFF", FM_RENDER_LABEL);
     fm_render_end(ops);
 }
 

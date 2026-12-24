@@ -617,6 +617,7 @@ jobs:
           grep -Fq 'fm_standard_render_credits' foundation/framework/render.h
           grep -Fq 'fm_standard_render_midi' foundation/framework/render.h
           grep -Fq 'fm_standard_render_main_output' foundation/framework/render.h
+          grep -Fq 'fm_standard_render_lfo' foundation/framework/render.h
           grep -Fq 'fm_standard_render_fx' foundation/framework/render.h
           grep -Fq 'fm_standard_render_stub' foundation/framework/render.h
           grep -Fq 'model->entry_name ? model->entry_name : "PAGE"' \
@@ -640,7 +641,12 @@ jobs:
           grep -Fq 'plat_stats_enable(1)' foundation/app.c
           grep -Fq 'foundation_pitch_increment' foundation/app.c
           grep -Fq 'foundation_amplitude' foundation/app.c
-          grep -Fq 'draw_lfo_page' foundation/app.c
+          grep -Fq 'fm_standard_render_lfo(&foundation_render_ops, &model)' \
+            foundation/app.c
+          if grep -Fq 'cv_text(20, 28, &FONT_B, title' foundation/app.c; then
+            echo 'LFO pages still use the legacy product-local renderer' >&2
+            exit 1
+          fi
           grep -Fq 'foundation_page_strings' foundation/app.c
           grep -Fq 'page_number' foundation/app.c
           grep -Fq 'fm_lfo_control_set_enabled' foundation/app.c

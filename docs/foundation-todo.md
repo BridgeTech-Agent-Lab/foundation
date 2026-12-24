@@ -146,7 +146,7 @@ Foundation native build before the Foundation package is built.
   leaves application/dirty-state policy product-owned, and reserves
   channel-mode CCs for panic and transport behavior.
 - [x] Provide callback-driven standard renderers for Credits, MIDI, FX, and
-  inert stub pages, plus the shared MAIN Output page. Products supply
+  inert stub pages, plus the shared MAIN Output and LFO pages. Products supply
   typography, color, and optional decoration; the shared renderer owns the
   layout contract and field placement. Foundation CI requires new shared-page
   call sites and rejects the retired MAIN Output border layout, preventing a

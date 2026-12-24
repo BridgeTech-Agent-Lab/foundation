@@ -52,13 +52,18 @@ int main(void)
     FmMainOutputRenderModel output = {
         "-24 dB", "-24 dB", "50", "-24..0", "K1", "LOW", "4", "4"
     };
+    FmLfoRenderModel lfo = {
+        "LFO 1 / PITCH", "120", "64", "SINE", "0", "-----", "250",
+        "ACTIVE", "1", "2"
+    };
 
     fm_standard_render_credits(&ops, &credits_model);
     fm_standard_render_midi(&ops, &midi);
     fm_standard_render_main_output(&ops, &output);
+    fm_standard_render_lfo(&ops, &lfo);
     fm_standard_render_fx(&ops, &fx);
     fm_standard_render_stub(&ops, &stub);
-    CHECK(log.begins == 5u && log.ends == 5u);
+    CHECK(log.begins == 6u && log.ends == 6u);
     CHECK(log.texts > 20u && log.rects >= 2u);
     return 0;
 }

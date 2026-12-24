@@ -457,3 +457,27 @@ renderer/test path before adding the product descriptor. A product-local
 canvas layout is allowed only when the page is explicitly a product-specific
 visual exception. This keeps page registration, rendering, and visual
 regression coverage coupled during product bootstrapping.
+
+## Foundation LFO family extension — second legacy renderer regression — 2026-12-24
+
+After MAIN Output was corrected, both Foundation LFO pages were found to have
+the same visible defect: they remained on the older bordered layout even
+though the rest of the current page families used shared renderer typography,
+spacing, and exit/help conventions.
+
+The root cause is related to the MAIN Output incident but is a separate
+implementation path. LFO pages predated the shared renderer migration and
+`draw_lfo_page()` continued to render its complete screen directly with
+`cv_*` calls. The page descriptors, LFO controls, and navigation were correct;
+only the rendering path had escaped the shared contract. Existing CI checked
+that `draw_lfo_page()` existed, but did not require that it call a shared
+renderer or reject the old border/title signature.
+
+Foundation now provides `FmLfoRenderModel` and
+`fm_standard_render_lfo()`. Both LFO pages pass their product-owned values
+through that renderer, and the framework render test covers the new path.
+Native CI requires the shared call and rejects the retired local LFO layout.
+Future products must treat every page-family extension as a three-part change:
+descriptor, shared renderer/model, and renderer test/CI guard. A local canvas
+implementation must be explicitly justified as a product-specific visual
+exception.

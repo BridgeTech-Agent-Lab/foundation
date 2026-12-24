@@ -1384,51 +1384,37 @@ static void draw_lfo_page(void)
 {
     uint32_t index = foundation_lfo_index(voice.pages.active_id);
     const FmLfoControl *control = &voice.lfo_controls[index];
-    char value[16], page_number[16], page_count[16], mode[8];
+    char page_number[16], page_count[16], mode[8];
+    char rate[16], depth[16], phase[16], delay[16];
     const char *title = index == FOUNDATION_LFO_PITCH
         ? "LFO 1 / PITCH" : "LFO 2 / AMPLITUDE";
+    const char *waveform = control->waveform <= FM_LFO_SQUARE
+        ? foundation_lfo_waveform_name[control->waveform] : "?";
 
     foundation_page_strings(page_number, page_count);
-    cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
-    cv_rect(9, 8, 222, 224, C_DIM);
-    cv_rect(11, 10, 218, 220, C_BLACK);
-    cv_text(20, 28, &FONT_B, title, C_HI);
-    cv_text(146, 28, &FONT_XS, page_number, C_GRAY);
-    cv_text(160, 28, &FONT_XS, "/", C_GRAY);
-    cv_text(166, 28, &FONT_XS, page_count, C_GRAY);
-    cv_text(146, 214, &FONT_XS, "SELECT ON/OFF", C_GRAY);
-    cv_text(20, 62, &FONT_XS, "RATE", C_GRAY);
-    foundation_int_text(control->rate, value);
-    cv_text(20, 78, &FONT_B, value, C_HI);
-    cv_text(92, 62, &FONT_XS, "DEPTH", C_GRAY);
-    foundation_int_text(control->depth, value);
-    cv_text(92, 78, &FONT_B, value, C_HI);
-    cv_text(164, 62, &FONT_XS, "WAVE", C_GRAY);
-    cv_text(164, 78, &FONT_B,
-            control->waveform <= FM_LFO_SQUARE
-                ? foundation_lfo_waveform_name[control->waveform] : "?",
-            C_HI);
-    cv_text(20, 112, &FONT_XS, "PHASE", C_GRAY);
-    foundation_int_text(control->phase, value);
-    cv_text(20, 128, &FONT_B, value, C_HI);
-    cv_text(92, 112, &FONT_XS, "MODE", C_GRAY);
+    foundation_int_text(control->rate, rate);
+    foundation_int_text(control->depth, depth);
+    foundation_int_text(control->phase, phase);
+    foundation_int_text((int32_t)fm_lfo_control_delay_ms(control), delay);
     mode[0] = control->mode & FM_LFO_MODE_INVERT ? 'I' : '-';
     mode[1] = '-';
     mode[2] = control->mode & FM_LFO_MODE_RESET ? 'R' : '-';
     mode[3] = '-';
     mode[4] = control->mode & FM_LFO_MODE_SYNC ? 'S' : '-';
     mode[5] = 0;
-    cv_text(92, 128, &FONT_B, mode, C_HI);
-    cv_text(164, 112, &FONT_XS, "DELAY", C_GRAY);
-    foundation_int_text((int32_t)fm_lfo_control_delay_ms(control), value);
-    cv_text(164, 128, &FONT_B, value, C_HI);
-    cv_text(20, 166, &FONT_XS, "ALGO I/R/S  PRESET PHASE", C_GRAY);
-    cv_text(20, 184, &FONT_XS, "K1 RATE  K2 DEPTH", C_GRAY);
-    cv_text(20, 202, &FONT_XS, "K3 WAVE  K4 DELAY", C_GRAY);
-    cv_text(20, 214, &FONT_XS,
-            control->enabled ? "ACTIVE" : "OFF",
-            control->enabled ? C_HI : C_DIM);
-    cv_blit(0, 0);
+    FmLfoRenderModel model = {
+        .title = title,
+        .rate = rate,
+        .depth = depth,
+        .waveform = waveform,
+        .phase = phase,
+        .mode = mode,
+        .delay = delay,
+        .active = control->enabled ? "ACTIVE" : "OFF",
+        .page_number = page_number,
+        .page_count = page_count
+    };
+    fm_standard_render_lfo(&foundation_render_ops, &model);
 }
 
 static void draw_fx_page(void)
