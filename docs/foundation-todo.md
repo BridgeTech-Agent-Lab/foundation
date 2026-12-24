@@ -19,15 +19,40 @@ The next Foundation release will be organized around four focused workstreams:
 - [x] Complete the formal FM-1 target performance/resource measurement using
   the existing measurement procedure. The clean five-minute record is retained
   in `docs/foundation-target-performance-2026-12-23.md`.
-- [ ] Attempt the reusable FX Library fixtures for bypass, gain, modulation,
-  and stereo behavior. If the fixture contract is not mature enough to be
-  trustworthy, document the reason and defer it rather than weakening the
-  release standard.
+- [x] Complete the reusable FX Library fixtures for bypass, gain, modulation,
+  and stereo behavior. Foundation Library commit `347668b` adds the shared
+  deterministic stereo fixtures and audio-analysis assertions; the remaining
+  capture/spectrogram work is a separate workbench task below.
 
 The release is ready only after Foundation native CI passes, the shared
 framework tests pass, the available hardware checks pass, and each attempted
 workstream has either verified evidence or a documented deferral. No release
 tag is created merely for an intermediate milestone.
+
+## Next Foundation hardening round
+
+Phasewalk exposed several starter improvements that are now the next reusable
+platform backlog. They are workflow and contract hardening, not new musical
+features:
+
+- [ ] Make the starter smoke test and WAV assertion agree: either request a
+  capture in the generated test or make the artifact check conditional.
+- [ ] Fix the starter handoff manifest path expression and add a workflow-level
+  check so the candidate assembly script cannot bind `.read_text()` to a
+  string literal.
+- [ ] Set the generated fm1-base `title` from the product display name and
+  assert that the package manifest uses that name rather than the USB
+  manufacturer name.
+- [ ] Centralize compact Firmware Hub identity encoding so native builds, web
+  installers, and release preflight cannot drift apart.
+- [ ] Publish a small numbered native evidence bundle before strict handoff
+  assertions fail, including revisions, generated identity values, manifest
+  summary, package name, checksum, and assertion context.
+- [ ] Make the starter scaffold the standard three-second splash, DEV-entry,
+  generated DEV-ID, Credits template, and native assertions for those paths.
+- [ ] Make the starter overlay copy product-generated UI headers whenever a
+  raster manifest is present, so products do not need to rediscover that
+  workflow step.
 
 ## Bootstrap contract
 
