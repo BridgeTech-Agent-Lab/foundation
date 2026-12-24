@@ -18,7 +18,10 @@ interface.
 The source artwork is kept under `docs/ui/foundation/` and is converted into
 generated, packed data by `tools/generate_howlin_wolf_assets.py`. The runtime
 uses the supplied background plus the 16-cell frame strip; the black source
-cell borders are not part of the rendered cells.
+cell borders are not part of the rendered cells. The source sheet is cleaned
+as part of generation: low-alpha extraction fringe is made fully transparent
+before the cells are resized and quantized. This keeps the cleanup
+deterministic when the generated header is rebuilt.
 
 The feature is intentionally a Foundation demonstration and a small reward
 for exploration. It is not required by the product starter contract, and no

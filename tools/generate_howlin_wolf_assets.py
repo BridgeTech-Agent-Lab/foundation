@@ -31,6 +31,17 @@ def logical_cell(sheet, logical_frame):
     return sheet.crop((left, top, left + CELL_SIZE, top + CELL_SIZE))
 
 
+def clean_cell(cell):
+    """Remove low-alpha fringe left by the source-art extraction."""
+    pixels = cell.load()
+    for y in range(cell.height):
+        for x in range(cell.width):
+            red, green, blue, alpha = pixels[x, y]
+            if alpha < 128:
+                pixels[x, y] = (red, green, blue, 0)
+    return cell
+
+
 def pack_pixels(pixels):
     return bytes(
         pixels[index] | (pixels[index + 1] << 4)
@@ -100,7 +111,7 @@ def generate():
 
     frames = []
     for logical_frame in range(1, FRAME_COUNT + 1):
-        wolf = logical_cell(sheet, logical_frame).resize(
+        wolf = clean_cell(logical_cell(sheet, logical_frame)).resize(
             (WOLF_SIZE, WOLF_SIZE), Image.Resampling.LANCZOS
         )
         frame = background.copy()
