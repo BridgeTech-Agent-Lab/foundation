@@ -15,6 +15,24 @@ expect credits_page 1
 tap HOME
 wait 30
 expect credits_page 0
+tap GLO
+wait 30
+expect midi_page 1
+press EDIT
+wait 1600
+expect credits_page 1
+expect midi_page 1
+release EDIT
+wait 30
+expect credits_page 1
+expect home_led 1
+tap HOME
+wait 30
+expect credits_page 0
+expect midi_page 1
+tap HOME
+wait 30
+expect midi_page 0
 press LFO
 wait 3000
 release LFO

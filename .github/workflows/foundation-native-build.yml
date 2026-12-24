@@ -673,6 +673,7 @@ jobs:
           grep -Fq 'draw_credits_page' foundation/app.c
           grep -Fq 'INDEPENDENT PROJECT' foundation/app.c
           grep -Fq 'expect credits_page 1' foundation/tests/basic.txt
+          grep -Fq 'expect home_led 1' foundation/tests/basic.txt
           grep -Fq 'bright_buttons |= 1u << B_EDIT' foundation/app.c
           grep -Fq 'FOUNDATION_BUILD_LABEL, FOUNDATION_PACKAGE_ID' foundation/app.c
           grep -Fq 'foundation_credits.exit_button' foundation/app.c

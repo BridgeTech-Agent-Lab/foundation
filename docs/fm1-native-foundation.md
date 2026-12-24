@@ -159,13 +159,15 @@ The reusable page router in `framework/page.h` gives short pages explicit
 entry/exit buttons, LED roles, and a declared performance-button mask. The
 Foundation probe uses it for the four-page GLO family: MIDI Management, MIDI
 Monitor, MIDI Input, and MAIN Output. HOME is the universal short-page exit;
-long-press Credits remains isolated and also exits with HOME.
+long-press EDIT opens the Credits modal from the root or any active
+`FM_PAGE_SHORT` page, and Credits exits with HOME. Modal pages retain control
+of their own input while active.
 `fm_led_range_indicate()` expresses directional position in the active range
 using off, dim, mid, and bright states; the same helper can represent a
 product's non-octave range such as NRDLR parts.
 The probe also includes inert two-page families for EDIT, ENV, LFO, SAVE, REC,
 and SEQ. EDIT short press enters its family while EDIT long press remains the
-Credits gesture.
+Credits gesture from every standard short page.
 
 Products should give each settings record a product-owned magic, schema
 version, and byte count; define a minimum migratable version; reject records

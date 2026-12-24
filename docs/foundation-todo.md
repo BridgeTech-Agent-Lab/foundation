@@ -135,8 +135,9 @@ Foundation native build before the Foundation package is built.
   performance-button mask.
 - [x] Provide a standard Credits-page helper showing product name, version,
   generated package identity, Foundation attribution, and the universal HOME
-  exit convention. framework/credits.h supplies the product-owned content
-  descriptor.
+  exit convention. Long EDIT opens Credits from the root and every active
+  `FM_PAGE_SHORT` page; modal pages retain their own input ownership.
+  framework/credits.h supplies the product-owned content descriptor.
 - [x] Provide a standard MIDI-management page model for channel selection,
   clock/tempo controls, CC monitoring, source selection (ALL/OFF/USB/TRS),
   and future CC-to-parameter routing. Bluetooth remains reserved for a future

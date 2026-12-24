@@ -616,6 +616,12 @@ static void drain_buttons(void)
             voice.credits_page = 0u;
         return;
     }
+    /* Long EDIT opens Credits from the root and every active FM_PAGE_SHORT
+     * page. Modal pages above retain ownership of their own controls. */
+    if (events.long_press & (1u << B_EDIT)) {
+        voice.credits_page = 1u;
+        return;
+    }
     if (voice.pages.active_id == FM_PAGE_NONE &&
         (events.long_press & (1u << B_LFO))) {
         foundation_howlin_start();
@@ -684,10 +690,6 @@ static void drain_buttons(void)
             fm_arp_stop(&voice.arp);
         else
             fm_arp_start(&voice.arp);
-        return;
-    }
-    if (events.long_press & (1u << B_EDIT)) {
-        voice.credits_page = 1u;
         return;
     }
     if (events.pressed & (1u << B_OCTDN)) {
@@ -1828,6 +1830,8 @@ int app_expect(const char *what, int *got)
         *got = voice.octave;
     else if (same_text(what, "led_buttons"))
         *got = (int)voice.leds.bright_buttons;
+    else if (same_text(what, "home_led"))
+        *got = (voice.leds.bright_buttons & (1u << B_HOME)) != 0u;
     else if (same_text(what, "howlin_home_led"))
         *got = (voice.leds.bright_buttons & (1u << B_HOME)) != 0u;
     else if (same_text(what, "led_mid_buttons"))
