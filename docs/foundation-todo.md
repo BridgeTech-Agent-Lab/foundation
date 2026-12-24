@@ -223,6 +223,18 @@ Foundation native build before the Foundation package is built.
   Generated products receive a versioned installer template, pinned Web MIDI
   modules, release-package/hash validation, a tagged-release website archive,
   and a deployable candidate artifact plus `tools/deploy-web-assets.sh`.
+- [ ] Make generated firmware download URLs immutable and release-versioned.
+  The rendered install page and installer must point to
+  `<product>-<version>.fwsc`, while older versioned packages remain available.
+  The stable `*-usb.fwsc` path may remain as a convenience alias but must not
+  be the installer’s source of truth. Validate the page, installer, package,
+  identity, size, and checksum as one release unit, then migrate BoarO, NRDLR,
+  Laboratory, Phasewalk, The Elk, and future products from the updated
+  Foundation snapshot.
+- [ ] Add release-cadence guidance to the shared release workflow: allow at
+  least 24 hours between releases of the same product, while continuing to
+  release promptly when meaningful, validated work remains. This is a release
+  coordination rule, not a reason to delay unrelated products.
 
 ## Lessons from NRDLR
 
