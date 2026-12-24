@@ -848,9 +848,10 @@ static void update_lights(void)
         voice.note < base_note + NKEYS)
         midi_keys |= 1u << (voice.note - base_note);
     uint32_t bright_buttons = buttons;
-    bright_buttons = fm_page_controller_led_buttons(
-        &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT,
-        bright_buttons);
+    if (!voice.credits_page)
+        bright_buttons = fm_page_controller_led_buttons(
+            &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT,
+            bright_buttons);
     if (voice.credits_page)
         bright_buttons |= 1u << foundation_credits.exit_button;
     if (voice.credits_page) {

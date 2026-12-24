@@ -161,7 +161,8 @@ Foundation probe uses it for the four-page GLO family: MIDI Management, MIDI
 Monitor, MIDI Input, and MAIN Output. HOME is the universal short-page exit;
 long-press EDIT opens the Credits modal from the root or any active
 `FM_PAGE_SHORT` page, and Credits exits with HOME. Modal pages retain control
-of their own input while active.
+of their own input while active, and the underlying page's entry LED is
+suppressed until the modal closes.
 `fm_led_range_indicate()` expresses directional position in the active range
 using off, dim, mid, and bright states; the same helper can represent a
 product's non-octave range such as NRDLR parts.

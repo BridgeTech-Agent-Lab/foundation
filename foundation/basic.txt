@@ -22,6 +22,7 @@ press EDIT
 wait 1600
 expect credits_page 1
 expect midi_page 1
+expect led_buttons 80
 release EDIT
 wait 30
 expect credits_page 1
@@ -30,9 +31,11 @@ tap HOME
 wait 30
 expect credits_page 0
 expect midi_page 1
+expect led_buttons 96
 tap HOME
 wait 30
 expect midi_page 0
+expect led_buttons 0
 press LFO
 wait 3000
 release LFO
