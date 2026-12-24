@@ -182,6 +182,26 @@ contract and test it alongside `credits_page` and HOME exit behavior; an exit
 button that works but is not advertised is an avoidable hardware usability
 failure.
 
+## The Elk audio smoke — implicit host MASTER level — 2026-12-23
+
+The first output-scaling correction reached the audio smoke test, but the test
+failed its meaningful-level assertion:
+
+```text
+FAIL expect string_output_peak >100000, got 91755
+```
+
+The simulator's default platform MASTER is `2048` (50% of its Q12 range), but
+the test threshold was chosen as though the platform MASTER were full-scale
+`4096`. The product's `MAIN = -24 dB` trim and the corrected 24-bit output
+scaling were functioning; the test had simply left an implicit simulator
+condition undocumented.
+
+The Elk now sets `master 4096` before its audio assertions. Foundation starter
+audio fixtures should set platform MASTER explicitly whenever they assert an
+absolute output level, so host defaults cannot turn a valid signal into a
+spurious bootstrap failure.
+
 ## Bootstrap contract omissions discovered during Phasewalk UI work
 
 ### Phasewalk product splash hook not enabled — 2026-12-23
