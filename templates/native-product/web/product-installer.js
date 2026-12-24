@@ -7,7 +7,7 @@ import {
   ufwEntries,
 } from "./vendor/fm1-base/fm1pkg.js";
 
-const PACKAGE_URL = "./downloads/__PRODUCT_SLUG__-usb.fwsc";
+const PACKAGE_URL = "./downloads/__PRODUCT_SLUG__-${version}.fwsc";
 const EXPECTED_PRODUCT = "${package_identity}";
 const RELEASE_VERSION = "${version}";
 const SPLASH_VERSION = "${version}";
@@ -115,7 +115,7 @@ async function loadReleasePackage() {
     await prepare(new Uint8Array(await response.arrayBuffer()), `__PRODUCT_DISPLAY_NAME__ v${RELEASE_VERSION} package`);
   } catch (error) {
     resetDeviceState();
-    say("Choose __PRODUCT_SLUG__-usb.fwsc to load the verified release package.");
+    say("Choose __PRODUCT_SLUG__-${version}.fwsc to load the verified release package.");
     log(`Automatic package load: ${error.message}`);
   }
 }

@@ -31,9 +31,10 @@ before its first release or Firmware Hub submission.
   their package identity and checksum checks.
 - The deployed browser payload is one versioned unit: the install page's
   visible version, installer script's `RELEASE_VERSION` and cache-buster,
-  package URL, expected package size, expected SHA-256, package identity, and
-  `SHA256SUMS` must all describe the same release tag. A stable package path
-  must never be replaced without deploying its matching page and installer.
+  release-versioned package URL, expected package size, expected SHA-256,
+  package identity, and `SHA256SUMS` must all describe the same release tag. A
+  stable package path may remain as a convenience alias, but it must not be
+  the installer’s source of truth or be used as release evidence.
 - After deployment, perform a fresh-context web-install check. Confirm the
   live page version and successful package checksum before flashing hardware;
   an old browser tab or cached script must not be accepted as release

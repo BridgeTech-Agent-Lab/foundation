@@ -53,11 +53,13 @@ browser/CDN caching layer was not identified.
 - Verify the live install page, installer script, package size, and package
   hash after every web deployment. This is now part of the product release
   contract.
-- Prefer a release-versioned package URL in addition to the stable download
-  path, so an old page cannot pair with a newly replaced package.
-- Consider embedding a generated release marker in the page and installer and
-  checking that all three deployed assets agree before deployment is reported
-  successful.
+- Use a release-versioned package URL as the installer source of truth, so an
+  old page cannot pair with a newly replaced package. The Foundation web
+  workflow and deploy checker now enforce this for future releases.
+- Keep the generated release marker in the page and installer and check that
+  all deployed assets agree before deployment is reported successful.
 
-This incident is closed for now; the follow-up items remain candidates for a
-future shared Foundation release/deployment hardening pass.
+This incident is closed. The follow-up hardening is implemented in the shared
+Foundation web workflow, starter template, and deployment checker; the next
+Foundation release is the first release that will use the immutable package
+path end to end.

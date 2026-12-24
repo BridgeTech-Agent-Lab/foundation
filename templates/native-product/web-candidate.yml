@@ -51,7 +51,8 @@ jobs:
           mkdir -p site/downloads
           release_version="${RELEASE_TAG#${PRODUCT_SLUG}-v}"
           test -n "$release_version"
-          release_package="${PRODUCT_SLUG}-${release_version}.fwsc"
+          versioned_package="${PRODUCT_SLUG}-${release_version}.fwsc"
+          release_package="$versioned_package"
           release_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}"
           if ! curl --fail --location --retry 3 \
             "$release_url/$release_package" \
@@ -61,7 +62,7 @@ jobs:
               "$release_url/$release_package" \
               --output "$RUNNER_TEMP/$release_package"
           fi
-          cp "$RUNNER_TEMP/$release_package" "site/downloads/${PRODUCT_SLUG}-usb.fwsc"
+          cp "$RUNNER_TEMP/$release_package" "site/downloads/$versioned_package"
           printf '%s\n' "$release_package" > "$RUNNER_TEMP/release-package-name"
           curl --fail --location --retry 3 \
             "$release_url/SHA256SUMS" \
@@ -69,9 +70,9 @@ jobs:
           release_package="$(cat "$RUNNER_TEMP/release-package-name")"
           expected_hash="$(awk -v package="$release_package" '$NF == package { print $1; exit }' "$RUNNER_TEMP/release-SHA256SUMS")"
           test -n "$expected_hash"
-          actual_hash="$(sha256sum "site/downloads/${PRODUCT_SLUG}-usb.fwsc" | awk '{print $1}')"
+          actual_hash="$(sha256sum "site/downloads/$versioned_package" | awk '{print $1}')"
           test "$actual_hash" = "$expected_hash"
-          printf '%s  downloads/%s-usb.fwsc\n' "$actual_hash" "$PRODUCT_SLUG" > site/SHA256SUMS
+          printf '%s  downloads/%s\n' "$actual_hash" "$versioned_package" > site/SHA256SUMS
 
       - name: Assemble website payload
         shell: bash
@@ -89,7 +90,7 @@ jobs:
           version = tag.removeprefix(f"{slug}-v")
           if not version or version == tag:
               raise SystemExit(f"unexpected release tag: {tag}")
-          package = Path("site/downloads") / f"{slug}-usb.fwsc"
+          package = Path("site/downloads") / f"{slug}-{version}.fwsc"
           package_bytes = package.stat().st_size
           package_sha256 = hashlib.sha256(package.read_bytes()).hexdigest()
 
@@ -143,7 +144,7 @@ jobs:
               f"# {os.environ['PRODUCT_DISPLAY_NAME']} web installer payload\n\n"
               f"Release: {tag}\n\n"
               f"Deploy this directory at the website's `/{slug}/` path.\n"
-              f"The package belongs at `/{slug}/downloads/{slug}-usb.fwsc`.\n"
+              f"The package belongs at `/{slug}/downloads/{slug}-{version}.fwsc`.\n"
           )
           PY
 
@@ -153,15 +154,16 @@ jobs:
           set -euo pipefail
           test -s site/install.html
           test -s "site/web/${PRODUCT_SLUG}-installer.js"
-          test -s "site/downloads/${PRODUCT_SLUG}-usb.fwsc"
+          versioned_package="${PRODUCT_SLUG}-${RELEASE_TAG#${PRODUCT_SLUG}-v}.fwsc"
+          test -s "site/downloads/$versioned_package"
           test -s site/SHA256SUMS
           for file in fm1ota.js fm1pkg.js fm1ports.js; do
             test -s "site/web/vendor/fm1-base/$file"
             node --check "site/web/vendor/fm1-base/$file"
           done
           node --check "site/web/${PRODUCT_SLUG}-installer.js"
-          grep -Fq "data-package-url=\"./downloads/${PRODUCT_SLUG}-usb.fwsc\"" site/install.html
-          grep -Fq "const PACKAGE_URL = \"./downloads/${PRODUCT_SLUG}-usb.fwsc\";" \
+          grep -Fq "data-package-url=\"./downloads/$versioned_package\"" site/install.html
+          grep -Fq "const PACKAGE_URL = \"./downloads/$versioned_package\";" \
             "site/web/${PRODUCT_SLUG}-installer.js"
           grep -Fq "const EXPECTED_PRODUCT = \"$PACKAGE_IDENTITY\";" \
             "site/web/${PRODUCT_SLUG}-installer.js"

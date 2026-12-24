@@ -139,9 +139,9 @@ jobs:
             "$starter/.github/workflows/starter-check-native-probe.yml" \
             "$starter/.github/workflows/starter-check-web-candidate.yml"
           test -s "$starter/install.html"
-          grep -Fq 'starter-check-usb.fwsc' "$starter/install.html"
+          grep -Fq 'starter-check-${version}.fwsc' "$starter/install.html"
           test -s "$starter/web/starter-check-installer.js"
-          grep -Fq 'const PACKAGE_URL = "./downloads/starter-check-usb.fwsc";' \
+          grep -Fq 'const PACKAGE_URL = "./downloads/starter-check-${version}.fwsc";' \
             "$starter/web/starter-check-installer.js"
           test -s "$starter/web/vendor/fm1-base/fm1ota.js"
           test -s "$starter/web/vendor/fm1-base/fm1pkg.js"

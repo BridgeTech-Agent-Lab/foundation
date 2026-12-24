@@ -64,12 +64,27 @@ fi
 test -s "$payload_dir/install.html"
 test -s "$payload_dir/SHA256SUMS"
 
-package_path="$(find "$payload_dir/downloads" -maxdepth 1 -type f -name '*.fwsc' -print -quit)"
+package_paths=("$payload_dir"/downloads/*.fwsc)
 installer_path="$(find "$payload_dir/web" -maxdepth 1 -type f -name '*-installer.js' -print -quit)"
-test -n "$package_path"
+test "${#package_paths[@]}" -eq 1
+package_path="${package_paths[0]}"
 test -s "$package_path"
 test -n "$installer_path"
 test -s "$installer_path"
+
+package_name="$(basename "$package_path")"
+case "$package_name" in
+    *-usb.fwsc)
+        echo "mutable package alias is not deployable: $package_name" >&2
+        echo "release web payloads must use a versioned package filename" >&2
+        exit 1
+        ;;
+esac
+
+grep -Fq "data-package-url=\"./downloads/$package_name\"" \
+    "$payload_dir/install.html"
+grep -Fq "const PACKAGE_URL = \"./downloads/$package_name\";" \
+    "$installer_path"
 
 if command -v sha256sum >/dev/null 2>&1; then
     (cd "$payload_dir" && sha256sum -c SHA256SUMS)
@@ -77,7 +92,7 @@ else
     (cd "$payload_dir" && shasum -a 256 -c SHA256SUMS)
 fi
 
-echo "Verified $(basename "$package_path")"
+echo "Verified $package_name"
 if [[ "$check_only" == 1 ]]; then
     echo "Archive validation complete; no upload performed."
     exit 0

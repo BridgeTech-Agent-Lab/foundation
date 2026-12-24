@@ -34,7 +34,7 @@
         <li>Install __PRODUCT_DISPLAY_NAME__.</li>
       </ol>
 
-      <div class="installer" id="__PRODUCT_SLUG__-installer" data-package-url="./downloads/__PRODUCT_SLUG__-usb.fwsc">
+      <div class="installer" id="__PRODUCT_SLUG__-installer" data-package-url="./downloads/__PRODUCT_SLUG__-${version}.fwsc">
         <p>
           <button id="__PRODUCT_SLUG__-prepare" type="button">Check release package</button>
           <button id="__PRODUCT_SLUG__-connect" type="button" disabled>Check FM-1 connection</button>
@@ -63,6 +63,6 @@
       <p>M-VAVE and FM-1 are trademarks of their respective owners. This project is not affiliated with or endorsed by M-VAVE.</p>
     </section>
   </main>
-  <script type="module" src="./web/__PRODUCT_SLUG__-installer.js"></script>
+  <script type="module" src="./web/__PRODUCT_SLUG__-installer.js?v=${version}"></script>
 </body>
 </html>

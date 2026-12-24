@@ -7,7 +7,7 @@ import {
   ufwEntries,
 } from "./vendor/fm1-base/fm1pkg.js";
 
-const PACKAGE_URL = "./downloads/foundation-usb.fwsc";
+const PACKAGE_URL = "./downloads/foundation-${version}.fwsc";
 const EXPECTED_PRODUCT = "${package_identity}";
 const RELEASE_VERSION = "${version}";
 const SPLASH_VERSION = "${version}";
@@ -115,7 +115,7 @@ async function loadReleasePackage() {
     await prepare(new Uint8Array(await response.arrayBuffer()), `FM1 Foundation v${RELEASE_VERSION} package`);
   } catch (error) {
     resetDeviceState();
-    say("Choose foundation-usb.fwsc to load the verified release package.");
+    say("Choose foundation-${version}.fwsc to load the verified release package.");
     log(`Automatic package load: ${error.message}`);
   }
 }

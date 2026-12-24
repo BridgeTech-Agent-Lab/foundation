@@ -159,10 +159,12 @@ left alone. The installer writes the application update path only; it does
 not expose bootloader or factory-region operations.
 
 The release contract treats those four deployed paths as one versioned unit.
-The rendered install page, installer script, stable package path, package
-checksum, package identity, and `SHA256SUMS` must all come from the same
-release tag. After copying them to the live site, verify the page and package
-from a fresh browser context; do not use an already-open tab as evidence.
+The rendered install page, installer script, release-versioned package path,
+package checksum, package identity, and `SHA256SUMS` must all come from the
+same release tag. A stable `*-usb.fwsc` alias may remain on the server, but it
+must not be the installer’s source of truth. After copying the payload to the
+live site, verify the page and package from a fresh browser context; do not use
+an already-open tab as evidence.
 
 ## FX management shell
 
