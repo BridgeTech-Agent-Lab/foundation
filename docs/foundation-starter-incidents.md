@@ -481,3 +481,29 @@ Future products must treat every page-family extension as a three-part change:
 descriptor, shared renderer/model, and renderer test/CI guard. A local canvas
 implementation must be explicitly justified as a product-specific visual
 exception.
+
+## Foundation Credits modal — underlying page LED leaked through — 2026-12-24
+
+After Foundation added long-press `EDIT` access to Credits from every
+standard `FM_PAGE_SHORT` page, the navigation itself worked correctly but the
+originating page's entry button remained illuminated on the Credits screen.
+After leaving Credits, the same stale-looking indicator could make the root
+transition appear incorrect until another page navigation refreshed the LED
+composition.
+
+The cause was in Foundation's light composition, not in the page router:
+`update_lights()` always applied `fm_page_controller_led_buttons()` before
+adding the modal Credits indicators. The active page state is intentionally
+preserved while Credits is open, so its entry LED was being rendered through
+the modal.
+
+Foundation now suppresses standard page-entry/exit LED composition while
+Credits is active, then explicitly lights only `HOME` and `EDIT`. The native
+smoke test verifies the modal mask, confirms the originating page resumes
+after the first HOME press, and confirms all page-entry LEDs clear after the
+second HOME press returns to root.
+
+Bootstrap rule: every modal page must own its complete LED composition while
+active. A modal may preserve the underlying page state for navigation, but it
+must not inherit that page's entry affordance unless the contract explicitly
+requires it.
