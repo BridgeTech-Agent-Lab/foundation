@@ -16,6 +16,11 @@ The source model was checked against the pinned `fm1-base` revision
 
 See the companion [block diagram](fm1-gain-staging.svg).
 
+For the contents of the product-DSP box, see the
+[BoarO/product-DSP diagram](fm1-product-dsp.svg). It expands the current
+BoarO path from note and control events through its two oscillators, VCAs,
+shared filter, effect adapters, and final output scaling.
+
 ## The important distinction
 
 The FM-1 has several independent level boundaries:

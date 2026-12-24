@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120" role="img" aria-labelledby="title desc">
+  <title id="title">Inside the FM-1 product DSP: current BoarO path</title>
+  <desc id="desc">A detailed block diagram of the current BoarO product DSP: control events feed two saw oscillators, independent envelopes and VCAs, a B-to-A mixer, a shared nonlinear filter, two Foundation Library effects, output scaling and clamping, and a stereo output buffer.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#243447"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#247a4b"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#b45309"/>
+    </marker>
+    <style>
+      .title { font: 700 32px sans-serif; fill: #17202a; }
+      .subtitle { font: 18px sans-serif; fill: #435466; }
+      .label { font: 700 17px sans-serif; fill: #17202a; }
+      .small { font: 15px sans-serif; fill: #243447; }
+      .tiny { font: 13px sans-serif; fill: #435466; }
+      .box { stroke: #243447; stroke-width: 2; rx: 12; }
+      .control { fill: #e7f0ff; stroke: #1769aa; }
+      .osc { fill: #e8f1f8; stroke: #1769aa; }
+      .env { fill: #fff1d6; stroke: #b45309; }
+      .audio { fill: #e9f7ef; stroke: #247a4b; }
+      .fx { fill: #f4eaff; stroke: #7441a8; }
+      .output { fill: #fff4df; stroke: #b45309; }
+      .tap { fill: #f7f9fb; stroke: #8b9aaa; stroke-width: 1.5; rx: 10; }
+      .line { stroke: #243447; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .line-green { stroke: #247a4b; stroke-width: 3; fill: none; marker-end: url(#arrow-green); }
+      .line-orange { stroke: #b45309; stroke-width: 3; fill: none; marker-end: url(#arrow-orange); }
+      .control-line { stroke: #1769aa; stroke-width: 2.5; fill: none; stroke-dasharray: 8 6; marker-end: url(#arrow); }
+      .tap-line { stroke: #8b9aaa; stroke-width: 2; fill: none; stroke-dasharray: 6 6; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1120" fill="#ffffff"/>
+  <text x="60" y="56" class="title">Inside Product DSP: current BoarO signal path</text>
+  <text x="60" y="88" class="subtitle">The detailed view behind the Product DSP block in the FM-1 gain-staging diagram</text>
+
+  <!-- Control plane -->
+  <rect x="60" y="135" width="290" height="120" class="box control"/>
+  <text x="205" y="173" text-anchor="middle" class="label">Note / gate events</text>
+  <text x="205" y="202" text-anchor="middle" class="small">keybed • MIDI • arpeggiator</text>
+  <text x="205" y="228" text-anchor="middle" class="small">pitch target • glide • held state</text>
+
+  <rect x="390" y="135" width="290" height="120" class="box control"/>
+  <text x="535" y="173" text-anchor="middle" class="label">Panel parameters</text>
+  <text x="535" y="202" text-anchor="middle" class="small">Tune • Beat • B FREQ • B↔A mix</text>
+  <text x="535" y="228" text-anchor="middle" class="small">attack • sustain • decay</text>
+
+  <rect x="720" y="135" width="290" height="120" class="box control"/>
+  <text x="865" y="173" text-anchor="middle" class="label">Filter / FX parameters</text>
+  <text x="865" y="202" text-anchor="middle" class="small">cutoff • emphasis • contour</text>
+  <text x="865" y="228" text-anchor="middle" class="small">effect enable • effect values</text>
+
+  <path d="M350 195 H390" class="control-line"/>
+  <path d="M680 195 H720" class="control-line"/>
+
+  <!-- Oscillator lanes -->
+  <rect x="60" y="335" width="210" height="100" class="box osc"/>
+  <text x="165" y="373" text-anchor="middle" class="label">Oscillator A</text>
+  <text x="165" y="402" text-anchor="middle" class="small">phase accumulator</text>
+  <text x="165" y="423" text-anchor="middle" class="tiny">band-limited saw / polyBLEP</text>
+
+  <rect x="60" y="555" width="210" height="100" class="box osc"/>
+  <text x="165" y="593" text-anchor="middle" class="label">Oscillator B</text>
+  <text x="165" y="622" text-anchor="middle" class="small">independent phase</text>
+  <text x="165" y="643" text-anchor="middle" class="tiny">tuned by Beat and B FREQ</text>
+
+  <rect x="315" y="335" width="210" height="100" class="box env"/>
+  <text x="420" y="373" text-anchor="middle" class="label">VCA A</text>
+  <text x="420" y="402" text-anchor="middle" class="small">shared amp envelope</text>
+  <text x="420" y="423" text-anchor="middle" class="tiny">attack / sustain / decay</text>
+
+  <rect x="315" y="555" width="210" height="100" class="box env"/>
+  <text x="420" y="593" text-anchor="middle" class="label">VCA B</text>
+  <text x="420" y="622" text-anchor="middle" class="small">independent branch state</text>
+  <text x="420" y="643" text-anchor="middle" class="tiny">same envelope family</text>
+
+  <path d="M270 385 H315" class="line"/>
+  <path d="M270 605 H315" class="line"/>
+
+  <!-- control links -->
+  <path d="M205 255 C205 285 165 300 165 335" class="control-line"/>
+  <path d="M205 255 C205 430 165 480 165 555" class="control-line"/>
+  <path d="M535 255 C535 300 420 300 420 335" class="control-line"/>
+  <path d="M535 255 C535 500 420 500 420 555" class="control-line"/>
+  <path d="M535 255 C590 300 720 330 720 410" class="control-line"/>
+
+  <!-- mix and filter -->
+  <rect x="585" y="430" width="235" height="130" class="box audio"/>
+  <text x="702" y="468" text-anchor="middle" class="label">B↔A mixer</text>
+  <text x="702" y="498" text-anchor="middle" class="small">crossfades VCA A / VCA B</text>
+  <text x="702" y="527" text-anchor="middle" class="tiny">one summed signal enters the VCF</text>
+
+  <path d="M525 385 C560 385 555 460 585 460" class="line-green"/>
+  <path d="M525 605 C560 605 555 530 585 530" class="line-green"/>
+
+  <rect x="875" y="390" width="300" height="210" class="box audio"/>
+  <text x="1025" y="430" text-anchor="middle" class="label">Shared nonlinear VCF</text>
+  <text x="1025" y="462" text-anchor="middle" class="small">feedback / emphasis</text>
+  <text x="1025" y="490" text-anchor="middle" class="small">filter contour envelope</text>
+  <text x="1025" y="520" text-anchor="middle" class="small">four serial ladder stages</text>
+  <text x="1025" y="558" text-anchor="middle" class="tiny">the mixed signal is filtered once</text>
+  <text x="1025" y="580" text-anchor="middle" class="tiny">before the FX chain</text>
+
+  <path d="M820 495 H875" class="line-green"/>
+  <path d="M865 255 C930 300 1025 320 1025 390" class="control-line"/>
+
+  <!-- FX adapter chain -->
+  <rect x="1230" y="350" width="250" height="120" class="box fx"/>
+  <text x="1355" y="388" text-anchor="middle" class="label">Effect 1</text>
+  <text x="1355" y="418" text-anchor="middle" class="small">Discontinued OD</text>
+  <text x="1355" y="446" text-anchor="middle" class="tiny">adapter: local sample ×16 → FX → ÷16</text>
+
+  <rect x="1230" y="530" width="250" height="120" class="box fx"/>
+  <text x="1355" y="568" text-anchor="middle" class="label">Effect 2</text>
+  <text x="1355" y="598" text-anchor="middle" class="small">Baseket Balls</text>
+  <text x="1355" y="626" text-anchor="middle" class="tiny">adapter: local sample ×16 → FX → ÷16</text>
+
+  <path d="M1175 495 C1200 495 1195 410 1230 410" class="line-green"/>
+  <path d="M1355 470 V530" class="line-green"/>
+  <path d="M865 255 C1200 280 1355 290 1355 350" class="control-line"/>
+  <path d="M865 255 C1150 300 1400 470 1400 530" class="control-line"/>
+
+  <!-- output -->
+  <rect x="1530" y="425" width="220" height="170" class="box output"/>
+  <text x="1640" y="463" text-anchor="middle" class="label">BoarO output stage</text>
+  <text x="1640" y="495" text-anchor="middle" class="small">render-scale gain</text>
+  <text x="1640" y="523" text-anchor="middle" class="small">bounded intermediate</text>
+  <text x="1640" y="551" text-anchor="middle" class="small">24-bit output clamp</text>
+  <text x="1640" y="580" text-anchor="middle" class="tiny">not Foundation MAIN yet</text>
+  <path d="M1480 590 C1510 590 1495 535 1530 535" class="line-orange"/>
+
+  <rect x="1530" y="710" width="220" height="125" class="box audio"/>
+  <text x="1640" y="748" text-anchor="middle" class="label">Stereo output buffer</text>
+  <text x="1640" y="780" text-anchor="middle" class="small">current BoarO copies</text>
+  <text x="1640" y="808" text-anchor="middle" class="small">the mono sample to L + R</text>
+  <path d="M1640 595 V710" class="line-orange"/>
+
+  <!-- diagnostics -->
+  <rect x="585" y="735" width="590" height="125" class="tap"/>
+  <text x="615" y="773" class="label">Diagnostic taps used during triage</text>
+  <text x="615" y="804" class="small">VCF output peak  →  FX input peak  →  FX output peak  →  final audio output peak</text>
+  <text x="615" y="834" class="tiny">A clean final peak does not prove that an earlier stage did not clip.</text>
+  <path d="M1025 600 C1025 690 900 700 900 735" class="tap-line"/>
+  <path d="M1355 650 C1355 700 1050 700 1050 735" class="tap-line"/>
+  <path d="M1640 595 C1640 680 1120 680 1120 735" class="tap-line"/>
+
+  <!-- notes -->
+  <rect x="60" y="735" width="460" height="125" class="tap"/>
+  <text x="85" y="773" class="label">Signal-domain warning</text>
+  <text x="85" y="804" class="small">Every boundary needs a known range.</text>
+  <text x="85" y="832" class="small">An FX adapter's ×16 promotion is gain.</text>
+  <text x="85" y="854" class="tiny">It must be paired with headroom and a bounded return.</text>
+
+  <rect x="60" y="920" width="1690" height="125" class="tap"/>
+  <text x="90" y="958" class="label">Current BoarO interpretation</text>
+  <text x="90" y="990" class="small">Oscillators and VCAs are product-owned. The filter is a single shared nonlinear path after the B↔A mix.</text>
+  <text x="90" y="1018" class="small">The two Foundation Library effects are called serially. BoarO then rescales/clamps and writes the same sample to both lanes.</text>
+</svg>
