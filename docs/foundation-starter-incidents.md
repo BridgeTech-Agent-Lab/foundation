@@ -541,3 +541,13 @@ has deliberately replaced.
 These changes convert the observed incidents into starter behavior and
 validation rather than relying on every new product author to rediscover the
 same fixes.
+
+## Foundation starter workflow syntax validation — 2026-12-24
+
+The Phasewalk bootstrap previously reached GitHub Actions with malformed
+generated YAML and failed before any job could run. Foundation starter
+validation now parses both generated native and web workflows with the
+runner's built-in Ruby/Psych YAML parser immediately after generation. A
+future indentation or structural YAML error therefore fails the Foundation
+starter contract with a local validation error instead of becoming an opaque
+workflow-dispatch failure in a new product repository.

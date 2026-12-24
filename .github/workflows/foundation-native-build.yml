@@ -135,6 +135,9 @@ jobs:
             "$starter/starter-check/app.h"
           test -s "$starter/.github/workflows/starter-check-native-probe.yml"
           test -s "$starter/.github/workflows/starter-check-web-candidate.yml"
+          ruby -ryaml -e 'ARGV.each { |path| YAML.load_file(path) }' \
+            "$starter/.github/workflows/starter-check-native-probe.yml" \
+            "$starter/.github/workflows/starter-check-web-candidate.yml"
           test -s "$starter/install.html"
           grep -Fq 'starter-check-usb.fwsc' "$starter/install.html"
           test -s "$starter/web/starter-check-installer.js"

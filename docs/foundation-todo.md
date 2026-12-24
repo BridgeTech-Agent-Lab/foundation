@@ -65,6 +65,9 @@ features:
 - [x] Make the starter overlay copy product-generated UI headers whenever a
   raster manifest is present, so products do not need to rediscover that
   workflow step.
+- [x] Parse generated native and web workflow YAML during starter validation
+  so indentation and syntax failures are caught before product CI is handed
+  off to GitHub Actions.
 
 The implementation is in the native-product template, the Foundation native
 and web workflows, `tools/fm1_identity.py`, and
