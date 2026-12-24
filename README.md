@@ -162,6 +162,7 @@ other.
 - [LFO contract](docs/foundation-lfo-contract.md)
 - [MIDI CC policy](docs/midi-cc-policy.md)
 - [USB audio contract](docs/foundation-usb-audio-contract.md)
+- [FM-1 gain-staging reference](docs/fm1-gain-staging.md)
 - [Output level contract](docs/foundation-output-contract.md)
 - [Screen mirror workflow](docs/foundation-screen-mirror.md)
 - [fm1-base upstream tracking](docs/fm1-base-upstream-tracking.md)
