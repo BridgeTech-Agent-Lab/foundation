@@ -244,3 +244,55 @@ tracking, short-page performance controls, Credits identity display, generated
 raster assets, and release-oriented CI checks. The next product should be able
 to opt into each through a documented helper or template rather than copying
 and rediscovering the integration rules.
+
+## Cross-product roadmap
+
+These items coordinate work across Foundation, Foundation Library, and the
+Foundation-derived products. They are planning items, not claims that the
+underlying behavior is already implemented.
+
+### Foundation Library
+
+- [ ] Define and test the meaning of `100% MIX` for every effect. At full mix,
+  the effect must deliver its intended wet signal without unintended dry-signal
+  leakage or an undocumented level change.
+- [ ] Add a second, maintainer-facing effect-calibration page for hidden
+  trimpot-style parameters. Decide which values are calibration constants,
+  which are player parameters, and whether calibration survives power cycles;
+  any persistence must use an explicit versioned schema and safe write policy.
+- [ ] Research and model component-era imperfections with evidence rather than
+  assumptions: germanium transistor gain, leakage, temperature behavior, and
+  why its gain differs from silicon; germanium diode forward voltage and its
+  material cause; carbon-composition resistor excess noise; and the electrical
+  and tonal differences among PP, PET, PPS, PEN, and PTFE film capacitors.
+  Verify the claim that film-capacitor choice is critical to filter behavior
+  before making it part of an effect contract.
+
+### NRDLR
+
+- [ ] Add save/restore slots for inspiring randomized patches. Define slot
+  count, overwrite confirmation, persistence schema/versioning, and whether
+  transport state, MIDI settings, MAIN trim, FX state, and LFO state are saved.
+
+### The Elk
+
+- [ ] Evaluate The Elk as a candidate Isla Instruments Kordbot companion.
+- [ ] Prototype a Kordbot-style matrix/Etch-a-Sketch chord selector using
+  PRESETS and K4 to address 32 chord types, including major, mMaj7, and
+  three-tone-plus-ninth families.
+- [ ] Design a stacking polyphonic chord arpeggiator that holds each chord
+  note until the chord is complete, with the number of generated notes bounded
+  by SPREAD.
+- [ ] Once a chord is selected, make a keybed press trigger the selected chord
+  at the chosen SPREAD and optionally fire the chord arpeggiator. This would
+  replace The Elk's current arpeggiator after the new behavior is validated.
+
+### Release and documentation chores
+
+- [ ] Deploy styled web assets for every product. This remains a coordination
+  chore and should stay visible until each live installer is verified.
+- [ ] Make Credits pages consistent across products, allowing each product's
+  own icon while keeping the content hierarchy, open/close behavior, and
+  identity/licensing fields consistent.
+- [ ] Make Credits accessible from every short-press page family in every
+  product, with the same open and close experience and correct LED state.
