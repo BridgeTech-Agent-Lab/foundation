@@ -168,6 +168,20 @@ host assertion. Foundation should update the starter test and its bootstrap
 contract checker so long-press scenarios use a duration derived from the
 gesture threshold rather than a sub-threshold fixed delay.
 
+## The Elk Credits screen — HOME LED affordance missing — 2026-12-23
+
+The first safe-silence hardware validation passed the visual Credits and HOME
+navigation checks, but the `HOME` button remained unlit while Credits was open.
+The product had copied the starter's Credits state and exit handling, but the
+starter application did not compose any `FmLedFrame` policy for modal pages.
+
+The Elk corrected this by lighting `HOME` and `EDIT` while Credits is active,
+lighting `EDIT` in DEV mode, and adding host expectations for the Credits HOME
+LED. Foundation should include this LED affordance in the starter Credits
+contract and test it alongside `credits_page` and HOME exit behavior; an exit
+button that works but is not advertised is an avoidable hardware usability
+failure.
+
 ## Bootstrap contract omissions discovered during Phasewalk UI work
 
 ### Phasewalk product splash hook not enabled — 2026-12-23
