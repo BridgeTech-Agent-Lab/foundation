@@ -507,3 +507,30 @@ Bootstrap rule: every modal page must own its complete LED composition while
 active. A modal may preserve the underlying page state for navigation, but it
 must not inherit that page's entry affordance unless the contract explicitly
 requires it.
+
+## Foundation starter hardening pass — Credits, DEV, and metadata — 2026-12-24
+
+The earlier Phasewalk and The Elk incidents identified five starter defects
+that were safe to correct together:
+
+- the generated Credits smoke test held `EDIT` for only `wait 100`, below the
+  Foundation 90-frame gesture threshold;
+- the starter drew a private Credits screen and did not expose an
+  `FmLedFrame` HOME affordance;
+- DEV mode had no page state or SEL navigation to exercise;
+- the native workflow required optional fm1.toml fields such as `title` to
+  already exist;
+- the product generator accepted repository slugs and could produce invalid
+  `site` metadata.
+
+The starter now uses the shared Credits descriptor/renderer, owns a standard
+LED frame, exposes two SEL-driven DEV diagnostic pages, holds the generated
+Credits gesture for 1,600 ms, and tests the HOME LED. Metadata handling is
+centralized in `tools/overlay_fm1_metadata.py`: existing fields are replaced,
+missing fields are inserted, duplicate fields fail clearly, and repository
+values must be full `https://` URLs. The Foundation workflow runs a focused
+overlay test and checks that generated starters contain these contract pieces.
+
+These changes convert the observed incidents into starter behavior and
+validation rather than relying on every new product author to rediscover the
+same fixes.

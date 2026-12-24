@@ -55,7 +55,13 @@ features:
   assertions fail, including revisions, generated identity values, manifest
   summary, package name, checksum, and assertion context.
 - [x] Make the starter scaffold the standard three-second splash, DEV-entry,
-  generated DEV-ID, Credits template, and native assertions for those paths.
+  generated DEV-ID, shared-rendered Credits page, HOME LED affordance,
+  SEL-driven DEV diagnostic pages, and native assertions for those paths.
+- [x] Make the starter long-press smoke timing exceed the 90-frame gesture
+  threshold with a documented 1600 ms margin.
+- [x] Make the starter metadata overlay replace existing fm1.toml fields or
+  insert missing optional fields, reject duplicate fields, and require a full
+  HTTPS repository URL.
 - [x] Make the starter overlay copy product-generated UI headers whenever a
   raster manifest is present, so products do not need to rediscover that
   workflow step.

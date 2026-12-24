@@ -9,13 +9,21 @@ press EDIT
 reboot
 wait 30
 expect dev_ui 1
+expect dev_page 0
 release EDIT
+tap SEL
+wait 10
+expect dev_page 1
+tap SEL
+wait 10
+expect dev_page 0
 tap HOME
 wait 10
 expect dev_ui 0
 press EDIT
-wait 100
+wait 1600
 expect credits_page 1
+expect credits_home_led 1
 release EDIT
 tap HOME
 wait 10

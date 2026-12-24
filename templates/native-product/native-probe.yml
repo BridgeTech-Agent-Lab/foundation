@@ -185,37 +185,15 @@ jobs:
             "fm1-base/${PRODUCT_DIR}/identity.h"
           cp "project/${PRODUCT_DIR}/tests/basic.txt" \
             "fm1-base/${PRODUCT_DIR}/tests/basic.txt"
-          python3 - <<'PY'
-          import os
-          import re
-          from pathlib import Path
-
-          path = Path("fm1-base") / os.environ["PRODUCT_DIR"] / "fm1.toml"
-          text = path.read_text()
-          updates = {
-              "name": f'name = "{os.environ["PRODUCT_SLUG"].upper()}"',
-              "title": f'title = "{os.environ["PRODUCT_DISPLAY_NAME"]}"',
-              "id_prefix": f'id_prefix = "{os.environ["PRODUCT_ID_PREFIX"]}"',
-              "usb_manufacturer": 'usb_manufacturer = "BridgeTech Dynamics"',
-              "usb_product": f'usb_product = "{os.environ["PRODUCT_DISPLAY_NAME"]}"',
-              "repo": f'repo = "{os.environ["PRODUCT_REPOSITORY"]}"',
-              "site": f'site = "{os.environ["PRODUCT_REPOSITORY"]}"',
-              "licence": f'licence = "{os.environ["PRODUCT_LICENSE"]}"',
-          }
-          for key, replacement in updates.items():
-              text, count = re.subn(
-                  rf'(?m)^{re.escape(key)}\s*=.*$', replacement, text, count=1)
-              if count != 1:
-                  raise SystemExit(f"metadata update failed for {key}")
-          if re.search(r'(?m)^mirror\s*=', text):
-              text, count = re.subn(r'(?m)^mirror\s*=.*$',
-                                    'mirror = true', text, count=1)
-              if count != 1:
-                  raise SystemExit("mirror metadata update failed")
-          else:
-              text += "\nmirror = true\n"
-          path.write_text(text)
-          PY
+          python3 project/tools/overlay_fm1_metadata.py \
+            --path "fm1-base/${PRODUCT_DIR}/fm1.toml" \
+            --name "${PRODUCT_SLUG^^}" \
+            --title "$PRODUCT_DISPLAY_NAME" \
+            --id-prefix "$PRODUCT_ID_PREFIX" \
+            --usb-manufacturer "BridgeTech Dynamics" \
+            --usb-product "$PRODUCT_DISPLAY_NAME" \
+            --repository "$PRODUCT_REPOSITORY" \
+            --license "$PRODUCT_LICENSE"
 
       - name: Build native package
         working-directory: fm1-base

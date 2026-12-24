@@ -3,46 +3,124 @@
 
 #include "build_id.h"
 #include "identity.h"
+#include "framework/credits.h"
 #include "version.h"
 #include "framework/display.h"
 #include "framework/gesture.h"
 #include "framework/instrument.c"
+#include "framework/led.h"
+#include "framework/render.h"
 #include "framework/touch.h"
 
 static int product_note = -1;
 static FmDisplayState starter_display;
 static FmGestureRouter starter_gestures;
+static FmLedFrame starter_leds;
 static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
+static uint8_t starter_dev_page;
 static uint8_t starter_credits;
+
+static const FmCreditsDescriptor starter_credits_descriptor = {
+    APP_NAME, PRODUCT_VERSION_LABEL, PRODUCT_PACKAGE_ID,
+    "CHARLES VESTAL", "FM1-BASE", "MPL-2.0",
+    "INDEPENDENT PROJECT", B_HOME
+};
+
+static void starter_render_begin(void *context)
+{
+    (void)context;
+    cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
+}
+
+static void starter_render_text(void *context, int32_t x, int32_t y,
+                                const char *text, FmRenderStyle style)
+{
+    (void)context;
+    switch (style) {
+    case FM_RENDER_TITLE:
+        cv_text(x, y, &FONT_B, text, C_HI);
+        break;
+    case FM_RENDER_HEADING:
+    case FM_RENDER_VALUE:
+        cv_text(x, y, &FONT_B, text, C_HI);
+        break;
+    case FM_RENDER_SMALL_VALUE:
+        cv_text(x, y, &FONT_XS, text, C_HI);
+        break;
+    case FM_RENDER_DIM:
+        cv_text(x, y, &FONT_XS, text, C_DIM);
+        break;
+    case FM_RENDER_UNIT:
+        cv_text(x, y, &FONT_XS, text, C_WHITE);
+        break;
+    case FM_RENDER_LABEL:
+    case FM_RENDER_HELP:
+    default:
+        cv_text(x, y, &FONT_XS, text, C_GRAY);
+        break;
+    }
+}
+
+static void starter_render_rect(void *context, int32_t x, int32_t y,
+                                int32_t width, int32_t height,
+                                FmRenderStyle style)
+{
+    int color = style == FM_RENDER_DIM ? C_BLACK : C_DIM;
+
+    (void)context;
+    cv_rect(x, y, width, height, color);
+}
+
+static void starter_render_end(void *context)
+{
+    (void)context;
+    cv_blit(0, 0);
+}
+
+static const FmStandardRenderOps starter_render_ops = {
+    starter_render_begin,
+    starter_render_text,
+    starter_render_rect,
+    starter_render_end,
+    0
+};
 
 static void starter_draw(void)
 {
     uint32_t signature = 2166136261u;
     signature = fm_display_signature_mix(signature, starter_dev);
+    signature = fm_display_signature_mix(signature, starter_dev_page);
     signature = fm_display_signature_mix(signature, starter_credits);
     if (!fm_display_should_redraw(&starter_display, signature))
         return;
 
+    if (starter_credits) {
+        FmCreditsRenderModel model = {
+            &starter_credits_descriptor,
+            "PRODUCT AUTHOR / CODEX ASSISTANCE",
+            0
+        };
+        fm_standard_render_credits(&starter_render_ops, &model);
+        return;
+    }
+
     cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
     cv_rect(4, 4, 232, 232, C_GRAY);
-    if (starter_credits) {
-        cv_text(16, 24, &FONT_B, APP_NAME, C_HI);
-        cv_text(16, 52, &FONT_XS, PRODUCT_VERSION_LABEL, C_WHITE);
-        cv_text(16, 76, &FONT_XS, PRODUCT_PACKAGE_ID, C_WHITE);
-        cv_text(16, 112, &FONT_XS, "AUTHORED BY HAZE ANDERSON", C_WHITE);
-        cv_text(16, 128, &FONT_XS, "OPENAI CODEX ASSISTANCE", C_WHITE);
-        cv_text(16, 152, &FONT_XS, "FM1-BASE / CHARLES VESTAL", C_WHITE);
-        cv_text(16, 176, &FONT_XS, "MPL-2.0 / INDEPENDENT PROJECT", C_WHITE);
-        cv_text(16, 200, &FONT_XS, "NO MANUFACTURER AFFILIATION", C_WHITE);
-        cv_text(16, 220, &FONT_XS, "HOME EXIT", C_GRAY);
-    } else if (starter_dev) {
+    if (starter_dev) {
         cv_text(16, 24, &FONT_B, "DEV", C_HI);
-        cv_text(16, 60, &FONT_XS, PRODUCT_VERSION_LABEL, C_WHITE);
-        cv_text(16, 84, &FONT_XS, PRODUCT_BUILD_ID, C_WHITE);
-        cv_text(16, 108, &FONT_XS, PRODUCT_PACKAGE_ID, C_WHITE);
-        cv_text(16, 144, &FONT_XS, "STARTER DIAGNOSTICS", C_WHITE);
-        cv_text(16, 168, &FONT_XS, "MIRROR ENABLED", C_WHITE);
+        if (starter_dev_page == 0u) {
+            cv_text(16, 60, &FONT_XS, PRODUCT_VERSION_LABEL, C_WHITE);
+            cv_text(16, 84, &FONT_XS, PRODUCT_BUILD_ID, C_WHITE);
+            cv_text(16, 108, &FONT_XS, PRODUCT_PACKAGE_ID, C_WHITE);
+            cv_text(16, 144, &FONT_XS, "IDENTITY", C_GRAY);
+            cv_text(16, 168, &FONT_XS, "PACKAGE / BUILD", C_WHITE);
+        } else {
+            cv_text(16, 60, &FONT_XS, "STARTER DIAGNOSTICS", C_WHITE);
+            cv_text(16, 84, &FONT_XS, "MIRROR ENABLED", C_WHITE);
+            cv_text(16, 108, &FONT_XS, "SAFE SILENCE", C_WHITE);
+            cv_text(16, 144, &FONT_XS, "SEL: NEXT DEV PAGE", C_GRAY);
+        }
         cv_text(16, 220, &FONT_XS, "HOME EXIT", C_GRAY);
     } else {
         cv_text(16, 30, &FONT_B, APP_NAME, C_HI);
@@ -58,8 +136,10 @@ void app_init(void)
     product_note = -1;
     starter_display = (FmDisplayState){0};
     starter_gestures = (FmGestureRouter){0};
+    starter_leds = (FmLedFrame){0};
     starter_boot_sampled = 0u;
     starter_dev = 0u;
+    starter_dev_page = 0u;
     starter_credits = 0u;
 }
 
@@ -116,10 +196,31 @@ void app_frame(void)
     } else if (starter_dev) {
         if (events.short_press & (1u << B_HOME))
             starter_dev = 0u;
+        else if (events.short_press & (1u << B_SEL))
+            starter_dev_page = (starter_dev_page + 1u) % 2u;
     } else if (events.long_press & (1u << B_EDIT)) {
         starter_credits = 1u;
     }
     starter_draw();
+    {
+        const uint32_t all_buttons = (1u << NB) - 1u;
+        const uint32_t all_keys = (1u << NKEYS) - 1u;
+        uint32_t bright_buttons;
+
+        if (starter_credits)
+            bright_buttons = (1u << B_EDIT) | (1u << B_HOME);
+        else if (starter_dev)
+            bright_buttons = (1u << B_EDIT) | (1u << B_HOME) |
+                             (1u << B_SEL);
+        else
+            bright_buttons = 1u << B_GLO;
+        fm_led_compose(&starter_leds, all_buttons, all_keys,
+                       bright_buttons, 0u, 0u, 1);
+        plat_lights(starter_leds.bright_buttons, starter_leds.bright_keys,
+                    starter_leds.dim_buttons, starter_leds.dim_keys,
+                    starter_leds.enabled);
+        plat_lights_mid(starter_leds.mid_buttons, starter_leds.mid_keys);
+    }
 }
 
 void app_input_only(void) {}
@@ -144,8 +245,16 @@ int app_expect(const char *what, int *got)
         *got = starter_dev;
         return 1;
     }
+    if (!__builtin_strcmp(what, "dev_page")) {
+        *got = starter_dev_page;
+        return 1;
+    }
     if (!__builtin_strcmp(what, "credits_page")) {
         *got = starter_credits;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "credits_home_led")) {
+        *got = (starter_leds.bright_buttons & (1u << B_HOME)) != 0u;
         return 1;
     }
     if (!__builtin_strcmp(what, "splash_contract")) {

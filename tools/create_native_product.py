@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from urllib.parse import urlparse
 
 
 PINNED_BASE = "4860f8cd8ae671a8f69cccf279fbc1c2dc475680"
@@ -49,6 +50,12 @@ def main() -> None:
         raise SystemExit("--slug must match lowercase [a-z][a-z0-9-]*")
     if not re.fullmatch(r"FM-1_[0-9A-Fa-f]{4,}", args.id_prefix):
         raise SystemExit("--id-prefix must look like FM-1_7268")
+    repository_url = urlparse(args.repository)
+    if (repository_url.scheme != "https" or not repository_url.netloc or
+            any(character.isspace() for character in args.repository)):
+        raise SystemExit(
+            "--repository must be a full https:// URL, such as "
+            "https://github.com/BridgeTech-Agent-Lab/example")
     if args.license_name != "MPL-2.0":
         raise SystemExit("starter currently supports MPL-2.0 only")
 
@@ -203,6 +210,8 @@ def main() -> None:
                     tools_destination / "fm1_identity_test.py", args.force)
     copy_if_missing(root / "tools" / "collect_native_evidence.py",
                     tools_destination / "collect_native_evidence.py", args.force)
+    copy_if_missing(root / "tools" / "overlay_fm1_metadata.py",
+                    tools_destination / "overlay_fm1_metadata.py", args.force)
     copy_if_missing(root / "tools" / "deploy-web-assets.sh",
                     tools_destination / "deploy-web-assets.sh", args.force)
     print(f"created {output}")

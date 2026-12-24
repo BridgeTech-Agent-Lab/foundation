@@ -120,7 +120,17 @@ jobs:
           grep -Fq '#define APP_REDRAW' "$starter/starter-check/app.h"
           grep -Fq 'fm1_delay_ms(3000u)' "$starter/starter-check/app.c"
           grep -Fq 'PRODUCT_PACKAGE_ID' "$starter/starter-check/app.c"
+          grep -Fq '#include "framework/credits.h"' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_credits' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'FmLedFrame starter_leds' "$starter/starter-check/app.c"
           grep -Fq 'wav starter-check-native.wav' "$starter/starter-check/tests/basic.txt"
+          grep -Fq 'wait 1600' "$starter/starter-check/tests/basic.txt"
+          grep -Fq 'expect dev_page 1' \
+            "$starter/starter-check/tests/basic.txt"
+          grep -Fq 'expect credits_home_led 1' \
+            "$starter/starter-check/tests/basic.txt"
           grep -Fq '#define APP_NAME "STARTER-CHECK"' \
             "$starter/starter-check/app.h"
           test -s "$starter/.github/workflows/starter-check-native-probe.yml"
@@ -185,12 +195,15 @@ jobs:
           test -s "$starter/tools/fm1_identity.py"
           test -s "$starter/tools/fm1_identity_test.py"
           test -s "$starter/tools/collect_native_evidence.py"
+          test -s "$starter/tools/overlay_fm1_metadata.py"
           test -x "$starter/tools/deploy-web-assets.sh"
           grep -Fq 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq 'path: fm1-base/.toolchain' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq 'for attempt in 1 2 3' \
+            "$starter/.github/workflows/starter-check-native-probe.yml"
+          grep -Fq 'overlay_fm1_metadata.py' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq '"title": f' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
@@ -208,6 +221,7 @@ jobs:
             "$starter/.github/workflows/starter-check-web-candidate.yml"
           ! grep -R -Fq '__PRODUCT_' "$starter/.github"
           python3 -m py_compile tools/create_native_product.py
+          python3 tools/overlay_fm1_metadata_test.py
 
       - name: Set up uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d

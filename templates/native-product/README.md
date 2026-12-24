@@ -41,6 +41,8 @@ The generated product owns:
 - `__PRODUCT_DIR__/version.h`, with a CI-generated `DEV` or release version;
 - `__PRODUCT_DIR__/tests/basic.txt`;
 - product metadata and any generated raster assets;
+- a shared-rendered Credits page with a lit HOME exit affordance;
+- a two-page DEV diagnostic screen with SEL navigation and generated identity;
 - `tools/generate_assets.py` and the shared deterministic raster generator;
 - `tools/check_target_arithmetic.py`, which rejects target-unsafe wide
   division before the SDK build;
@@ -53,6 +55,8 @@ The generated product owns:
   inherited Foundation commit and conformance boundary;
 - `tools/check_foundation_inheritance.py`, which validates the bootstrap
   contract before the native build;
+- `tools/overlay_fm1_metadata.py`, which safely replaces or inserts product
+  metadata and requires a full HTTPS repository URL;
 - the native workflow under `.github/workflows/`.
 - `install.html`, a browser installer page with `${version}` release
   placeholders;
