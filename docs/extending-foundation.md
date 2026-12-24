@@ -158,6 +158,12 @@ deployment form copies only `install.html`, `downloads/`, `web/`, and
 left alone. The installer writes the application update path only; it does
 not expose bootloader or factory-region operations.
 
+The release contract treats those four deployed paths as one versioned unit.
+The rendered install page, installer script, stable package path, package
+checksum, package identity, and `SHA256SUMS` must all come from the same
+release tag. After copying them to the live site, verify the page and package
+from a fresh browser context; do not use an already-open tab as evidence.
+
 ## FX management shell
 
 `framework/fx.h` provides an audio-neutral `FmFxShell`. A product registers

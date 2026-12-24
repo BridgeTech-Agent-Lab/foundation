@@ -51,7 +51,8 @@ browser/CDN caching layer was not identified.
 ### Follow-up hardening candidates
 
 - Verify the live install page, installer script, package size, and package
-  hash after every web deployment.
+  hash after every web deployment. This is now part of the product release
+  contract.
 - Prefer a release-versioned package URL in addition to the stable download
   path, so an old page cannot pair with a newly replaced package.
 - Consider embedding a generated release marker in the page and installer and
