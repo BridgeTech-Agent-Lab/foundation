@@ -97,6 +97,31 @@ This is another Foundation starter workflow defect. The native-product
 template should set the product title from `PRODUCT_DISPLAY_NAME` and add a
 preflight assertion that the generated manifest name matches it.
 
+## The Elk native overlay — missing title field in pinned template — 2026-12-23
+
+The Elk was generated from the Foundation starter and its first native build
+reached the product overlay stage, then failed with:
+
+```text
+Build failed at Overlay product application and framework
+metadata update failed for title
+```
+
+The workflow attempted to replace a `title = ...` line in the copied
+`fm1-base/template/fm1.toml`. The pinned `fm1-base` revision did not contain a
+title field, so the replacement count was zero even though the product name,
+USB product, and other metadata fields were present. The resulting failure
+was deterministic and occurred before compilation; no The Elk application or
+framework source was implicated.
+
+The Elk corrected its copied workflow by replacing an existing title when
+present and inserting `title = PRODUCT_DISPLAY_NAME` immediately after the
+`name` field when the pinned template omits it. The Foundation starter should
+make this behavior reusable: metadata overlays must treat optional template
+fields as insert-or-replace operations, and a starter contract check should
+exercise both an old template without `title` and a newer template that
+already contains it.
+
 ## Bootstrap contract omissions discovered during Phasewalk UI work
 
 ### Phasewalk product splash hook not enabled — 2026-12-23
