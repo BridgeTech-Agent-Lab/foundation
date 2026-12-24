@@ -205,7 +205,7 @@ jobs:
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq 'overlay_fm1_metadata.py' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
-          grep -Fq '"title": f' \
+          grep -Fq -- '--title "$PRODUCT_DISPLAY_NAME"' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq 'native-probe-evidence-' \
             "$starter/.github/workflows/starter-check-native-probe.yml"

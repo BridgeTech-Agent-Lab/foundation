@@ -531,6 +531,13 @@ missing fields are inserted, duplicate fields fail clearly, and repository
 values must be full `https://` URLs. The Foundation workflow runs a focused
 overlay test and checks that generated starters contain these contract pieces.
 
+The first validation run after this refactor also exposed a stale Foundation
+validator assertion that still searched generated workflows for the removed
+inline Python assignment (`"title": f`). The validator now checks the new
+metadata-tool CLI contract instead. Starter validation must test the current
+implementation boundary, not an implementation detail that the hardening pass
+has deliberately replaced.
+
 These changes convert the observed incidents into starter behavior and
 validation rather than relying on every new product author to rediscover the
 same fixes.
