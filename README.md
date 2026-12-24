@@ -56,10 +56,6 @@ The shared framework/ directory contains reusable services for:
 - deferred persistence and schema migration helpers;
 - target-safety, resource-budget, and callback-timing checks.
 
-Foundation also contains an optional pixel-art Howlin' Wolf visual Easter egg;
-its interaction and generated raster assets are documented in
-[`docs/foundation-howlin-wolf.md`](docs/foundation-howlin-wolf.md).
-
 The repository also includes:
 
 - a small Foundation probe application;
@@ -165,6 +161,7 @@ other.
 - [fm1-base upstream tracking](docs/fm1-base-upstream-tracking.md)
 - [Foundation TODO](docs/foundation-todo.md)
 - [Foundation starter incidents](docs/foundation-starter-incidents.md)
+- [Easter-egg documentation policy](docs/easter-egg-documentation-policy.md)
 - [Native product starter](templates/native-product/)
 - [FM-1 product release contract](docs/firmware-hub-product-release-contract.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
