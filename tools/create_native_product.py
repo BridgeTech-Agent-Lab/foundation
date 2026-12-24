@@ -198,6 +198,8 @@ def main() -> None:
                     tools_destination / "check_target_budget.py", args.force)
     copy_if_missing(root / "tools" / "check_target_budget_test.py",
                     tools_destination / "check_target_budget_test.py", args.force)
+    copy_if_missing(root / "tools" / "check_unity_sources.py",
+                    tools_destination / "check_unity_sources.py", args.force)
     copy_if_missing(root / "tools" / "check_foundation_inheritance.py",
                     tools_destination / "check_foundation_inheritance.py", args.force)
     copy_if_missing(root / "tools" / "check_fmhub_metadata.py",

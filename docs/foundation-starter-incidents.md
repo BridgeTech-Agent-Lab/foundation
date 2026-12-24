@@ -551,3 +551,17 @@ runner's built-in Ruby/Psych YAML parser immediately after generation. A
 future indentation or structural YAML error therefore fails the Foundation
 starter contract with a local validation error instead of becoming an opaque
 workflow-dispatch failure in a new product repository.
+
+## Foundation starter unity-source coverage — 2026-12-24
+
+Phasewalk later exposed a separate bootstrap failure: its new
+`framework/binaural.c` implementation was copied into the product overlay but
+was not included by the FM-1 unity translation unit. The target package then
+failed at link time with an undefined `fm_binaural_phase_increment` symbol.
+
+The generated native workflow now runs `tools/check_unity_sources.py` before
+target arithmetic and package compilation. It enumerates product-owned runtime
+`framework/*.c` files, excludes `*_test.c` fixtures, and requires each source
+to appear explicitly as a `framework/<name>.c` include in the product
+application. A missing implementation now reports its filename during the
+bootstrap contract stage rather than surfacing later as a linker error.

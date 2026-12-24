@@ -68,6 +68,9 @@ features:
 - [x] Parse generated native and web workflow YAML during starter validation
   so indentation and syntax failures are caught before product CI is handed
   off to GitHub Actions.
+- [x] Check that every product-owned runtime `framework/*.c` implementation
+  is explicitly included in the application unity path before target build;
+  test fixtures remain excluded from this runtime-source check.
 
 The implementation is in the native-product template, the Foundation native
 and web workflows, `tools/fm1_identity.py`, and

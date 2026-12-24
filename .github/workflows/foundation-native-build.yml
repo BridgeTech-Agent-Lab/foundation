@@ -172,6 +172,9 @@ jobs:
             --workflow ".github/workflows/starter-check-native-probe.yml" \
             --expected-commit "$foundation_commit" \
             --require-complete
+          python3 tools/check_unity_sources.py \
+            --app "$starter/starter-check/app.c" \
+            --framework-dir "$starter/framework"
           test -s "$starter/framework/touch.h"
           test -s "$starter/framework/cc.h"
           grep -Fq 'fm_midi_cc_route_value' "$starter/framework/cc.h"
@@ -193,6 +196,7 @@ jobs:
           test -s "$starter/tools/check_target_arithmetic.py"
           test -s "$starter/tools/check_target_budget.py"
           test -s "$starter/tools/check_target_budget_test.py"
+          test -s "$starter/tools/check_unity_sources.py"
           test -s "$starter/resource-budget.json"
           test -s "$starter/tools/release_preflight.py"
           test -s "$starter/tools/fm1_identity.py"
@@ -207,6 +211,8 @@ jobs:
           grep -Fq 'for attempt in 1 2 3' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq 'overlay_fm1_metadata.py' \
+            "$starter/.github/workflows/starter-check-native-probe.yml"
+          grep -Fq 'check_unity_sources.py' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq -- '--title "$PRODUCT_DISPLAY_NAME"' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
