@@ -1508,7 +1508,7 @@ static void draw_howlin_row(const uint8_t *row, uint32_t width,
 
 static void draw_howlin_background(uint32_t frame_index)
 {
-    static uint8_t row[(60u + 1u) / 2u];
+    static uint8_t row[(240u + 1u) / 2u];
     uint32_t input = 0u;
     uint32_t output = 0u;
     uint32_t window_position = 0u;

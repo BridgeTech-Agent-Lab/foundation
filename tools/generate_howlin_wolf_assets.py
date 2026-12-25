@@ -11,7 +11,7 @@ from generate_raster_assets import compress
 
 ROOT = Path(__file__).resolve().parents[1]
 DISPLAY_SIZE = 240
-BACKGROUND_SIZE = 60
+BACKGROUND_SIZE = DISPLAY_SIZE
 BACKGROUND_SCALE = DISPLAY_SIZE // BACKGROUND_SIZE
 CELL_SIZE = 310
 CELL_STRIDE = 314
@@ -20,7 +20,7 @@ WOLF_SIZE = 186
 WOLF_X = 52
 WOLF_Y = 52
 FRAME_COUNT = 16
-COMPRESSED_BUDGET = 220000
+COMPRESSED_BUDGET = 450000
 
 
 def logical_cell(sheet, logical_frame):
