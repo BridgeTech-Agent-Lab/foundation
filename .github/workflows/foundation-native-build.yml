@@ -623,17 +623,12 @@ jobs:
           grep -Fq 'howlin_wolf_frames_data_size' foundation/ui/howlin_wolf_assets.h
           grep -Fq 'howlin_wolf_frame_packed_size' foundation/ui/howlin_wolf_assets.h
           grep -Fq 'howlin_wolf_frames_packed_size' foundation/ui/howlin_wolf_assets.h
-          grep -Fq 'howlin_wolf_background_frame_count' foundation/ui/howlin_wolf_assets.h
-          grep -Fq 'howlin_wolf_background_scale' foundation/ui/howlin_wolf_assets.h
-          grep -Fq 'howlin_wolf_background_colors' foundation/ui/howlin_wolf_assets.h
-          grep -Fq 'howlin_wolf_frame_colors' foundation/ui/howlin_wolf_assets.h
           grep -Fq 'howlin_wolf_audio_1_source_frames' foundation/ui/howlin_wolf_audio.h
           grep -Fq 'howlin_wolf_audio_2_source_frames' foundation/ui/howlin_wolf_audio.h
           grep -Fq 'foundation_howlin_audio_start' foundation/app.c
           grep -Fq 'foundation_howlin_audio_sample' foundation/app.c
           grep -Fq 'expect howlin_active 1' foundation/tests/basic.txt
           grep -Fq 'expect howlin_frame 16' foundation/tests/basic.txt
-          grep -Fq 'expect howlin_background_frame >1' foundation/tests/basic.txt
           grep -Fq 'expect howlin_home_led 1' foundation/tests/basic.txt
           grep -Fq 'expect howlin_audio_active 1' foundation/tests/basic.txt
           test -s foundation/framework/control.h

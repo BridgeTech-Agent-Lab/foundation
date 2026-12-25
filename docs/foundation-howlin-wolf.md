@@ -9,7 +9,7 @@ interface.
 
 - Hold `LFO` to enter the animation.
 - `HOME` glows while it is active and exits the animation.
-- The wolf animation advances through 16 raster cells in about one second.
+- The animation advances through 16 raster cells in about one second.
 - It holds on the final frame for two seconds, returns to the first frame in
   about half a second, then waits five seconds before repeating.
 - Each visual loop starts one howl. `howl1.wav` is the normal choice; the
@@ -21,15 +21,10 @@ interface.
 
 The source artwork is kept under `docs/ui/foundation/` and is converted into
 generated, packed data by `tools/generate_howlin_wolf_assets.py`. The runtime
-uses the continuously animated 16-cell background sheet plus the 16-cell wolf
-frame strip. The background advances independently at a moderate, continuous
-pace; it does not pause with the wolf's peak or start holds. The black source
-cell borders are not part of the rendered cells. The background is reduced to
-a 60×60 raster and enlarged with clean 4× nearest-neighbor pixels to fit the
-240×240 display, keeping the complete 16-frame animation inside the asset
-budget. The wolf source sheet is
-cleaned as part of generation: low-alpha extraction fringe is made fully
-transparent before the cells are resized and quantized. This keeps the cleanup
+uses the supplied background plus the 16-cell frame strip; the black source
+cell borders are not part of the rendered cells. The source sheet is cleaned
+as part of generation: low-alpha extraction fringe is made fully transparent
+before the cells are resized and quantized. This keeps the cleanup
 deterministic when the generated header is rebuilt.
 
 The feature is intentionally a Foundation demonstration and a small reward

@@ -61,8 +61,6 @@ typedef struct {
     uint8_t howlin_phase;
     uint8_t howlin_frame;
     uint32_t howlin_next_ms;
-    uint8_t howlin_background_frame;
-    uint32_t howlin_background_next_ms;
     uint8_t howlin_audio_active;
     uint8_t howlin_audio_clip;
     uint32_t howlin_audio_position;
@@ -82,8 +80,7 @@ enum { FOUNDATION_HOWLIN_FORWARD = 0, FOUNDATION_HOWLIN_PEAK_HOLD = 1,
 enum { FOUNDATION_HOWLIN_FORWARD_MS = 67,
        FOUNDATION_HOWLIN_PEAK_HOLD_MS = 2000,
        FOUNDATION_HOWLIN_REVERSE_MS = 33,
-       FOUNDATION_HOWLIN_START_HOLD_MS = 5000,
-       FOUNDATION_HOWLIN_BACKGROUND_FRAME_MS = 400 };
+       FOUNDATION_HOWLIN_START_HOLD_MS = 5000 };
 enum { FOUNDATION_HOWLIN_AUDIO_CHOICES = 21u,
        FOUNDATION_AUDIO_PEAK = 8388607 };
 enum { FOUNDATION_CONTROL_COUNT = NE };
@@ -519,15 +516,10 @@ static void drain_touch(void)
 
 static void foundation_howlin_start(void)
 {
-    uint32_t now_ms = plat_ms();
-
     voice.howlin_active = 1u;
     voice.howlin_phase = FOUNDATION_HOWLIN_FORWARD;
     voice.howlin_frame = 0u;
-    voice.howlin_next_ms = now_ms + FOUNDATION_HOWLIN_FORWARD_MS;
-    voice.howlin_background_frame = 0u;
-    voice.howlin_background_next_ms =
-        now_ms + FOUNDATION_HOWLIN_BACKGROUND_FRAME_MS;
+    voice.howlin_next_ms = plat_ms() + FOUNDATION_HOWLIN_FORWARD_MS;
     foundation_howlin_audio_start();
 }
 
@@ -565,16 +557,6 @@ static int32_t foundation_howlin_audio_sample(uint32_t master)
 
 static void foundation_howlin_tick(uint32_t now_ms)
 {
-    if (voice.howlin_active &&
-        (int32_t)(now_ms - voice.howlin_background_next_ms) >= 0) {
-        uint32_t elapsed = now_ms - voice.howlin_background_next_ms;
-        uint32_t steps = elapsed / FOUNDATION_HOWLIN_BACKGROUND_FRAME_MS + 1u;
-        voice.howlin_background_frame = (uint8_t)(
-            (voice.howlin_background_frame + steps) %
-            howlin_wolf_background_frame_count);
-        voice.howlin_background_next_ms +=
-            steps * FOUNDATION_HOWLIN_BACKGROUND_FRAME_MS;
-    }
     if (!voice.howlin_active)
         return;
     while ((int32_t)(now_ms - voice.howlin_next_ms) >= 0) {
@@ -1485,9 +1467,7 @@ static void draw_fx_page(void)
 static uint8_t foundation_howlin_window[4096];
 
 static void draw_howlin_row(const uint8_t *row, uint32_t width,
-                            int32_t origin_x, int32_t origin_y,
-                            const int *colors, uint32_t transparent,
-                            uint32_t scale)
+                            int32_t origin_x, int32_t origin_y)
 {
     uint32_t x = 0u;
 
@@ -1499,26 +1479,22 @@ static void draw_howlin_row(const uint8_t *row, uint32_t width,
                (((row[x >> 1] >> ((x & 1u) * 4u)) & 0x0Fu) ==
                 color_index))
             ++x;
-        if (color_index != transparent)
-            cv_rect(origin_x + (int32_t)(start * scale), origin_y,
-                    (int32_t)((x - start) * scale), (int32_t)scale,
-                    colors[color_index]);
+        cv_rect(origin_x + (int32_t)start, origin_y,
+                (int32_t)(x - start), 1, howlin_wolf_colors[color_index]);
     }
 }
 
-static void draw_howlin_background(uint32_t frame_index)
+static void draw_howlin_background(void)
 {
-    static uint8_t row[(60u + 1u) / 2u];
+    static uint8_t row[(240u + 1u) / 2u];
     uint32_t input = 0u;
     uint32_t output = 0u;
     uint32_t window_position = 0u;
     uint32_t row_bytes = 0u;
-    uint32_t start = frame_index * howlin_wolf_background_frame_packed_size;
-    uint32_t end = start + howlin_wolf_background_frame_packed_size;
     uint8_t control = 0u;
     uint8_t control_bits = 0u;
 
-    while (output < end &&
+    while (output < howlin_wolf_background_packed_size &&
            input < howlin_wolf_background_data_size) {
         if (!control_bits) {
             control = howlin_wolf_background_data[input++];
@@ -1527,17 +1503,12 @@ static void draw_howlin_background(uint32_t frame_index)
         if (control & 1u) {
             uint8_t value = howlin_wolf_background_data[input++];
             foundation_howlin_window[window_position] = value;
-            if (output >= start)
-                row[row_bytes++] = value;
+            row[row_bytes++] = value;
             window_position = (window_position + 1u) & 4095u;
             ++output;
-            if (output >= start && row_bytes == sizeof row) {
-                draw_howlin_row(
-                    row, howlin_wolf_background_width, 0,
-                    (int32_t)((output - start) / sizeof row - 1u) *
-                        (int32_t)howlin_wolf_background_scale,
-                    howlin_wolf_background_colors, 16u,
-                    howlin_wolf_background_scale);
+            if (row_bytes == sizeof row) {
+                draw_howlin_row(row, howlin_wolf_display_size, 0,
+                                (int32_t)(output / sizeof row) - 1);
                 row_bytes = 0u;
             }
         } else {
@@ -1548,22 +1519,17 @@ static void draw_howlin_background(uint32_t frame_index)
                 (howlin_wolf_background_data[input + 1u] & 0x0Fu) + 3u;
             input += 2u;
             for (uint32_t index = 0u;
-                 index < length && output < end;
+                 index < length && output < howlin_wolf_background_packed_size;
                  ++index) {
                 uint8_t value =
                     foundation_howlin_window[(window_position - offset) & 4095u];
                 foundation_howlin_window[window_position] = value;
-                if (output >= start)
-                    row[row_bytes++] = value;
+                row[row_bytes++] = value;
                 window_position = (window_position + 1u) & 4095u;
                 ++output;
-                if (output >= start && row_bytes == sizeof row) {
-                    draw_howlin_row(
-                        row, howlin_wolf_background_width, 0,
-                        (int32_t)((output - start) / sizeof row - 1u) *
-                            (int32_t)howlin_wolf_background_scale,
-                        howlin_wolf_background_colors, 16u,
-                        howlin_wolf_background_scale);
+                if (row_bytes == sizeof row) {
+                    draw_howlin_row(row, howlin_wolf_display_size, 0,
+                                    (int32_t)(output / sizeof row) - 1);
                     row_bytes = 0u;
                 }
             }
@@ -1633,13 +1599,12 @@ static void draw_howlin_wolf(void)
         cached_frame = voice.howlin_frame;
         cached_active = 1u;
     }
-    draw_howlin_background(voice.howlin_background_frame);
+    draw_howlin_background();
     for (uint32_t y = 0u; y < frame_height; ++y)
         draw_howlin_row(
             &frame[y * ((frame_width + 1u) / 2u)], frame_width,
             (int32_t)howlin_wolf_frame_origin_x,
-            (int32_t)howlin_wolf_frame_origin_y + (int32_t)y,
-            howlin_wolf_frame_colors, 0u, 1u);
+            (int32_t)howlin_wolf_frame_origin_y + (int32_t)y);
     cv_blit(0, 0);
 }
 
@@ -1672,8 +1637,6 @@ static void draw_ui(void)
     signature = fm_display_signature_mix(signature, voice.gate);
     signature = fm_display_signature_mix(signature, voice.howlin_active);
     signature = fm_display_signature_mix(signature, voice.howlin_frame);
-    signature = fm_display_signature_mix(signature,
-                                         voice.howlin_background_frame);
     signature = fm_display_signature_mix(signature, voice.credits_page);
     signature = fm_display_signature_mix(signature, voice.pages.active_id);
     signature = fm_display_signature_mix(signature, voice.midi_channel);
@@ -1900,8 +1863,6 @@ int app_expect(const char *what, int *got)
         *got = voice.howlin_active;
     else if (same_text(what, "howlin_frame"))
         *got = voice.howlin_frame + 1;
-    else if (same_text(what, "howlin_background_frame"))
-        *got = voice.howlin_background_frame + 1;
     else if (same_text(what, "howlin_audio_active"))
         *got = voice.howlin_audio_active;
     else if (same_text(what, "howlin_audio_clip"))
