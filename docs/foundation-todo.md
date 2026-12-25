@@ -227,7 +227,8 @@ Foundation native build before the Foundation package is built.
 - [x] Provide a reusable web-installer and release workflow in the starter.
   Generated products receive a versioned installer template, pinned Web MIDI
   modules, release-package/hash validation, a tagged-release website archive,
-  and a deployable candidate artifact plus `tools/deploy-web-assets.sh`.
+  and a deployable candidate artifact plus the canonical
+  `fm1-firmware/tools/deploy-web-assets.sh` deployment helper.
 - [x] Make generated firmware download URLs immutable and release-versioned.
   The rendered install page and installer must point to
   `<product>-<version>.fwsc`, while older versioned packages remain available.

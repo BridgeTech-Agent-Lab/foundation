@@ -203,7 +203,10 @@ jobs:
           test -s "$starter/tools/fm1_identity_test.py"
           test -s "$starter/tools/collect_native_evidence.py"
           test -s "$starter/tools/overlay_fm1_metadata.py"
-          test -x "$starter/tools/deploy-web-assets.sh"
+          test -x tools/deploy-web-assets.sh
+          ! test -e "$starter/tools/deploy-web-assets.sh"
+          grep -Fq 'fm1-firmware/tools/deploy-web-assets.sh' \
+            "$starter/README.md"
           grep -Fq 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq 'path: fm1-base/.toolchain' \

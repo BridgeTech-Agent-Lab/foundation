@@ -152,11 +152,11 @@ and package identity into the installer, validate the browser payload, attach
 `<product>-web-vMAJOR.MINOR.PATCH.tar.gz` to the release, and upload a
 deployable candidate artifact.
 
-Use `tools/deploy-web-assets.sh --check <archive>` before deployment. The
-deployment form copies `install.html`, any included product manual such as
-`laboratory-manual.html`, `downloads/`, `web/`, and `SHA256SUMS`, so unrelated
-website files and artist stylesheets are left alone. The installer writes the
-application update path only; it does
+Use the canonical `fm1-firmware/tools/deploy-web-assets.sh --check <archive>`
+before deployment. The deployment form copies `install.html`, any included
+product manual such as `laboratory-manual.html`, `downloads/`, `web/`, and
+`SHA256SUMS`, so unrelated website files and artist stylesheets are left
+alone. The installer writes the application update path only; it does
 not expose bootloader or factory-region operations.
 
 The release contract treats the core deployed paths as one versioned unit.

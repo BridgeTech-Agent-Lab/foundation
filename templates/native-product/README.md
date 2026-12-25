@@ -66,8 +66,10 @@ The generated product owns:
   the tagged firmware package, renders the release version and identity,
   validates the deployable payload, attaches a website archive to the release,
   and uploads a deployable candidate artifact;
-- `tools/deploy-web-assets.sh`, which verifies a candidate archive and copies
-  only the release-owned website files to a remote site.
+- the canonical `fm1-firmware/tools/deploy-web-assets.sh` helper, which
+  verifies a candidate archive and copies the release-owned website files to
+  a remote site. Product starters do not carry a private copy of this shared
+  deployment tool.
 
 The starter app intentionally enables touch input and calls the Foundation
 touch wrappers in the required lifecycle hooks. Replace its silent audio and
@@ -102,7 +104,7 @@ When a product release is published with a tag such as
 `__PRODUCT_SLUG__-v1.0.0`, the generated web workflow creates
 `__PRODUCT_SLUG__-web-v1.0.0.tar.gz` as a release asset and uploads a
 `__PRODUCT_SLUG__-web-<run>-candidate` artifact. Validate the artifact before
-deploying it with `tools/deploy-web-assets.sh --check`; then pass the same
-archive and an `scp` destination to deploy the installer page, package,
-checksum, and JavaScript assets without touching a separately maintained
-manual page.
+deploying it with `fm1-firmware/tools/deploy-web-assets.sh --check`; then pass
+the same archive and an `scp` destination to deploy the installer page,
+optional product manual, package, checksum, and JavaScript assets without
+touching unrelated website files.
