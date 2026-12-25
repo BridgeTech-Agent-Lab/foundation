@@ -183,6 +183,13 @@ Foundation native build before the Foundation package is built.
   against product-owned flash/RAM/pool/RAM-text budgets, unsafe callback
   operations and unbounded loop growth are rejected statically. Runtime timing
   evidence is recorded by `docs/fm1-target-performance-measurement.md`.
+- [ ] Define a safe pre-splash choice contract. FM-1 calls `app_splash()` before
+  `app_init()`, while the existing `plat_store_load()` path is main-loop-only;
+  products therefore cannot safely read a persisted boot counter or platform
+  entropy from a splash callback today. Provide a read-only pre-splash source
+  (and an explicit wear-safe write policy if boot counters are persisted), then
+  add host coverage that validates the asset actually selected before app
+  initialization. Do not permit product code to read flash directly.
 
 ## Reusable modulation
 

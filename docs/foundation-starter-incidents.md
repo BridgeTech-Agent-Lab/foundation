@@ -255,6 +255,33 @@ These incidents are kept separate from fresh-starter failures. They begin
 after the bootstrap candidate has passed and concern product-owned feature
 work, while still recording patterns that can improve Foundation guidance.
 
+### The Elk alternate splash — pre-splash persistence and entropy boundary — 2026-12-25
+
+The Elk added an alternate startup splash intended to be selected rarely. The
+first implementation selected the variant in `app_init()`, but FM-1 calls
+`app_splash()` before `app_init()`. Hardware therefore showed only the normal
+splash. Moving selection into `app_splash()` proved that the alternate asset
+and renderer were valid.
+
+The temporary 50% hardware test then showed the second boundary: at the time
+`app_splash()` runs, `plat_ms()` is effectively the same early-boot value on
+each power cycle. The fixed seed consequently produced the same result every
+time, so the alternate splash appeared on every boot. The host test initially
+missed the first defect because it checked the selection flag after
+`app_init()`, rather than asserting which variant `app_splash()` had rendered.
+
+FM-1's existing `plat_store_load()` contract is explicitly main-loop-only, so
+The Elk must not read persistent flash directly from its splash callback. A
+true persisted boot counter or pre-splash entropy source requires a Foundation
+or fm1-base contract that provides a safe read before `app_splash()`, with an
+explicit wear policy for any write. The alternate splash experiment was
+therefore reverted to The Elk commit `31a2e50` in revert commits `a01e430`,
+`07ccf48`, and `56d3c28`.
+
+This is a Foundation platform-boundary finding, not a product renderer bug.
+Future host coverage must exercise the variant-selection decision before
+`app_init()` and must not treat a post-splash flag check as visual evidence.
+
 ### The Elk standard-page renderer divergence — 2026-12-24
 
 After The Elk's initial HOME/FX work passed hardware validation, its FX page
