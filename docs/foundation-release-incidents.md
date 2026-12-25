@@ -4,6 +4,65 @@ This log records release, package, browser-installer, and deployment incidents
 that can affect Foundation-derived FM-1 products. It is separate from the
 [completed Foundation starter bootstrap incident log](foundation-starter-incidents.md).
 
+## Laboratory v1.0.7 web candidate used a mutable package alias — 2026-12-25
+
+### Symptom
+
+Deployment of the Laboratory web candidate was rejected by the canonical
+Foundation deployment helper:
+
+```text
+mutable package alias is not deployable: laboratory-usb.fwsc
+release web payloads must use a versioned package filename
+```
+
+The operator command and remote destination were correct. The downloaded
+candidate archive itself contained `downloads/laboratory-usb.fwsc`, so retrying
+the same archive could not succeed.
+
+### Evidence and root cause
+
+The shared `fm1-firmware/tools/deploy-web-assets.sh` helper already enforced
+the release contract that deployed packages must use an immutable,
+release-versioned filename. Laboratory’s product-specific web workflow had not
+yet adopted that contract: it downloaded the release package, copied it into
+the candidate as `laboratory-usb.fwsc`, and generated the install page,
+installer, and checksum against that mutable alias.
+
+This was a workflow-contract mismatch, not a firmware, package-integrity, or
+deployment-destination failure. The old candidate archive remained invalid
+even after the workflow was corrected; it had to be regenerated.
+
+### Correction
+
+Laboratory commit `2f55c28` updated the web-candidate workflow to:
+
+- retain or create `laboratory-<version>.fwsc` in `site/downloads/`, including
+  when the GitHub release only provides the legacy `laboratory-usb.fwsc`
+  fallback;
+- generate `install.html`, installer JavaScript, README, and `SHA256SUMS`
+  against the versioned filename;
+- reject any remaining mutable package reference;
+- default manual web runs to `laboratory-v1.0.7`.
+
+The shared deploy helper remains the only supported deployment path. Product
+manuals are included automatically when the candidate contains one.
+
+### Recovery procedure
+
+For an already-published release, run the product web-candidate workflow again
+from the corrected `main` branch, using the existing release tag. Download the
+new candidate archive and rerun the normal deployment command. Do not rename
+files inside the old archive and do not repeatedly retry the old archive.
+
+### Hardening outcome
+
+**Resolved.** The incident confirms the release contract must be enforced at
+both ends: product web workflows must generate immutable package URLs, and the
+canonical deployer must reject mutable aliases. Future Foundation-derived
+products inherit the versioned starter workflow; existing products migrate when
+their next web release workflow is updated.
+
 ## Foundation v1.0.9 web installer reported stale v1.0.8 metadata — 2026-12-24
 
 ### Symptom
