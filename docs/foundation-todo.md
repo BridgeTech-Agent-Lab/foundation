@@ -165,6 +165,11 @@ Foundation native build before the Foundation package is built.
   layout contract and field placement. Foundation CI requires new shared-page
   call sites and rejects the retired MAIN Output border layout, preventing a
   family page from silently reverting to an older product-local style.
+- [ ] Extend the shared FX renderer for internal/calibration parameters. Hidden
+  slots must not consume display columns: visible controls must be packed from
+  left to right while their stored parameter indices remain stable. Add a
+  renderer fixture and native smoke assertion before Foundation adopts hidden
+  trimpots itself.
 - [ ] Nice to have: add an explicit renderer kind to `FmPageDescriptor` so
   each page declares `MIDI`, `LFO`, `FX`, `MAIN_OUTPUT`, or intentional
   `CUSTOM` rendering. Use that metadata to make page dispatch and CI coverage
