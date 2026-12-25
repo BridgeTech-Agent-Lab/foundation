@@ -255,6 +255,29 @@ These incidents are kept separate from fresh-starter failures. They begin
 after the bootstrap candidate has passed and concern product-owned feature
 work, while still recording patterns that can improve Foundation guidance.
 
+### The Elk standard-page renderer divergence — 2026-12-24
+
+After The Elk's initial HOME/FX work passed hardware validation, its FX page
+was visibly different from Foundation's standard pages. The product-local
+`starter_draw()` renderer called `cv_text()` and `cv_rect()` directly for its
+Credits, DEV, MAIN, FX, and HOME layouts. The shared Foundation renderer was
+present in the copied framework, but The Elk did not include `framework/render.h`
+or provide the `FmStandardRenderOps` callbacks that connect Foundation styles
+to the platform typography and colors.
+
+This was not a DSP or shared-renderer defect. It was a bootstrap integration
+gap: Foundation provides reusable rendering primitives, but a product must
+explicitly adopt them. The Elk is correcting the standard pages by routing
+Credits through `fm_standard_render_credits()` and the remaining standard
+layouts through `FmStandardRenderOps`; its MIDI keybed remains a deliberate
+product-owned decoration.
+
+The existing Foundation TODO for an explicit renderer kind on
+`FmPageDescriptor` remains the longer-term prevention measure. Until that
+metadata and CI coverage exist, a new product should explicitly audit every
+standard page for a shared-renderer call site and mark only genuinely
+product-specific canvases as custom.
+
 ### Phasewalk UI/engine development — host smoke link failure — 2026-12-23
 
 The first Phasewalk public/DEV UI implementation failed during native host
