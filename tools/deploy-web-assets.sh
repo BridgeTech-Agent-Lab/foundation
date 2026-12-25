@@ -10,11 +10,10 @@ WEB_ARCHIVE may be a .tar.gz/.tgz release archive or a .zip workflow artifact.
 
 Deploys the release-owned web payload:
   install.html  installer page
+  <product>-manual.html  optional product manual
   downloads/    firmware package
   web/          installer and vendor JavaScript
   SHA256SUMS    package checksum
-
-Other website files, such as a separate manual page, are left untouched.
 EOF
 }
 
@@ -64,6 +63,14 @@ fi
 test -s "$payload_dir/install.html"
 test -s "$payload_dir/SHA256SUMS"
 
+manual_path=""
+for candidate in "$payload_dir"/*-manual.html; do
+    if [[ -s "$candidate" ]]; then
+        manual_path="$candidate"
+        break
+    fi
+done
+
 package_paths=("$payload_dir"/downloads/*.fwsc)
 installer_path="$(find "$payload_dir/web" -maxdepth 1 -type f -name '*-installer.js' -print -quit)"
 test "${#package_paths[@]}" -eq 1
@@ -97,7 +104,15 @@ if [[ "$check_only" == 1 ]]; then
     echo "Archive validation complete; no upload performed."
     exit 0
 fi
-echo "Deploying install.html, downloads/, web/, and SHA256SUMS to $destination"
-scp -r "$payload_dir/install.html" "$payload_dir/downloads" "$payload_dir/web" \
-    "$payload_dir/SHA256SUMS" "$destination/"
+deploy_paths=(
+    "$payload_dir/install.html"
+    "$payload_dir/downloads"
+    "$payload_dir/web"
+    "$payload_dir/SHA256SUMS"
+)
+if [[ -n "$manual_path" ]]; then
+    deploy_paths+=("$manual_path")
+fi
+echo "Deploying release web payload to $destination"
+scp -r "${deploy_paths[@]}" "$destination/"
 echo "Deployment complete; other website files were not modified."

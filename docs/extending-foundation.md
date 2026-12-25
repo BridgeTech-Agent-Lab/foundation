@@ -153,18 +153,19 @@ and package identity into the installer, validate the browser payload, attach
 deployable candidate artifact.
 
 Use `tools/deploy-web-assets.sh --check <archive>` before deployment. The
-deployment form copies only `install.html`, `downloads/`, `web/`, and
-`SHA256SUMS`, so a separately maintained manual page or artist stylesheet is
-left alone. The installer writes the application update path only; it does
+deployment form copies `install.html`, any included product manual such as
+`laboratory-manual.html`, `downloads/`, `web/`, and `SHA256SUMS`, so unrelated
+website files and artist stylesheets are left alone. The installer writes the
+application update path only; it does
 not expose bootloader or factory-region operations.
 
-The release contract treats those four deployed paths as one versioned unit.
-The rendered install page, installer script, release-versioned package path,
-package checksum, package identity, and `SHA256SUMS` must all come from the
-same release tag. A stable `*-usb.fwsc` alias may remain on the server, but it
-must not be the installer’s source of truth. After copying the payload to the
-live site, verify the page and package from a fresh browser context; do not use
-an already-open tab as evidence.
+The release contract treats the core deployed paths as one versioned unit.
+The rendered install page, optional rendered manual, installer script,
+release-versioned package path, package checksum, package identity, and
+`SHA256SUMS` must all come from the same release tag. A stable `*-usb.fwsc`
+alias may remain on the server, but it must not be the installer’s source of
+truth. After copying the payload to the live site, verify the page and package
+from a fresh browser context; do not use an already-open tab as evidence.
 
 ## FX management shell
 
