@@ -252,6 +252,20 @@ raster assets, and release-oriented CI checks. The next product should be able
 to opt into each through a documented helper or template rather than copying
 and rediscovering the integration rules.
 
+## Lessons from The Elk
+
+- [x] Record the product-local animated-raster synchronization incident. The
+  Howlin' Elk Easter egg initially drew the next frame into the shared canvas
+  without calling `cv_begin()`. The Foundation graphics path uses `cv_begin()`
+  as the LCD synchronization barrier before reusing that canvas; omitting it
+  allowed a visible frame flash when the larger, near-full-screen animation
+  crossed the display workload threshold. The Elk now calls `cv_begin()` before
+  each animation frame, and its final generated placement is X=28, Y=10.
+- [ ] Consider a reusable animated-raster helper or contract that requires
+  canvas synchronization before every blit and provides a bounded host or
+  target timing check. Product-owned Easter eggs may remain custom, but they
+  must not bypass the shared canvas lifecycle when they reuse `cv_px`.
+
 ## Cross-product roadmap
 
 These items coordinate work across Foundation, Foundation Library, and the
