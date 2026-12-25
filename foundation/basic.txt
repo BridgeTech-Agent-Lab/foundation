@@ -42,6 +42,7 @@ release LFO
 wait 30
 expect howlin_active 1
 expect howlin_frame 16
+expect howlin_background_frame >1
 expect howlin_home_led 1
 expect howlin_audio_active 1
 expect howlin_audio_clip 0
