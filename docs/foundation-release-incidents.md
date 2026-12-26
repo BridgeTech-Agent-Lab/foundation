@@ -382,5 +382,61 @@ This incident also records an assistant-process failure: the stale default was
 not noticed before directing the operator to rerun the workflow. The exact
 workflow input must be checked before asking for another manual run.
 
-**Status: Correction pushed; regenerate the web candidate from the corrected
-workflow. No new firmware release or asset upload is required.**
+**Status: Resolved.** The corrected web-candidate workflow was run with the
+explicit `the-elk-v0.1.0` tag; its web assets were deployed successfully and
+the web install test passed. No new firmware release or asset upload was
+required.
+
+## The Elk v0.1.0 web-release recovery instructions were unclear — 2026-12-26
+
+### Symptom
+
+After the native build passed, the operator was given unclear instructions
+about whether the web workflow had also run, when to download an artifact, and
+when to deploy it. This caused avoidable confusion and stress even though the
+release assets and corrected workflow were ultimately sound.
+
+### Evidence and root cause
+
+The native build and web-candidate build are separate workflows:
+
+- a push to `main` can trigger the native build;
+- the web workflow runs on release publication or explicit manual dispatch;
+- deployment happens only after the web-candidate workflow succeeds;
+- the install test happens only after deployment.
+
+The recovery guidance incorrectly treated “build passed” as if it identified
+which workflow had passed, and it suggested deployment before clearly
+establishing that a fresh web candidate had been generated. This was an
+assistant-process failure, not an operator failure.
+
+### Final resolution
+
+The web workflow was manually run with:
+
+```text
+release_tag: the-elk-v0.1.0
+template_ref: main
+```
+
+The generated web assets were deployed successfully, and the web install test
+passed.
+
+### Permanent operating procedure
+
+For every Foundation-derived product release, report these stages separately
+and in this order:
+
+1. Native build: produces firmware and native evidence.
+2. Web-candidate build: packages the browser installer and web assets.
+3. Deployment: uploads only the newly generated successful web candidate.
+4. Web install test: verifies the deployed installer and firmware package.
+
+Never reuse an older failed web archive. Never deploy until the web-candidate
+workflow has passed. Every manual web run must show an explicit release tag
+and template ref in its inputs. The operator should be told exactly which
+stage passed and exactly which artifact is expected next.
+
+**Status: Resolved.** The Elk web deployment and install test passed. This
+incident remains as a release-process guard for all Foundation-derived
+products.
