@@ -316,6 +316,56 @@ other Foundation-derived work.
 `b5a5caa`; future Foundation hardening should preserve this distinction in
 starter guidance and review checklists.
 
+### The Elk FX-family ownership divergence — product-owned Stagline attached to the Library FX family — 2026-12-26
+
+The Elk's five-page Stagline interface was placed in the standard `FX` page
+family even though Stagline is a product-owned synth feature, not a
+Foundation Library effect. The current product code routes the `FX` button
+directly into a hard-coded five-page Stagline state (`starter_fx_page`), while
+the Foundation Library FX contract defines that family for registered Library
+effects, their visible parameters, bypass, calibration, `SEL` navigation, and
+`HOME` exit.
+
+This was confirmed by three pieces of evidence:
+
+- The Elk's conformance document explicitly says that it omits Foundation's
+  generic FX shell and owns Stagline locally.
+- `the-elk/app.c` renders the string and Bass/Perc voices, then calls
+  `fm_elkorus_process()` directly, with no Library effect registry or generic
+  slot layer.
+- The product contract calls the five Stagline pages an `FX` family, which
+  conflates the product's signature post-synth feature with the Library's
+  reusable-effect family.
+
+The mistake was architectural naming and ownership, not audio routing. The
+intended audio order remains valid:
+
+```text
+string voices + Bass/Perc → Library FX → Stagline → MAIN → output
+```
+
+Rad Bone can therefore be integrated before Stagline as planned. However,
+adding it is not currently a zero-touch “effect slot #1” operation: The Elk's
+workflow does not check out Foundation Library, and its `FX` page controller
+has no generic Library-effect registry. The product must first separate the
+product-owned Stagline feature family from the Library FX family, then add a
+pinned Library dependency, effect registration, routing, controls, and host
+coverage for Rad Bone.
+
+This incident repeats the broader Foundation page-ownership lesson: a shared
+page family must not be selected merely because its button label is convenient.
+Foundation guidance should define page-family ownership explicitly:
+
+- product-owned synth features use product feature families;
+- Foundation Library effects use the Library FX family; and
+- a product may compose both in its audio chain without making them the same
+  UI family.
+
+No runtime code was changed while recording this incident. The next The Elk
+integration pass should preserve Stagline's behavior while moving its pages
+out of the Library FX ownership model and adding Rad Bone as the first actual
+Library FX slot.
+
 ### The Elk standard-page renderer divergence — 2026-12-24
 
 After The Elk's initial HOME/FX work passed hardware validation, its FX page
