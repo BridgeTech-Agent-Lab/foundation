@@ -44,6 +44,46 @@ creating a release tag.
 **Status: Resolved.** The incident remains recorded as a reusable release
 guard for all Foundation-derived products.
 
+## The Elk v0.1.0 handoff used the unnormalized fm1-base identity encoder — 2026-12-26
+
+### Symptom
+
+The first tagged The Elk release build reached handoff assembly and stopped
+when the package identity did not match the Foundation-generated expectation:
+
+```text
+AssertionError: ('FM-1_8316000100', 'FM-1_83160100')
+```
+
+### Evidence and root cause
+
+The pinned `fm1-base` packager emitted the historical two-digit-per-component
+release identity, `FM-1_<prefix><major two digits><minor two digits><patch two
+digits>`. Foundation's centralized identity helper and release checks use the
+compact product convention, `FM-1_<prefix><major><minor><patch two digits>`.
+
+Foundation's own native workflow already normalized the pinned packager before
+building, but that normalization step was missing from the reusable native
+product template. The Elk therefore inherited the mismatch even though its
+workflow and identity helper were otherwise correct.
+
+### Correction
+
+The Elk workflow now applies the same guarded normalization before its tagged
+native build. The Foundation `native-product` template was corrected at the
+same time so future products inherit the fix.
+
+### Prevention
+
+Every Foundation-derived native workflow must normalize the pinned
+`fm1-base/tools/build.py` release encoder before a release build and must run
+the centralized identity assertion during handoff and release preflight. The
+normalization is guarded by an exact source check so an upstream packager
+change fails loudly instead of silently producing a different identity format.
+
+**Status: Correction pushed; tagged The Elk build must be rerun from the
+corrected workflow.**
+
 ## Laboratory v1.0.7 web candidate used a mutable package alias — 2026-12-25
 
 ### Symptom
