@@ -172,6 +172,15 @@ Foundation native build before the Foundation package is built.
   left to right while their stored parameter indices remain stable. Add a
   renderer fixture and native smoke assertion before Foundation adopts hidden
   trimpots itself.
+- [ ] Separate FX page width from Library effect capacity. Four controls are
+  the default K1–K4 layout per page, not the maximum number of normal
+  parameters an effect may own. Add explicit normal-effect page descriptors
+  and calibration-page descriptors that share the four-control layout while
+  retaining their different ownership/access semantics. Preserve the
+  `EDIT → SEL` calibration-entry contract when adopted, and add tests for an
+  effect with more than four normal parameters. This is required before a
+  multi-page product effect such as The Elk's Stagline can be promoted into
+  Foundation Library.
 - [ ] Nice to have: add an explicit renderer kind to `FmPageDescriptor` so
   each page declares `MIDI`, `LFO`, `FX`, `MAIN_OUTPUT`, or intentional
   `CUSTOM` rendering. Use that metadata to make page dispatch and CI coverage
