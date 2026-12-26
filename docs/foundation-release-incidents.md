@@ -337,3 +337,49 @@ This incident is closed. The follow-up hardening is implemented in the shared
 Foundation web workflow, starter template, and deployment checker; the next
 Foundation release is the first release that will use the immutable package
 path end to end.
+
+## The Elk v0.1.0 manual web workflow defaulted to a nonexistent release — 2026-12-26
+
+### Symptom
+
+The manually rerun The Elk web-candidate workflow failed at `Download and
+verify release firmware` with HTTP 404 responses for both the versioned
+package and the legacy fallback.
+
+### Evidence and root cause
+
+The published release is `the-elk-v0.1.0`, and it contains the verified
+`the-elk-0.1.0.fwsc` package and `SHA256SUMS`. The workflow's
+`workflow_dispatch` default still said:
+
+```text
+the-elk-v1.0.0
+```
+
+The manual runs therefore requested assets from a release that does not exist.
+The 404 was caused by the product workflow's stale input default, not by
+missing assets in the actual v0.1.0 release.
+
+### Correction
+
+The Elk's web workflow default is now `the-elk-v0.1.0`. Manual runs must use:
+
+```text
+release_tag: the-elk-v0.1.0
+template_ref: main
+```
+
+### Prevention
+
+Product web workflows must keep their manual release-tag default synchronized
+with the currently published release, or require an explicit release tag with
+no misleading default. Before rerunning a failed candidate, inspect the run's
+`RELEASE_TAG` and verify that the corresponding GitHub release and versioned
+firmware asset exist.
+
+This incident also records an assistant-process failure: the stale default was
+not noticed before directing the operator to rerun the workflow. The exact
+workflow input must be checked before asking for another manual run.
+
+**Status: Correction pushed; regenerate the web candidate from the corrected
+workflow. No new firmware release or asset upload is required.**
