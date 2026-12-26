@@ -169,6 +169,49 @@ make this prerequisite explicit or automate the asset handoff.
 **Status: Awaiting release-asset attachment; no firmware correction is
 indicated.**
 
+## The Elk v0.1.0 recovery guidance lagged behind the current release state — 2026-12-26
+
+### Symptom
+
+After an earlier web-candidate run received HTTP 404 responses, recovery
+guidance incorrectly instructed the operator to locate and upload the native
+firmware package and checksum again. By the time that guidance was given, the
+current `the-elk-v0.1.0` release already contained:
+
+- `the-elk-0.1.0.fwsc`;
+- `SHA256SUMS`; and
+- `the-elk-web-v0.1.0.tar.gz`.
+
+The firmware asset and checksum were already correct. The operator was sent
+through unnecessary release-asset steps.
+
+### Root cause
+
+This was an assistant/recovery-process failure. The initial 404 state was
+carried forward after the release had changed, and the live release contents
+were not rechecked before prescribing an upload procedure. The distinction
+between “the earlier web run failed before assets existed” and “the current
+release is now complete and only the web workflow needs rerunning” was not
+made clearly.
+
+### Correct state and recovery
+
+The published firmware package was verified against `SHA256SUMS`. No release
+asset modification was required. The correct next action was only to rerun
+the web-candidate workflow with `release_tag: the-elk-v0.1.0` and
+`template_ref: main`, then deploy the newly generated candidate archive.
+
+### Prevention
+
+Before giving release-recovery instructions, verify the current published
+release asset list, publication state, package filename, and checksum. Do not
+ask an operator to upload, delete, or replace assets unless the current state
+proves that action is necessary. Recovery instructions must explicitly state
+which earlier observation they are based on and whether the external state may
+have changed since then.
+
+**Status: Guidance corrected; no firmware or release-asset defect remains.**
+
 ## Laboratory v1.0.7 web candidate used a mutable package alias — 2026-12-25
 
 ### Symptom
