@@ -84,6 +84,47 @@ change fails loudly instead of silently producing a different identity format.
 **Status: Correction pushed; tagged The Elk build must be rerun from the
 corrected workflow.**
 
+## The Elk v0.1.0 web candidate used a mutable package alias — 2026-12-26
+
+### Symptom
+
+After the first The Elk release was created, deployment of its generated web
+candidate was rejected:
+
+```text
+mutable package alias is not deployable: the-elk-usb.fwsc
+release web payloads must use a versioned package filename
+```
+
+### Evidence and root cause
+
+The shared deployer correctly enforced the release contract, but The Elk's
+product-local web workflow copied either the versioned release package or the
+legacy `the-elk-usb.fwsc` fallback into the candidate under the mutable
+`the-elk-usb.fwsc` name. Its install page, installer, and checksum therefore
+also referred to the mutable alias.
+
+This was a product workflow/template drift issue, not a package-integrity or
+deployment-destination failure. The Foundation web template already had the
+versioned fallback correction used for Laboratory, but The Elk's older copied
+workflow had not received it.
+
+### Correction and prevention
+
+The Elk now keeps the package under `the-elk-<version>.fwsc` even when the
+release download must fall back to `the-elk-usb.fwsc`. Its install page,
+installer script, README, checksum, and validation checks all use the same
+versioned filename. The shared deployer remains the final guard against
+mutable aliases.
+
+Every Foundation-derived product must use the versioned web-candidate
+workflow contract. Existing products must migrate their copied workflows
+when their next web release is prepared; a successful firmware release alone
+does not prove that its web payload is deployable.
+
+**Status: Correction pushed; the The Elk web candidate must be regenerated
+from the corrected workflow.**
+
 ## Laboratory v1.0.7 web candidate used a mutable package alias — 2026-12-25
 
 ### Symptom
