@@ -362,7 +362,8 @@ missing assets in the actual v0.1.0 release.
 
 ### Correction
 
-The Elk's web workflow default is now `the-elk-v0.1.0`. Manual runs must use:
+The Elk's web workflow no longer supplies a version default. Manual runs must
+explicitly use:
 
 ```text
 release_tag: the-elk-v0.1.0
@@ -371,11 +372,11 @@ template_ref: main
 
 ### Prevention
 
-Product web workflows must keep their manual release-tag default synchronized
-with the currently published release, or require an explicit release tag with
-no misleading default. Before rerunning a failed candidate, inspect the run's
+Product web workflows must require an explicit release tag with no hardcoded
+version default. Before rerunning a failed candidate, inspect the run's
 `RELEASE_TAG` and verify that the corresponding GitHub release and versioned
-firmware asset exist.
+firmware asset exist. The Foundation workflow and reusable starter template
+now enforce this rule.
 
 This incident also records an assistant-process failure: the stale default was
 not noticed before directing the operator to rerun the workflow. The exact

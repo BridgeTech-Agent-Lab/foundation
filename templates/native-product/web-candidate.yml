@@ -9,7 +9,6 @@ on:
       release_tag:
         description: "__PRODUCT_DISPLAY_NAME__ release tag whose firmware package should be deployed"
         required: true
-        default: __PRODUCT_SLUG__-v1.0.0
       template_ref:
         description: "Branch or ref containing the website templates"
         required: true
