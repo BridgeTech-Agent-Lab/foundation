@@ -24,9 +24,7 @@ post-release documentation and web-deployment hardening. No new release tag
 is implied by changes on `main`.
 
 The standard Credits page is available from the root and every standard
-short-press page by holding `EDIT`, and exits with `HOME`. Product manuals
-should advertise that Credits affordance. Hidden product features remain
-subject to the [Easter-egg documentation policy](docs/easter-egg-documentation-policy.md).
+short-press page by holding `EDIT`, and exits with `HOME`.
 
 ## Why use Foundation?
 
@@ -175,7 +173,6 @@ other.
 - [Foundation TODO](docs/foundation-todo.md)
 - [Foundation starter incidents](docs/foundation-starter-incidents.md)
 - [Foundation release incidents](docs/foundation-release-incidents.md)
-- [Easter-egg documentation policy](docs/easter-egg-documentation-policy.md)
 - [Native product starter](templates/native-product/)
 - [FM-1 product release contract](docs/firmware-hub-product-release-contract.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
