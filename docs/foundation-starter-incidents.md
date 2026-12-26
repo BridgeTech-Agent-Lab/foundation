@@ -366,6 +366,53 @@ integration pass should preserve Stagline's behavior while moving its pages
 out of the Library FX ownership model and adding Rad Bone as the first actual
 Library FX slot.
 
+### Foundation FX parameter capacity — page width encoded as effect maximum — 2026-12-26
+
+The Foundation Library review initially described four parameters as the
+maximum visible parameter count for an effect. That description exposed a
+Foundation contract defect: four is the FM-1 page width/default (`K1`–`K4`),
+not the intended maximum number of parameters an effect may own.
+
+The current code has nevertheless encoded four as an effect-wide limit in
+multiple places:
+
+- `FOUNDATION_LIBRARY_MAX_PARAMETERS` is `4` in the Library effect contract;
+- the product FX shell rejects descriptors with more than four parameters and
+  stores only four values per effect; and
+- calibration metadata has a separate four-parameter ceiling without a
+  general normal-parameter page model.
+
+This is why Stagline appeared to require a new multi-page effect descriptor
+when promoted from The Elk into Foundation Library. The five-page Stagline
+surface is not evidence that an effect should be split into five unrelated
+effects; it is evidence that the shared contract confused per-page control
+width with total effect parameter capacity.
+
+The existing `FX CAL` behavior provides the correct architectural clue. A
+normal FX page and an FX CAL page are both effect-owned subpages reached by
+the same product navigation machinery. Their semantic difference is the
+parameter kind, not the rendering or page mechanics:
+
+- normal pages expose player-facing effect parameters;
+- calibration pages expose maintainer-only trimpots and use the calibration
+  labels and access policy; and
+- `FX` returns to the selected effect's normal view while `HOME` exits the FX
+  family.
+
+The hardening correction is therefore to preserve four controls *per page*
+while separating it from total effect capacity. The shared model needs an
+explicit normal-page descriptor and an explicit calibration-page descriptor,
+both using the same bounded four-control page width. The total parameter
+capacity must be chosen and measured independently for FM-1 RAM/flash, rather
+than silently inheriting the display width.
+
+This incident affects future Library effects, including Stagline, and the
+product FX shell. No runtime code was changed while recording it. Future
+Foundation hardening should add multi-page effect metadata, retain the
+existing `SEL`/`FX`/`HOME` semantics, and add contract tests proving that an
+effect with more than four normal parameters can be paged without changing
+the four-control screen layout.
+
 ### The Elk standard-page renderer divergence — 2026-12-24
 
 After The Elk's initial HOME/FX work passed hardware validation, its FX page
