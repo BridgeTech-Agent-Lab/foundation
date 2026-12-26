@@ -125,6 +125,50 @@ does not prove that its web payload is deployable.
 **Status: Correction pushed; the The Elk web candidate must be regenerated
 from the corrected workflow.**
 
+## The Elk v0.1.0 web candidate could not download the release firmware — 2026-12-26
+
+### Symptom
+
+After the mutable-package workflow was corrected, two manual web-candidate
+runs failed at `Download and verify release firmware`. Both the immutable
+package URL and the legacy fallback returned HTTP 404:
+
+```text
+curl: (22) The requested URL returned error: 404
+```
+
+The attempted assets were `the-elk-0.1.0.fwsc` and
+`the-elk-usb.fwsc` under the `the-elk-v0.1.0` GitHub release.
+
+### Evidence and root cause
+
+The corrected workflow constructs the expected immutable URL first and only
+uses the legacy name as a compatibility fallback. A 404 for both names means
+the release does not expose a downloadable firmware package under either
+name, or the release is still unpublished. The web workflow cannot generate a
+firmware package; it can only verify and package an asset that already belongs
+to the release.
+
+This is a release handoff/procedure failure, not a browser, checksum, or web
+template failure.
+
+### Recovery
+
+Attach the passed native candidate's `the-elk-0.1.0.fwsc` and its matching
+`SHA256SUMS` file to the published `the-elk-v0.1.0` release. Then regenerate
+the web candidate from `main` using that release tag. Do not reuse a failed web
+archive.
+
+### Prevention
+
+Before running any product web-candidate workflow, release preparation must
+verify that the published GitHub release exposes the exact versioned firmware
+asset and a checksum file naming it. A future Foundation release guard should
+make this prerequisite explicit or automate the asset handoff.
+
+**Status: Awaiting release-asset attachment; no firmware correction is
+indicated.**
+
 ## Laboratory v1.0.7 web candidate used a mutable package alias — 2026-12-25
 
 ### Symptom
