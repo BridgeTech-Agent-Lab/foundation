@@ -279,6 +279,43 @@ This is a Foundation platform-boundary finding, not a product renderer bug.
 Future host coverage must exercise the variant-selection decision before
 `app_init()` and must not treat a post-splash flag check as visual evidence.
 
+### Laboratory effect-roster churn — transient bench configuration treated as a permanent contract — 2026-12-26
+
+Laboratory was reduced to a Rad Bone-only candidate to investigate a repeatable
+XY/SCOPE display freeze while Rad Bone was active. The other four effects were
+already bypassed for the experiment, but their compiled state, page
+registration, synchronization paths, and effect-bank UI still remained in the
+candidate. Removing them was therefore a valid isolation step, not a
+multi-effect stress test.
+
+The correction initially caused unnecessary churn: the native smoke fixture
+retained detailed expectations for every removed effect, and README, manual,
+routing, conformance, measurement, and release-note text was rewritten to
+describe the temporary one-effect roster. That made a routine calibration
+configuration look like a permanent Laboratory product-contract change.
+
+The durable rule is now recorded in Laboratory's measurement contract:
+
+- the effect roster is a bench configuration and may change regularly;
+- stable tests remain stable, while roster-specific assertions are limited to
+  the minimum needed to prove the currently registered candidate is present,
+  reachable, bypassable, and routed correctly;
+- historical assertions for removed effects do not remain in the main smoke
+  fixture; and
+- product documentation describes the stable registered-effect interface and
+  changes only for user-visible or contractual behavior, not for every routine
+  effect swap.
+
+This was a process and product-workbench lesson rather than a defect in the
+Foundation runtime. No Foundation application or framework code change is
+required. The Foundation lesson is to distinguish stable starter contracts
+from temporary product-owned bench rosters when reviewing future Laboratory or
+other Foundation-derived work.
+
+**Disposition: recorded and closed.** Laboratory captured the rule in commit
+`b5a5caa`; future Foundation hardening should preserve this distinction in
+starter guidance and review checklists.
+
 ### The Elk standard-page renderer divergence — 2026-12-24
 
 After The Elk's initial HOME/FX work passed hardware validation, its FX page
