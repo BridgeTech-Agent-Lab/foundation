@@ -4,6 +4,46 @@ This log records release, package, browser-installer, and deployment incidents
 that can affect Foundation-derived FM-1 products. It is separate from the
 [completed Foundation starter bootstrap incident log](foundation-starter-incidents.md).
 
+## The Elk v0.1.0 first release attempt removed the required README inheritance marker — 2026-12-26
+
+### Symptom
+
+The first The Elk release-preparation build stopped during product contract
+validation:
+
+```text
+Foundation inheritance: starter README does not include the Foundation inheritance rule
+Error: Process completed with exit code 1
+```
+
+### Evidence and root cause
+
+The Elk's customer-facing README had been simplified for the planned `v0.1.0`
+preservation release. That edit removed the exact `Required Foundation
+inheritance` section required by `tools/check_foundation_inheritance.py`.
+
+This was not a firmware, package, or audio failure. It was a release-preparation
+documentation failure caused by treating a machine-checked provenance section
+as optional customer-facing prose.
+
+### Correction
+
+The required section was restored in The Elk commit `cda36d0`. It now briefly
+explains that The Elk was created from the Foundation native-product starter
+and links to `docs/foundation-conformance.md`, while preserving the simpler
+customer-facing README.
+
+### Prevention
+
+Foundation-derived products must retain the exact `Required Foundation
+inheritance` heading and a link to their conformance record in the root
+README. Product README simplification must edit around that section, not
+remove it. Release preparation should run the inheritance validator before
+creating a release tag.
+
+**Status: Resolved.** The incident remains recorded as a reusable release
+guard for all Foundation-derived products.
+
 ## Laboratory v1.0.7 web candidate used a mutable package alias — 2026-12-25
 
 ### Symptom
