@@ -55,6 +55,13 @@ from the corrected `main` branch, using the existing release tag. Download the
 new candidate archive and rerun the normal deployment command. Do not rename
 files inside the old archive and do not repeatedly retry the old archive.
 
+Operator note: the first recovery attempt reused the original candidate
+archive. That was a human recovery mistake, not a repository or server
+corruption event—the archive was immutable, so repeating the deployment could
+not change its contents. The deployer's explicit rejection is the useful guard
+that makes this failure recoverable instead of silently publishing an invalid
+release payload.
+
 ### Hardening outcome
 
 **Resolved.** The incident confirms the release contract must be enforced at

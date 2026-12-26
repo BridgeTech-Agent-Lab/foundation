@@ -1,7 +1,7 @@
 # Foundation and product maturity audit
 
-Audit baseline: Foundation commit
-`02a19d3bd2e58efb7cc53e1c9362036e5218e795`, with the native
+Audit baseline: published Foundation firmware tag `foundation-v1.0.9`
+(`ee81eb5ba30ac31037d0b1342029859b3b3e3421`), with the native
 FM-1 packaging path pinned to `fm1-base` commit
 `4860f8cd8ae671a8f69cccf279fbc1c2dc475680`.
 
@@ -10,8 +10,9 @@ and The Elk are ready for continued controlled development. It is not a claim th
 experimental feature is finished or that external services such as Firmware
 Hub have completed their own indexing.
 
-The audit was refreshed after the Foundation v1.0.8 release, the Howlin' Wolf
-asset cleanup, and the latest The Elk bootstrap milestone on 2026-12-24.
+The audit was refreshed after Foundation v1.0.9 was published, its browser
+install was verified, the release/deployment incidents were closed, and the
+latest The Elk development milestone on 2026-12-25.
 
 ## Status legend
 
@@ -43,10 +44,10 @@ omissions. Existing products do not silently follow Foundation `main`.
 
 | Product | Foundation snapshot | Contract check | Native validation | Hardware baseline | Browser/release baseline | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Foundation | `02a19d3bd2e58efb7cc53e1c9362036e5218e795` (current source) | Pass | Pass, including MAIN trim, LFO extension, Howlin' Wolf asset generation, host smoke, package, and evidence checks | 0x856014 probe validation recorded; 0xB36014 remains unvalidated | v1.0.8 published; current source contains post-release Howlin' Wolf raster/audio work | Green |
+| Foundation | `foundation-v1.0.9` (`ee81eb5`) firmware baseline | Pass | v1.0.9 native package passed MAIN trim, LFO extension, Credits/page routing, Howlin' Wolf audio/assets, host smoke, package, and evidence checks | 0x856014 probe validation recorded; 0xB36014 remains unvalidated | v1.0.9 published and browser install passed; `main` adds post-release web/deployment documentation and workflow hardening | Green |
 | NRDLR | `549c90fdc969e51080531aef29444e6c0baafdb0` | Pass | Pass, including host smoke and audio evidence | Current v1.0.3 behavior tested successfully | v1.0.3 install tested successfully | Amber |
 | BoarO | `29c3edb415be40c3c9dcabfcea2a5ca187130732` | Pass | Pass after full-SHA workflow correction | Current v1.1.1 behavior tested successfully | v1.1.1 install tested successfully | Amber |
-| Laboratory | `60f8551bb20d0bc7de107b0c9890a0a0b3f54b32` | Pass | Pass, including generator, USB, measurement, scope, XY, DEV, and shared output paths | Generator, USB/scope, XY, effects, and `-24 dB` MAIN output paths tested successfully | v1.0.5 published, web install passed, Hub indexed with an initial install | Green |
+| Laboratory | `60f8551bb20d0bc7de107b0c9890a0a0b3f54b32` | Pass | Pass, including generator, USB, measurement, scope, XY, DEV, and shared output paths | Generator, USB/scope, XY, effects, and `-24 dB` MAIN output paths tested successfully | v1.0.7 published, styled web assets deployed, and web install passed | Green |
 | Phasewalk | Pinned in `foundation.snapshot` | Pass | Pass, including binaural engine, DEV, XY, mirror, and release checks | Stereo headphones and USB audio evidence passed | First public release and web install passed; intentionally not submitted to Hub | Green |
 | The Elk | Pinned in `foundation.snapshot` | Pass | Pass after bootstrap incident fixes, including 49-voice string, Bass/Perc, Ensemble, and MAIN trim | Initial string, MIDI, octave, split, stereo Ensemble, and safe-output checks passed | Development candidate only; no public release or Hub submission yet | Amber |
 
@@ -121,9 +122,10 @@ require a new hardware flash by itself.
   generated titles, HTTPS repository metadata, long-press timing, Credits LED
   affordances, explicit host MASTER levels, target-safe fixtures, unity-build
   naming, and reusable native evidence bundles.
-- The current source also contains cleaned Howlin' Wolf raster frames, the
-  deterministic generator checks, and the new one-shot audio variation; the
-  published v1.0.8 package predates those maintenance changes.
+- Foundation v1.0.9 contains the cleaned Howlin' Wolf raster frames, the
+  deterministic generator checks, and the one-shot audio variation. The
+  current branch additionally carries the versioned-package deployment helper,
+  optional manual deployment, and the related release-incident records.
 
 ## Foundation work remaining
 

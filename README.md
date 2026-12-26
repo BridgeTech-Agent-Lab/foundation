@@ -15,6 +15,19 @@ instrument-development services on top of that platform.
 
 ![Foundation splash screen](foundation-splash.png)
 
+## Current release status
+
+Foundation v1.0.9 is the latest published release. Its native package,
+browser-install payload, checksum, and hardware installation were verified;
+the current `main` branch contains the same firmware feature set plus
+post-release documentation and web-deployment hardening. No new release tag
+is implied by changes on `main`.
+
+The standard Credits page is available from the root and every standard
+short-press page by holding `EDIT`, and exits with `HOME`. Product manuals
+should advertise that Credits affordance. Hidden product features remain
+subject to the [Easter-egg documentation policy](docs/easter-egg-documentation-policy.md).
+
 ## Why use Foundation?
 
 Starting an FM-1 firmware project from scratch means solving the same

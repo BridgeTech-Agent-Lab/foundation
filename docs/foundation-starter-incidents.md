@@ -58,10 +58,9 @@ test -s "${PRODUCT_DIR}/build/host/${PRODUCT_DIR}-native.wav"
 
 Because no `wav` command was issued, that file is not created, so the smoke
 stage exits after the visible expectations pass. The upstream compiler
-warnings are non-fatal and are not the cause. This incident needs a Foundation
-starter decision: either include a minimal WAV capture command in the generated
-smoke test, or make the artifact assertion conditional on a test that requests
-audio capture. No Phasewalk DSP change is indicated by this failure.
+warnings are non-fatal and are not the cause. Foundation resolved this by
+adding a deterministic WAV capture command to the generated starter smoke
+test; no Phasewalk DSP change was indicated by this failure.
 
 ## Phasewalk handoff assembly — 2026-12-23
 
@@ -81,9 +80,9 @@ the complete `Path` expression. Phasewalk fixed its copied workflow by
 parenthesizing the path before calling `.read_text()`; the workflow YAML parses
 successfully after that correction.
 
-This is a Foundation starter defect, not a Phasewalk application defect. The
-native-product template should receive the equivalent parenthesis fix and a
-small workflow-level check so future products do not inherit it.
+This was a Foundation starter defect, not a Phasewalk application defect. The
+native-product template now contains the parenthesized expression and the
+starter validation checks that handoff path.
 
 ## Phasewalk release preflight metadata — 2026-12-23
 
@@ -102,9 +101,9 @@ workflow by writing `title = "Phasewalk"` (or replacing an existing title)
 before the build. This keeps the USB manufacturer and user-facing firmware
 name distinct.
 
-This is another Foundation starter workflow defect. The native-product
-template should set the product title from `PRODUCT_DISPLAY_NAME` and add a
-preflight assertion that the generated manifest name matches it.
+This was another Foundation starter workflow defect. The native-product
+template now sets the product title from `PRODUCT_DISPLAY_NAME` and preflight
+asserts that the generated manifest name matches it.
 
 ## The Elk native overlay — missing title field in pinned template — 2026-12-23
 
@@ -125,10 +124,10 @@ framework source was implicated.
 
 The Elk corrected its copied workflow by replacing an existing title when
 present and inserting `title = PRODUCT_DISPLAY_NAME` immediately after the
-`name` field when the pinned template omits it. The Foundation starter should
-make this behavior reusable: metadata overlays must treat optional template
-fields as insert-or-replace operations, and a starter contract check should
-exercise both an old template without `title` and a newer template that
+`name` field when the pinned template omits it. The Foundation starter now
+makes this behavior reusable: metadata overlays treat optional template
+fields as insert-or-replace operations, and the starter contract check
+exercises both an old template without `title` and a newer template that
 already contains it.
 
 ## The Elk native package — non-URL site metadata — 2026-12-23
@@ -148,8 +147,8 @@ was metadata-only and occurred before product compilation could complete.
 
 The Elk corrected its workflow to use
 `https://github.com/BridgeTech-Agent-Lab/the-elk` as the repository value.
-This also gives release preflight a valid source URL. Foundation should make
-the starter contract explicit: repository identity and repository URL are
+This also gives release preflight a valid source URL. The Foundation starter
+now makes the distinction explicit: repository identity and repository URL are
 different concepts, and generated `fm1.toml` site metadata must always be a
 fully qualified HTTPS address.
 
@@ -173,9 +172,8 @@ compiler warnings in the same log were unrelated and non-fatal.
 
 The Elk corrected its copied smoke test to hold EDIT for 1,600 ms, which
 provides enough time for the standard threshold while remaining a deterministic
-host assertion. Foundation should update the starter test and its bootstrap
-contract checker so long-press scenarios use a duration derived from the
-gesture threshold rather than a sub-threshold fixed delay.
+host assertion. Foundation now uses that margin in the generated starter test
+and bootstrap contract checker.
 
 ## The Elk Credits screen — HOME LED affordance missing — 2026-12-23
 
@@ -186,8 +184,8 @@ starter application did not compose any `FmLedFrame` policy for modal pages.
 
 The Elk corrected this by lighting `HOME` and `EDIT` while Credits is active,
 lighting `EDIT` in DEV mode, and adding host expectations for the Credits HOME
-LED. Foundation should include this LED affordance in the starter Credits
-contract and test it alongside `credits_page` and HOME exit behavior; an exit
+LED. The Foundation starter now includes this LED affordance in its Credits
+contract and tests it alongside `credits_page` and HOME exit behavior; an exit
 button that works but is not advertised is an avoidable hardware usability
 failure.
 
@@ -223,10 +221,9 @@ the visible splash appear for less than one second even though the delay was
 present in the product source.
 
 Phasewalk corrected its product header by adding `APP_SPLASH`. The incident is
-product-local, but it exposes a Foundation starter hardening opportunity: the
-starter should either include the splash contract define and stub hook by
-default, or validate that any product implementing `app_splash()` also enables
-`APP_SPLASH`.
+product-local, and the Foundation starter now includes the splash contract
+define and stub hook by default, with validation that generated products retain
+the contract.
 
 ### Phasewalk standard credits and splash/DEV expectations — 2026-12-23
 
@@ -454,9 +451,9 @@ arithmetic instead
 The failure was in a product framework test helper, not in the runtime string
 engine. The test was compiled as part of the target-arithmetic scan because the
 starter workflow checks every product framework source. The Elk rewrote the
-fixture using bounded arithmetic. Foundation should keep test helpers inside
-the same target-safety contract as runtime sources and make the diagnostic
-message point directly to the offending expression.
+fixture using bounded arithmetic. Foundation keeps test helpers inside the
+same target-safety contract as runtime sources, and the diagnostic points
+directly to the offending expression.
 
 ## The Elk bootstrap unity build — helper-name collision — 2026-12-23
 

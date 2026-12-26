@@ -5,8 +5,8 @@ are intentionally separate from product-specific sound design and UI.
 
 ## Completed Foundation release scope
 
-The Foundation v1.0.8 release scope was organized around four focused
-workstreams:
+The Foundation v1.0.8 feature scope was organized around four focused
+workstreams and is part of the published v1.0.9 release line:
 
 - [x] Promote the safe MAIN output trim into a shared Foundation service and
   starter contract. The default must remain conservative at `-24 dB`, the
@@ -30,10 +30,12 @@ framework tests pass, the available hardware checks pass, and each attempted
 workstream has either verified evidence or a documented deferral. No release
 tag is created merely for an intermediate milestone.
 
-The current source is post-`foundation-v1.0.8` and includes cleaned Howlin'
-Wolf frames plus the new one-shot audio variation. Those changes are
-documented in `docs/foundation-howlin-wolf.md`; they are not implicitly part
-of the already published v1.0.8 package until a later release is created.
+The current firmware source matches the published `foundation-v1.0.9`
+feature set. The current `main` branch adds documentation, release-workflow,
+and deployment hardening after that tag; it does not silently redefine the
+published firmware package. The cleaned Howlin' Wolf frames and one-shot
+audio variation are part of the v1.0.9 firmware and are documented in the
+maintainer record `docs/foundation-howlin-wolf.md`.
 
 ## Completed Foundation hardening
 
