@@ -229,6 +229,10 @@ jobs:
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq 'site/web/vendor/fm1-base' \
             "$starter/.github/workflows/starter-check-web-candidate.yml"
+          grep -Fq '"$release_url/$versioned_package"' \
+            "$starter/.github/workflows/starter-check-web-candidate.yml"
+          ! grep -Fq 'release_package="${PRODUCT_SLUG}-usb.fwsc"' \
+            "$starter/.github/workflows/starter-check-web-candidate.yml"
           grep -Fq 'Path("web") / f"{slug}-installer.js"' \
             "$starter/.github/workflows/starter-check-web-candidate.yml"
           grep -Fq 'name: starter-check-web-' \

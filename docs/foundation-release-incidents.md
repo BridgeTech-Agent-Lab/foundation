@@ -4,6 +4,35 @@ This log records release, package, browser-installer, and deployment incidents
 that can affect Foundation-derived FM-1 products. It is separate from the
 [completed Foundation starter bootstrap incident log](foundation-starter-incidents.md).
 
+## Immutable web-package URL hardening — 2026-12-27
+
+### Finding
+
+The Foundation web workflow already rendered the installer and deployed
+candidate under a versioned package name, but it still permitted a legacy
+`*-usb.fwsc` fallback while downloading the release asset. That left a gap
+between the release workflow and the immutable-package contract: an older
+release could succeed only because a mutable alias still existed.
+
+### Correction
+
+The Foundation web workflow and generated product web template now require the
+exact release asset `<product>-<version>.fwsc` and fail immediately when it is
+missing. The canonical deploy helper additionally derives the expected package
+name from the installer filename and its `RELEASE_VERSION`, then rejects any
+mismatch or mutable alias. The Foundation web workflow runs that deploy-helper
+validation against its own archive before attaching it to the release.
+
+### Contract
+
+The installer source of truth is always the immutable, release-versioned
+package URL. A stable `*-usb.fwsc` file may exist as a server convenience for
+manual downloads, but it is not a valid release-web payload and must not be
+used by the installer, checksum, or web workflow.
+
+**Status: Correction implemented on Foundation `main`; the next Foundation
+release is the first release to exercise the tightened workflow end to end.**
+
 ## The Elk v0.1.0 first release attempt removed the required README inheritance marker — 2026-12-26
 
 ### Symptom

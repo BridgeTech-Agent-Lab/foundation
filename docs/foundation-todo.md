@@ -258,10 +258,13 @@ Foundation native build before the Foundation package is built.
   The rendered install page and installer must point to
   `<product>-<version>.fwsc`, while older versioned packages remain available.
   The stable `*-usb.fwsc` path may remain as a convenience alias but must not
-  be the installer’s source of truth. Validate the page, installer, package,
-  identity, size, and checksum as one release unit. The updated Foundation
-  starter applies this to future products; existing products will migrate when
-  their next Foundation-based release is prepared.
+  be the installer’s source of truth. The Foundation workflow now requires the
+  exact versioned GitHub release asset, and the canonical deploy helper checks
+  that the package filename matches the installer’s `RELEASE_VERSION`.
+  Validate the page, installer, package, identity, size, and checksum as one
+  release unit. The updated Foundation starter applies this to future
+  products; existing products will migrate when their next Foundation-based
+  release is prepared.
 - [x] Document release-cadence guidance: wait at least 24 hours between
   releases of the same product, and release only when a meaningful, validated
   body of work has accumulated. If a long period passes without a release, a

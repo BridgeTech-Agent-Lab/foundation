@@ -163,10 +163,15 @@ Generated products also include `install.html`, a product-named Web MIDI
 installer, the pinned FM-1 browser modules, and a
 `<product>-web-candidate.yml` workflow. Publishing a tag named
 `<product>-vMAJOR.MINOR.PATCH` makes that workflow download the matching
-release package and `SHA256SUMS`, verify the package hash, render the version
-and package identity into the installer, validate the browser payload, attach
+versioned release package and `SHA256SUMS`, verify the package hash, render the
+version and package identity into the installer, validate the browser payload, attach
 `<product>-web-vMAJOR.MINOR.PATCH.tar.gz` to the release, and upload a
 deployable candidate artifact.
+
+The workflow requires the exact GitHub release asset
+`<product>-<version>.fwsc`. It does not fall back to a mutable
+`<product>-usb.fwsc` asset. A stable alias may remain on a deployed website for
+manual convenience, but it is never the installer source of truth.
 
 Use the canonical `fm1-firmware/tools/deploy-web-assets.sh --check <archive>`
 before deployment. The deployment form copies `install.html`, any included
@@ -180,7 +185,8 @@ The rendered install page, optional rendered manual, installer script,
 release-versioned package path, package checksum, package identity, and
 `SHA256SUMS` must all come from the same release tag. A stable `*-usb.fwsc`
 alias may remain on the server, but it must not be the installer’s source of
-truth. After copying the payload to the live site, verify the page and package
+truth. The canonical deploy helper also checks that the package filename
+matches the installer’s `RELEASE_VERSION`. After copying the payload to the live site, verify the page and package
 from a fresh browser context; do not use an already-open tab as evidence.
 
 ## FX management shell

@@ -51,23 +51,15 @@ jobs:
           release_version="${RELEASE_TAG#${PRODUCT_SLUG}-v}"
           test -n "$release_version"
           versioned_package="${PRODUCT_SLUG}-${release_version}.fwsc"
-          release_package="$versioned_package"
           release_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}"
-          if ! curl --fail --location --retry 3 \
-            "$release_url/$release_package" \
-            --output "$RUNNER_TEMP/$release_package"; then
-            release_package="${PRODUCT_SLUG}-usb.fwsc"
-            curl --fail --location --retry 3 \
-              "$release_url/$release_package" \
-              --output "$RUNNER_TEMP/$release_package"
-          fi
-          cp "$RUNNER_TEMP/$release_package" "site/downloads/$versioned_package"
-          printf '%s\n' "$release_package" > "$RUNNER_TEMP/release-package-name"
+          curl --fail --location --retry 3 \
+            "$release_url/$versioned_package" \
+            --output "$RUNNER_TEMP/$versioned_package"
+          cp "$RUNNER_TEMP/$versioned_package" "site/downloads/$versioned_package"
           curl --fail --location --retry 3 \
             "$release_url/SHA256SUMS" \
             --output "$RUNNER_TEMP/release-SHA256SUMS"
-          release_package="$(cat "$RUNNER_TEMP/release-package-name")"
-          expected_hash="$(awk -v package="$release_package" '$NF == package { print $1; exit }' "$RUNNER_TEMP/release-SHA256SUMS")"
+          expected_hash="$(awk -v package="$versioned_package" '$NF == package { print $1; exit }' "$RUNNER_TEMP/release-SHA256SUMS")"
           test -n "$expected_hash"
           actual_hash="$(sha256sum "site/downloads/$versioned_package" | awk '{print $1}')"
           test "$actual_hash" = "$expected_hash"
@@ -181,6 +173,14 @@ jobs:
           release_version="${RELEASE_TAG#${PRODUCT_SLUG}-}"
           tar -czf "${PRODUCT_SLUG}-web-${release_version}.tar.gz" -C site .
           test -s "${PRODUCT_SLUG}-web-${release_version}.tar.gz"
+
+      - name: Validate deployable website archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          release_version="${RELEASE_TAG#${PRODUCT_SLUG}-}"
+          tools/deploy-web-assets.sh --check \
+            "${PRODUCT_SLUG}-web-${release_version}.tar.gz"
 
       - name: Attach website archive to release
         env:
