@@ -439,8 +439,8 @@ static inline void fm_standard_render_calibration(
     fm_render_text(ops, 72, 116, model->unit ? model->unit : "",
                    FM_RENDER_UNIT);
     if (fm_standard_render_has_multiple_pages(model->page_count))
-        fm_render_text(ops, 8, 222, "SEL: NEXT CALIBRATE", FM_RENDER_LABEL);
-    fm_render_text(ops, 8, 232, "FX: NORMAL FX PAGE", FM_RENDER_DIM);
+        fm_render_text(ops, 8, 212, "SEL: NEXT CALIBRATE", FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 222, "FX: NORMAL FX PAGE", FM_RENDER_DIM);
     fm_render_end(ops);
 }
 
