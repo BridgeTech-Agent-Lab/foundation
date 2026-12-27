@@ -173,11 +173,12 @@ Foundation native build before the Foundation package is built.
   layout contract and field placement. Foundation CI requires new shared-page
   call sites and rejects the retired MAIN Output border layout, preventing a
   family page from silently reverting to an older product-local style.
-- [ ] Extend the shared FX renderer for internal/calibration parameters. Hidden
-  slots must not consume display columns: visible controls must be packed from
-  left to right while their stored parameter indices remain stable. Add a
-  renderer fixture and native smoke assertion before Foundation adopts hidden
-  trimpots itself.
+- [ ] Add the standard FX calibration-page model and renderer for internal
+  trimpots. Hidden slots must not consume display columns: visible controls
+  must be packed from left to right while their stored parameter indices remain
+  stable. Provide an explicit calibration-page descriptor, the standard
+  `SEL: NEXT CALIBRATE` presentation, a renderer fixture, and a native smoke
+  assertion before Foundation adopts hidden trimpots itself.
 - [ ] Separate FX page width from Library effect capacity. Four controls are
   the default K1–K4 layout per page, not the maximum number of normal
   parameters an effect may own. Add explicit normal-effect page descriptors
