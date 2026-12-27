@@ -1085,3 +1085,28 @@ current product contract and implementation when discussing routing, and ask
 the prompter before proposing or applying an ambiguous architecture change.
 
 Status: communication corrected; no code change required.
+
+## Previously tested The Elk routing was treated as undecided — 2026-12-26
+
+After the prompter specified the corrected route
+
+```text
+String voices + Bass/Perc
+        ↓
+Stagline — The Elk product feature family
+        ↓
+Rad Bone — Foundation Library FX slot 1
+        ↓
+MAIN
+```
+
+the route was incorrectly described as an open sonic A/B choice. The
+prompter had already tested this desired ordering externally. The remaining
+work is implementation and confirmation that The Elk matches the tested
+chain; it is not a new decision about which ordering sounds better.
+
+Prevention: distinguish a requested, already-tested target from an unresolved
+design question. Do not introduce redundant comparison work or present an
+accepted route as undecided.
+
+Status: communication corrected; no product code changed.
