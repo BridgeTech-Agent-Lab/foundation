@@ -1292,3 +1292,52 @@ host navigation before the starter is accepted.
 
 Status: starter correction implemented locally; automatic native validation
 is pending.
+
+## The Elk short-press family navigation omission — 2026-12-27
+
+### Symptom
+
+The Elk could enter the short-press FX, SEQ, and GLO families from HOME, but
+the active family did not provide direct access to the other two families:
+
+- FX could not jump directly to SEQ or GLO;
+- SEQ could not jump directly to GLO or FX; and
+- GLO could not jump directly to FX or SEQ.
+
+The product therefore required HOME before entering another short-press family.
+This was discovered after the Foundation-rendered SEQ page and its Fingerbot
+mode had already been built and hardware-tested.
+
+### Root cause
+
+Foundation family renderers and entry routes were adopted, but the modal page
+controller's cross-family routing contract was not carried into The Elk. The
+bootstrap supplied each family independently without making the short-press
+family set a connected navigation group. This created avoidable product-level
+rework even though the individual pages already existed.
+
+### Correction
+
+The Elk now handles the other short-press family buttons in each active FX,
+SEQ, and GLO branch. Leaving FX also exits any active FX calibration page;
+leaving SEQ clears Fingerbot chord state; and each destination opens at its
+first page with its correct LED/display state. Host coverage exercises every
+pairwise family transition.
+
+### Prevention contract
+
+Foundation's standard family/page contract must define and test the complete
+short-press navigation graph, not only each family's HOME entry:
+
+1. FX, SEQ, and GLO must each route directly to the other two short-press
+   families.
+2. A family transition must leave the source family's transient state cleanly
+   and initialize the destination at page one.
+3. The generated starter must include these routes and host assertions by
+   default.
+4. A product may suppress a route only with explicit prompter approval and a
+   documented product contract exception.
+
+Status: The Elk correction is implemented and awaiting automatic native and
+hardware confirmation. Foundation starter/controller coverage remains a
+follow-up hardening item for the next bootstrap revision.
