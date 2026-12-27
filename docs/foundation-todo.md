@@ -173,14 +173,16 @@ Foundation native build before the Foundation package is built.
   layout contract and field placement. Foundation CI requires new shared-page
   call sites and rejects the retired MAIN Output border layout, preventing a
   family page from silently reverting to an older product-local style.
-- [ ] Complete the standard FX calibration-page rollout for internal trimpots.
-  Foundation now provides the bounded descriptor/state helpers, the standard
+- [x] Complete the standard FX calibration-page rollout for internal trimpots.
+  Foundation provides the bounded descriptor/state helpers, the standard
   `SEL: NEXT CALIBRATE` renderer, and host fixtures in
   `framework/calibration.h`, `framework/render.h`, and the corresponding test
-  files. Remaining work: hidden slots must not consume display columns; visible
-  controls must be packed from left to right while stored parameter indices
-  remain stable; and product migrations plus native smoke assertions must pass
-  before Foundation adopts hidden trimpots itself.
+  files. The Elk, Laboratory, BoarO, and NRDLR now supply descriptor-backed
+  calibration pages and use the shared renderer. Phasewalk has no Library FX
+  calibration pages and is not part of this rollout.
+- [ ] Add an explicit `fm_standard_render_calibration` source assertion to The
+  Elk's native workflow, matching the enforcement already present in the other
+  migrated product workflows.
 - [ ] Separate FX page width from Library effect capacity. Four controls are
   the default K1–K4 layout per page, not the maximum number of normal
   parameters an effect may own. Add explicit normal-effect page descriptors
