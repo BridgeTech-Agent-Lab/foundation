@@ -7,6 +7,26 @@ Audit date: 2026-12-27
 This document records the final state after the Foundation calibration-page
 abstraction was implemented and adopted by every applicable product.
 
+## Current evidence baseline
+
+The calibration contract is present in Foundation and in each product that
+uses Foundation Library effects with internal calibration. The products do
+not need identical Foundation snapshot revisions to satisfy this contract;
+each snapshot was checked for the shared calibration state, descriptor, and
+renderer used by that product:
+
+| Repository | Foundation snapshot | Calibration closeout evidence |
+|---|---|---|
+| The Elk | `b40e11b90cb13dc600ab1cd3eeccecc869b52ea2` | migration and footer-layout fixes completed; native and hardware checks passed |
+| Laboratory | `f26c70972c23e23af5012a48b2524f11910edb70` | migration and footer-layout fixes completed; native and hardware checks passed |
+| BoarO | `f26c70972c23e23af5012a48b2524f11910edb70` | migration and footer-layout fixes completed; native and hardware checks passed |
+| NRDLR | `f26c70972c23e23af5012a48b2524f11910edb70` | migration and footer-layout fixes completed; native and hardware checks passed |
+| Phasewalk | not applicable | no Foundation Library FX or calibration pages |
+
+The Foundation, The Elk, Laboratory, BoarO, and NRDLR calibration tests were
+also compiled and passed during this closeout audit. Each applicable product
+contains a call site for `fm_standard_render_calibration()`.
+
 ## Contract
 
 Foundation owns the shared calibration state and renderer:
@@ -63,13 +83,11 @@ second renderer.
 
 - Foundation, The Elk, Laboratory, BoarO, and NRDLR contain the shared
   calibration contract and calibration test.
-- The copied Foundation calibration tests compile and pass in all five
-  repositories.
+- The Foundation and four applicable product calibration tests compile and
+  pass. Phasewalk is excluded because it has no calibration pages.
 - Product native builds passed after each migration.
 - Hardware validation passed for The Elk, Laboratory, BoarO, and NRDLR after
   migration.
-- The four product snapshots pin the Foundation calibration implementation at
-  `f26c70972c23e23af5012a48b2524f11910edb70`.
 - The working trees are clean except for the pre-existing, unrelated
   `nrdlr/tools/deploy-web-assets.sh` modification.
 
