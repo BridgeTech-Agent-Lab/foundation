@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include "build_id.h"
 #include "version.h"
+#include "framework/calibration.h"
 #include "framework/control.h"
 #include "framework/arp.h"
 #include "framework/credits.h"

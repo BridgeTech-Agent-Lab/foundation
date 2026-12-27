@@ -204,6 +204,23 @@ UI/control contract can be tested without claiming that Foundation contains an
 effect. A product should register named effects and connect the returned values
 to its own audio graph.
 
+## FX calibration pages
+
+`framework/calibration.h` provides the shared maintainer-facing calibration
+contract. `FmCalibrationDescriptor` describes bounded calibration parameters;
+`FmCalibrationState` keeps page zero as the normal FX page and uses one-based
+pages for calibration; and `fm_calibration_adjust()` centralizes inclusive
+bounds handling. Products retain ownership of stored values and DSP
+synchronization.
+
+`framework/render.h` provides `FmCalibrationRenderModel` and
+`fm_standard_render_calibration()`. The shared renderer owns the `FX CAL`
+layout and the `SEL: NEXT CALIBRATE` / `FX: NORMAL FX PAGE` presentation.
+Products should enter calibration with `fm_calibration_advance()`, leave it
+with `fm_calibration_exit()`, and use `fm_calibration_label()` for the
+standard `TRIMPOT` suffix. Effects with no calibration parameters remain on
+their normal FX page.
+
 For bounded directional controls, `framework/led.h` provides
 `fm_led_range_indicate()`. It is value-agnostic: a product may use it for
 octave travel, waveform parts, register selection, or opt out and retain its

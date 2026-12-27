@@ -12,7 +12,10 @@ This audit covers the Foundation renderer/framework contract, the Foundation
 Library calibration descriptors, and the current product-owned calibration
 implementations in The Elk, Laboratory, BoarO, and NRDLR.
 
-Audited revisions:
+Audit baseline revisions:
+
+The table records the revisions inspected before this implementation pass.
+The implementation status below records the subsequent Foundation-only work.
 
 | Repository | Revision | Working tree |
 |---|---|---|
@@ -255,14 +258,21 @@ The shared API design must decide, explicitly:
 ## Audit conclusion
 
 Calibration metadata, clamping primitives, product state, and product smoke
-coverage are present. The standard Foundation calibration-page abstraction is
-not present. No item in the later migration list is complete yet:
+coverage were already present. The shared Foundation calibration-page
+abstraction and Foundation framework tests are now present in the current
+Foundation implementation. No product has been migrated yet:
 
-- item 2, shared descriptor/renderer API: not started;
-- item 3, shared host tests: not started;
+- item 2, shared descriptor/renderer API: complete in Foundation;
+- item 3, shared Foundation calibration tests: complete for the generic
+  state/bounds/renderer contract; product navigation coverage remains part of
+  each migration;
 - item 4, The Elk migration: not started;
 - item 5, Laboratory/BoarO/NRDLR migrations: not started; and
 - item 6, removal of duplicate renderers: not started.
 
-The next authorized work item is item 2: define the shared API from this
-inventory. Runtime code remains unchanged by this audit.
+The new API is in `framework/calibration.h`; the standard renderer is in
+`framework/render.h`; and the Foundation tests are in
+`framework/calibration_test.c` and `framework/render_test.c`. Runtime product
+code remains unchanged by this Foundation-only pass. The remaining work is
+product integration, product navigation coverage, and removal of duplicate
+product-local implementations after every product passes.
