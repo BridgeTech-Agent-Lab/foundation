@@ -1053,3 +1053,35 @@ SEL page navigation, HOME exit, and the standard DEV LED contract. Products
 may add product diagnostics only through an explicit extension point.
 
 Status: deferred Foundation hardening item; no code changed in this incident.
+
+## Foundation/The Elk routing plan was misrepresented — 2026-12-26
+
+During discussion of a possible second Foundation Library FX slot in The Elk,
+the documented The Elk routing choice was incorrectly described as an
+authoritative Foundation rule. The phrase “earlier correction plan” referred
+to The Elk's product contract, not to a Foundation contract or universal
+Foundation architecture. A new alternative routing was then suggested without
+prompter approval.
+
+The current documented and implemented The Elk route remains:
+
+```text
+String voices + Bass/Perc
+        ↓
+Rad Bone — Foundation Library FX slot 1
+        ↓
+Stagline — The Elk product feature family
+        ↓
+MAIN
+```
+
+Foundation does not by itself determine whether a product-owned feature runs
+before or after a Library FX slot. That is a product-level routing decision
+and must not be inferred from ownership labels. No product code was changed
+while correcting this incident.
+
+Prevention: distinguish Foundation rules from product contracts, cite the
+current product contract and implementation when discussing routing, and ask
+the prompter before proposing or applying an ambiguous architecture change.
+
+Status: communication corrected; no code change required.
