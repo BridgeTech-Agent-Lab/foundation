@@ -1133,3 +1133,61 @@ design question. Do not introduce redundant comparison work or present an
 accepted route as undecided.
 
 Status: communication corrected; no product code changed.
+
+## BoarO DEV migration changed product-specific input semantics — 2026-12-27
+
+### Symptom
+
+BoarO was considered for migration to the Foundation standard DEV contract.
+Before the migration, its verified DEV behavior was product-specific:
+
+- `SEL` cycled BoarO's diagnostic pages;
+- a short `HOME` press only latched the HOME LED and did not leave DEV;
+- a short `FX` press latched the FX and HOME LEDs without opening normal FX;
+- BoarO's diagnostic octave controls also selected its product diagnostic
+  modes.
+
+The migration instead applied the Foundation modal behavior directly. That
+made short `HOME` exit DEV and made `SEL` advance Foundation DEV pages,
+changing the existing BoarO contract. Repeated attempts to repair the host
+smoke test produced five consecutive failed builds because the test was being
+rearranged around the changed behavior and persisted BoarO settings.
+
+### Root cause
+
+The migration was treated as a renderer and shared-state adoption, but the
+Foundation DEV contract also defines button ownership, page transitions,
+octave semantics, and exit behavior. BoarO was not a drop-in match. Its
+product-specific DEV behavior had been explicitly reported before migration,
+but it was not converted into acceptance constraints.
+
+The smoke test was then patched incrementally without a complete local
+reproduction of the full state/persistence sequence. Reboots reloaded saved
+BoarO mode and parameter values, making later expectations nondeterministic.
+
+### Recovery
+
+All BoarO DEV migration commits were rolled back to the last known-good tree,
+`afe80bc`, in rollback commit `6471f5c`. The rollback was pushed to BoarO's
+`main` branch. No BoarO product behavior is currently changed by this
+incident.
+
+### Prevention contract
+
+Before migrating an existing product to a Foundation family or page
+abstraction:
+
+1. Record the product's actual button, LED, page, and persistence behavior as
+   explicit acceptance tests.
+2. Compare that behavior against the Foundation contract, including modal
+   button ownership and exit semantics—not only renderer APIs.
+3. If the behaviors differ, stop and ask the prompter before changing code.
+4. Use a product adapter or document a prompter-approved exception; do not
+   silently replace product-specific controls with Foundation defaults.
+5. Prove unchanged product behavior in a focused host test before adding the
+   shared renderer.
+6. Do not use repeated CI failures as the debugging loop for a migration;
+   reproduce the complete state and persistence sequence locally first.
+
+Status: BoarO migration abandoned and rolled back. A future attempt requires
+an explicit compatibility design and approval before implementation.
