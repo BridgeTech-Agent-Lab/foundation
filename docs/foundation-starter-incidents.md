@@ -864,3 +864,20 @@ starters must define and test separate diagnostic and player policies from the
 beginning: DEV octave movement must cover the complete Foundation range,
 physical keybed mapping must remain valid across that range, and DEV tests
 must verify the lower and upper boundaries rather than only one transition.
+
+### DEV-screen bootstrap incident family — closed — 2026-12-26
+
+This incident family is closed after twelve failed attempts across native
+build and hardware validation. The final The Elk candidate passed with no
+hardware defects: the Foundation current-note diagnostic is visible, keybed
+and MIDI note reporting work, DEV `OCT-`/`OCT+` cover the complete diagnostic
+range, and the product's normal performance limits remain separate.
+
+The lasting process decision is explicit: new Foundation products must use
+the Foundation DEV implementation and contract from the beginning. Product
+authors may add product-specific diagnostics, but they must not recreate the
+standard DEV screen, note state, octave policy, redraw signature, or input
+handling independently. Any extension must preserve the Foundation behavior
+and add focused native coverage before hardware validation.
+
+Status: resolved and closed for historical reference.
