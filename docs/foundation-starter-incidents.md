@@ -921,8 +921,9 @@ it harder to tell a real routing error from a bad expectation.
 
 The final Elk remediation is commit `862b2e1`. It uses the exact shared note
 mapping, keeps DEV unrestricted, enables OCT controls on GLO, and tests the
-F0/G6, Bass/Perc, string, overlap, and DEV boundaries. Hardware validation is
-the remaining product check.
+F0/G6, Bass/Perc, string, overlap, and DEV boundaries. Hardware validation
+passed on the resulting build, so this incident is closed for historical
+reference.
 
 ### Prevention rules
 
