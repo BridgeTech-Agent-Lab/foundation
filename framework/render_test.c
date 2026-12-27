@@ -12,6 +12,7 @@ typedef struct {
     uint32_t ends;
     uint8_t saw_cal_title;
     uint8_t saw_cal_help;
+    uint32_t cal_help_count;
     uint8_t saw_cal_exit;
     uint8_t saw_dev_title;
     uint8_t saw_dev_help;
@@ -31,8 +32,10 @@ static void text(void *context, int32_t x, int32_t y, const char *value,
     (void)style;
     if (value && strcmp(value, "FX CAL") == 0)
         ((RenderLog *)context)->saw_cal_title = 1u;
-    if (value && strcmp(value, "SEL: NEXT CALIBRATE") == 0)
+    if (value && strcmp(value, "SEL: NEXT CALIBRATE") == 0) {
         ((RenderLog *)context)->saw_cal_help = 1u;
+        ++((RenderLog *)context)->cal_help_count;
+    }
     if (value && strcmp(value, "FX: NORMAL FX PAGE") == 0)
         ((RenderLog *)context)->saw_cal_exit = 1u;
     if (value && strcmp(value, "DEV") == 0)
@@ -118,13 +121,22 @@ int main(void)
     fm_standard_render_dev(&ops, &no_input);
     CHECK(log.saw_dev_no_midi);
     {
+        FmCalibrationRenderModel single_calibration = calibration;
+        uint32_t help_count = log.cal_help_count;
+
+        single_calibration.page_number = "1";
+        single_calibration.page_count = "1";
+        fm_standard_render_calibration(&ops, &single_calibration);
+        CHECK(log.cal_help_count == help_count);
+    }
+    {
         uint32_t begins = log.begins;
         uint32_t ends = log.ends;
         fm_standard_render_calibration(&ops, &inactive_calibration);
         CHECK(log.begins == begins && log.ends == ends);
     }
     fm_standard_render_stub(&ops, &stub);
-    CHECK(log.begins == 10u && log.ends == 10u);
+    CHECK(log.begins == 11u && log.ends == 11u);
     CHECK(log.texts > 20u && log.rects >= 2u);
     return 0;
 }
