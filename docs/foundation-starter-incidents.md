@@ -1191,3 +1191,58 @@ abstraction:
 
 Status: BoarO migration abandoned and rolled back. A future attempt requires
 an explicit compatibility design and approval before implementation.
+
+## Foundation family stubs were implemented as inert pages — 2026-12-27
+
+### Symptom
+
+Foundation includes standard family descriptors for EDIT, ENV, SAVE, REC, and
+SEQ, but those families currently render through `fm_standard_render_stub()`.
+The pages display a title and generic placeholder text, but they do not
+provide the complete family-specific renderer, model, controls, or behavioral
+contract that a new product can bootstrap and use immediately.
+
+The prompter's intent was that these families be display stubs only: the
+visual content could remain minimal while routing, page state, controls, and
+host-testable behavior were already functional. That intent was not preserved.
+
+### Root cause
+
+The word “stub” was interpreted as “inert page” instead of “display-only
+scaffold over a functional family contract.” Foundation therefore saved only
+the visible placeholder and omitted the reusable behavior that was supposed
+to prevent each product from rebuilding the family later.
+
+This was exposed while preparing Fingerbot. The Elk needs a real SEQ family,
+but Foundation has no reusable `fm_standard_render_seq()` implementation to
+adopt. The missing Foundation work now creates product-level rework and
+defeats the purpose of the starter abstractions.
+
+### Impact
+
+- EDIT, ENV, SAVE, REC, and SEQ are not currently production-ready shared
+  family implementations.
+- The Elk cannot safely bootstrap Fingerbot from a complete Foundation SEQ
+  contract yet.
+- The intended time savings from the standard family abstractions were lost,
+  creating avoidable investigation and migration work.
+
+### Prevention contract
+
+For every Foundation standard family, “stub” must mean display-only content,
+not inert behavior. A family stub must still include:
+
+1. complete page descriptors and family routing;
+2. entry, exit, LED, and performance-button semantics;
+3. a reusable model and `fm_standard_render_*()` renderer;
+4. functional control bindings with bounded state; and
+5. host tests covering entry, page cycling, control changes, and HOME exit.
+
+Before a product adopts a standard family, Foundation must demonstrate that
+the family is behaviorally usable, even if its initial displayed content is
+minimal. A product may replace a family only after the prompter approves an
+explicit product-specific exception.
+
+Status: open Foundation hardening item. The next required implementation is a
+real shared SEQ/Fingerbot family contract before The Elk's SEQ pages are
+built.
