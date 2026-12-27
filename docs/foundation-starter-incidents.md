@@ -881,3 +881,35 @@ handling independently. Any extension must preserve the Foundation behavior
 and add focused native coverage before hardware validation.
 
 Status: resolved and closed for historical reference.
+
+## The Elk player-range and keyboard-split feedback gap — 2026-12-26
+
+The Elk then spent several unnecessary iterations on a normal player contract
+that should have been mechanical to implement and verify:
+
+- Bass/Perc: F0–C3, MIDI 17–48;
+- strings: C2–G6, MIDI 36–91;
+- intentional layered overlap from C2 through C3;
+- normal OCT−/OCT+ range: -3 through +2;
+- unrestricted DEV range remains separate at MIDI 0–127 and octave -4 through
+  +4.
+
+The implementation initially carried forward the older C2–C6 assumptions, and
+the host scenario also contained stale expectations about octave ceilings,
+held-note accounting, and Bass/Perc priority. Because the hardware did not
+show the active MIDI note, note name, and octave on a standard player-facing
+page, it was unnecessarily difficult to distinguish an actual routing defect
+from an incorrect test expectation. This consumed additional build and
+hardware cycles.
+
+The Elk remediation adds a second GLO-family status page showing the current
+note name and MIDI number, current octave, and both documented voice ranges.
+OCT−/OCT+ remain active there, and native coverage now exercises the range
+endpoints and layered C3 behavior. The product change was pushed in commit
+`a3a0eaf`; hardware validation remains the final check.
+
+Bootstrap rule: Foundation-derived products must express player note ranges,
+split boundaries, overlap policy, octave limits, and note-priority policy as
+one explicit contract. The starter test must verify each boundary and the
+runtime UI must expose enough live note/octave feedback to make hardware
+validation unambiguous. A range or split must never be debugged by guesswork.
