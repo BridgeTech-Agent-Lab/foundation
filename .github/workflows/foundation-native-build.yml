@@ -711,10 +711,13 @@ jobs:
           grep -Fq 'fm_standard_render_lfo' foundation/framework/render.h
           grep -Fq 'fm_standard_render_fx' foundation/framework/render.h
           grep -Fq 'fm_standard_render_calibration' foundation/framework/render.h
+          grep -Fq 'fm_standard_render_edit' foundation/framework/render.h
+          grep -Fq 'fm_standard_render_env' foundation/framework/render.h
+          grep -Fq 'fm_standard_render_save' foundation/framework/render.h
+          grep -Fq 'fm_standard_render_rec' foundation/framework/render.h
+          grep -Fq 'fm_standard_render_seq' foundation/framework/render.h
           grep -Fq 'fm_standard_render_dev' foundation/framework/render.h
-          grep -Fq 'fm_standard_render_stub' foundation/framework/render.h
-          grep -Fq 'model->entry_name ? model->entry_name : "PAGE"' \
-            foundation/framework/render.h
+          grep -Fq 'FmStandardFamilyRenderModel' foundation/framework/render.h
           grep -Fq 'fm_standard_render_page_indicator' foundation/framework/render.h
           test -s foundation/framework/credits.h
           grep -Fq 'fm_credits_descriptor_valid' foundation/framework/credits.h

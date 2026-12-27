@@ -79,7 +79,11 @@ int main(void)
         "UP", "ALL", "--", "--", "IDLE", "--", 0u, "1", "3"
     };
     FmFxRenderModel fx = {0};
-    FmStubRenderModel stub = {"EDIT", "1", "2"};
+    FmStandardFamilyRenderModel family = {
+        "FAMILY", "READY", {"K1", "K2", "K3", "K4"},
+        {"0", "1", "2", "3"}, "K1-K4 CONTROLS", "ENTRY: NEXT PAGE",
+        "1", "2"
+    };
     FmMainOutputRenderModel output = {
         "-24 dB", "-24 dB", "50", "-24..0", "K1", "LOW", "4", "4"
     };
@@ -135,8 +139,12 @@ int main(void)
         fm_standard_render_calibration(&ops, &inactive_calibration);
         CHECK(log.begins == begins && log.ends == ends);
     }
-    fm_standard_render_stub(&ops, &stub);
-    CHECK(log.begins == 11u && log.ends == 11u);
+    fm_standard_render_edit(&ops, &family);
+    fm_standard_render_env(&ops, &family);
+    fm_standard_render_save(&ops, &family);
+    fm_standard_render_rec(&ops, &family);
+    fm_standard_render_seq(&ops, &family);
+    CHECK(log.begins == 15u && log.ends == 15u);
     CHECK(log.texts > 20u && log.rects >= 2u);
     return 0;
 }

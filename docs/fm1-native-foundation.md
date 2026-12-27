@@ -203,9 +203,13 @@ suppressed until the modal closes.
 `fm_led_range_indicate()` expresses directional position in the active range
 using off, dim, mid, and bright states; the same helper can represent a
 product's non-octave range such as NRDLR parts.
-The probe also includes inert two-page families for EDIT, ENV, LFO, SAVE, REC,
-and SEQ. EDIT short press enters its family while EDIT long press remains the
-Credits gesture from every standard short page.
+The probe also includes two-page Foundation family templates for EDIT, ENV,
+LFO, SAVE, REC, and SEQ. EDIT short press enters its family while EDIT long
+press remains the Credits gesture from every standard short page. EDIT, ENV,
+SAVE, REC, and SEQ use dedicated shared renderers with product-supplied
+headings, statuses, control labels/values, instructions, and footer text;
+their initial probe content is minimal but their page contracts are functional
+for product bootstrap.
 
 Products should give each settings record a product-owned magic, schema
 version, and byte count; define a minimum migratable version; reject records

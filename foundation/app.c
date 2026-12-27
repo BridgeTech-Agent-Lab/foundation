@@ -1432,19 +1432,55 @@ static void foundation_page_strings(char *number, char *count)
         &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT), count);
 }
 
-static void draw_foundation_stub_page(void)
+static void draw_foundation_family_page(void)
 {
     const FmPageDescriptor *page = fm_page_find(
         foundation_pages, FOUNDATION_PAGE_COUNT, voice.pages.active_id);
     char page_number[16];
     char page_count[16];
+    char control_values[FM_STANDARD_FAMILY_CONTROL_COUNT][16];
+    const char *control_value_ptrs[FM_STANDARD_FAMILY_CONTROL_COUNT];
     foundation_page_strings(page_number, page_count);
-    FmStubRenderModel model = {
-        .entry_name = page ? foundation_button_name(page->entry_button) : "PAGE",
+    for (uint32_t control = 0u;
+         control < FM_STANDARD_FAMILY_CONTROL_COUNT; ++control) {
+        foundation_int_text(voice.encoders[EN_K1 + control],
+                            control_values[control]);
+        control_value_ptrs[control] = control_values[control];
+    }
+    FmStandardFamilyRenderModel model = {
+        .heading = page ? foundation_button_name(page->entry_button) : "PAGE",
+        .status = "READY",
+        .control_names = {"K1", "K2", "K3", "K4"},
+        .control_values = {
+            control_value_ptrs[0], control_value_ptrs[1],
+            control_value_ptrs[2], control_value_ptrs[3]
+        },
+        .instruction = "K1-K4 PRODUCT CONTROLS",
+        .footer = "ENTRY: NEXT PAGE",
         .page_number = page_number,
         .page_count = page_count
     };
-    fm_standard_render_stub(&foundation_render_ops, &model);
+    if (!page)
+        return;
+    switch (page->family) {
+    case FOUNDATION_PAGE_FAMILY_EDIT:
+        fm_standard_render_edit(&foundation_render_ops, &model);
+        break;
+    case FOUNDATION_PAGE_FAMILY_ENV:
+        fm_standard_render_env(&foundation_render_ops, &model);
+        break;
+    case FOUNDATION_PAGE_FAMILY_SAVE:
+        fm_standard_render_save(&foundation_render_ops, &model);
+        break;
+    case FOUNDATION_PAGE_FAMILY_REC:
+        fm_standard_render_rec(&foundation_render_ops, &model);
+        break;
+    case FOUNDATION_PAGE_FAMILY_SEQ:
+        fm_standard_render_seq(&foundation_render_ops, &model);
+        break;
+    default:
+        break;
+    }
 }
 
 static void draw_lfo_page(void)
@@ -1829,7 +1865,7 @@ static void draw_ui(void)
         return;
     }
     if (voice.pages.active_id != FM_PAGE_NONE) {
-        draw_foundation_stub_page();
+        draw_foundation_family_page();
         return;
     }
     cv_text(8, 10, &FONT_B, "FM1 FOUNDATION", C_HI);

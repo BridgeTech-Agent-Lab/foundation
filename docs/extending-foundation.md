@@ -259,18 +259,22 @@ mask. The lower-level `FmPageRouter` API remains available for compatibility
 and for products that need custom routing.
 
 `framework/render.h` provides the standard callback-driven renderers for the
-Credits, MIDI, MAIN Output, LFO, FX, and stub-page contracts. A product supplies the small
-platform bridge that maps shared text styles and rectangles to its fonts,
-colors, and canvas primitives. The shared renderer fixes the layout and field
-positions while models provide product-owned strings, effect descriptors, and
-optional Credits decoration. This keeps a future synth's visual language
-customizable without duplicating page geometry, page numbering, and exit/help
-text. When adding a page to an existing family, add a model and shared renderer
-path first; do not create a product-local canvas layout unless the page is
+Credits, MIDI, MAIN Output, LFO, FX, calibration, EDIT, ENV, SAVE, REC, and
+SEQ contracts. A product supplies the small platform bridge that maps shared
+text styles and rectangles to its fonts, colors, and canvas primitives. The
+shared renderers fix the layout, field positions, page numbering, and
+exit/help text while models provide product-owned strings, values, effect
+descriptors, and optional Credits decoration.
+
+The EDIT, ENV, SAVE, REC, and SEQ renderers use
+`FmStandardFamilyRenderModel`: Foundation supplies the family geometry and
+page behavior, while the product supplies the heading, status, four control
+labels and values, instruction text, and footer. Their initial Foundation
+probe content is intentionally minimal, but the page contracts and renderer
+entry points are functional and ready for products to populate. When adding a
+page to an existing family, add or extend the shared model and renderer path
+first; do not create a product-local canvas layout unless the page is
 explicitly a product-specific visual exception.
-The standard stub renderer uses the descriptor's entry-button name as its
-title, so inert families appear as `EDIT`, `ENV`, `SAVE`, `REC`, or `SEQ`
-instead of sharing a generic test-page title.
 
 The Foundation probe demonstrates the contract with four GLO pages: MIDI
 Management, MIDI Monitor, MIDI Input, and MAIN Output. GLO cycles them, FX

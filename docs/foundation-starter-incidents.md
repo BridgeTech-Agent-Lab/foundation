@@ -1220,10 +1220,10 @@ defeats the purpose of the starter abstractions.
 
 ### Impact
 
-- EDIT, ENV, SAVE, REC, and SEQ are not currently production-ready shared
-  family implementations.
-- The Elk cannot safely bootstrap Fingerbot from a complete Foundation SEQ
-  contract yet.
+- EDIT, ENV, SAVE, REC, and SEQ initially lacked production-ready shared
+  family renderers; the renderer contract is now being corrected here.
+- The Elk cannot safely bootstrap Fingerbot until it adopts and populates the
+  corrected Foundation SEQ model.
 - The intended time savings from the standard family abstractions were lost,
   creating avoidable investigation and migration work.
 
@@ -1243,6 +1243,6 @@ the family is behaviorally usable, even if its initial displayed content is
 minimal. A product may replace a family only after the prompter approves an
 explicit product-specific exception.
 
-Status: open Foundation hardening item. The next required implementation is a
-real shared SEQ/Fingerbot family contract before The Elk's SEQ pages are
-built.
+Status: Foundation renderer correction implemented and awaiting the automatic
+native build. Product migrations remain intentionally deferred until The Elk
+adopts and validates the corrected SEQ model.
