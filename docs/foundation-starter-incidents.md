@@ -820,3 +820,25 @@ source's still-held note. Native tests must cover keybed input, octave
 movement, an out-of-player-range MIDI note, and cross-source release ordering.
 Products must not invent a product-specific `LAST MIDI NOTE` field or separate
 MIDI parsing/state model when Foundation already owns this contract.
+
+### The Elk DEV hardware follow-up — redraw invalidation and repeated octave coverage — 2026-12-26
+
+The first hardware candidate after the native current-note fix exposed two
+more consequences of not starting from Foundation's complete DEV contract:
+
+- the DEV screen showed `NOTE --` even while MIDI was being received;
+- `OCT-` could be verified once after `OCT+`, but the product had not directly
+  exercised repeated downward movement in the DEV-specific host sequence.
+
+The MIDI state was correct, but `product_note` was missing from The Elk's
+display redraw signature. The renderer therefore retained the cached idle
+screen after the note changed. The correction adds every displayed diagnostic
+state to invalidation and makes the current octave visible on DEV. The native
+test now covers repeated movement through `0 -> -1 -> 0 -> 1 -> 0 -> -1 -> 0`.
+The product correction was pushed in commit `47f88ca`.
+
+Bootstrap rule: a Foundation DEV template must bind every displayed value to
+the renderer's invalidation state, and its host test must exercise the modal's
+controls repeatedly in both directions. Passing a state assertion without
+proving that the corresponding screen redraws is insufficient; passing one
+octave transition is insufficient evidence for a bidirectional range.
