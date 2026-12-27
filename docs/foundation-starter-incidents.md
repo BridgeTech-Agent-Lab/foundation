@@ -755,3 +755,29 @@ target arithmetic and package compilation. It enumerates product-owned runtime
 to appear explicitly as a `framework/<name>.c` include in the product
 application. A missing implementation now reports its filename during the
 bootstrap contract stage rather than surfacing later as a linker error.
+
+## The Elk DEV screen — Foundation keybed diagnostic mismatch — 2026-12-26
+
+The Elk's first DEV diagnostic displayed `LAST MIDI NOTE`, so pressing the
+FM-1 keybed left the display at `-1`. The DEV event branch also consumed the
+screen's button handling without forwarding `OCT-` and `OCT+`, leaving octave
+diagnostics unusable.
+
+This was a product bootstrap/conformance failure. The product had recreated a
+custom DEV screen instead of following Foundation's established current-note
+diagnostic: show the active note's numeric MIDI value and note name for either
+the keybed or external MIDI, while retaining the normal octave controls. The
+unrestricted DEV MIDI policy was correct, but the display and modal input
+behavior were not.
+
+The Elk correction, pushed in commit `8cefd0f`, now displays the current note
+and name (for example, `53 F4`), keeps `OCT-`/`OCT+` active in DEV, accepts MIDI
+0–127 in DEV, and adds host coverage for both a keybed note and an out-of-range
+MIDI note.
+
+Bootstrap rule: product DEV screens must reuse Foundation's current-note and
+keybed diagnostic convention rather than inventing a source-specific
+"last-MIDI" field. DEV modal screens must continue to forward diagnostic
+controls such as octave buttons, and their host tests must cover keybed input,
+octave movement, and unrestricted DEV MIDI separately from the product's
+player-facing note range.
