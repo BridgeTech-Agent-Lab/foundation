@@ -842,3 +842,25 @@ the renderer's invalidation state, and its host test must exercise the modal's
 controls repeatedly in both directions. Passing a state assertion without
 proving that the corresponding screen redraws is insufficient; passing one
 octave transition is insufficient evidence for a bidirectional range.
+
+### The Elk DEV incorrectly inherited the product octave range — 2026-12-26
+
+The next The Elk hardware candidate still stopped `OCT-` at octave `-1`.
+That was a product-facing limit (`-1..+1`) accidentally reused inside DEV
+mode. Foundation's DEV convention is a full diagnostic range of `-4..+4`,
+with unrestricted MIDI diagnostics in the valid `0..127` range. The product
+also retained its normal note clamp when converting physical keybed input,
+which meant DEV was not actually a full keybed diagnostic.
+
+The correction keeps The Elk's normal player range unchanged, but selects the
+Foundation diagnostic octave range, accepts valid MIDI notes for physical
+keybed diagnostics while DEV is active, and uses the same DEV range for octave
+LED indication. The host test now walks from `0` down through `-4`, verifies
+the physical keybed produces note `5`, and walks back upward. The Elk fix was
+pushed in commit `d0e53ae`.
+
+Bootstrap rule: DEV mode must not reuse product performance limits. Foundation
+starters must define and test separate diagnostic and player policies from the
+beginning: DEV octave movement must cover the complete Foundation range,
+physical keybed mapping must remain valid across that range, and DEV tests
+must verify the lower and upper boundaries rather than only one transition.
