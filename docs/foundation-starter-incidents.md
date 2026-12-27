@@ -781,3 +781,25 @@ keybed diagnostic convention rather than inventing a source-specific
 controls such as octave buttons, and their host tests must cover keybed input,
 octave movement, and unrestricted DEV MIDI separately from the product's
 player-facing note range.
+
+## The Elk DEV MIDI diagnostic — audio-callback-only queue service — 2026-12-26
+
+After the DEV display and unrestricted MIDI policy were corrected, The Elk's
+native smoke test still failed when it sent MIDI note 23: the keybed diagnostic
+accepted note 53, `dev_ui` was active, but the displayed note remained `-1`.
+The same product accepted normal-range MIDI later in the test, so this was not
+evidence of a bad MIDI packet or an incorrect 0..127 policy.
+
+The remaining bootstrap weakness was that The Elk drained its already-decoded
+MIDI queue only from `app_render()`. That coupled a UI diagnostic's visibility
+to the audio callback schedule. The Elk now also services the queue from the
+normal `app_frame()` input path, while retaining the render-path drain for
+normal low-latency playing. The product correction was pushed in commit
+`e4d83c3`.
+
+Bootstrap rule: DEV input diagnostics must not depend solely on an audio
+render callback. A starter product must service shared MIDI input from a
+reliable foreground/input path, and its native smoke test must verify both a
+physical keybed note and an out-of-player-range MIDI note while DEV is active.
+Products must continue using the shared Foundation MIDI decoder and policy;
+this incident does not justify product-specific MIDI parsing.
