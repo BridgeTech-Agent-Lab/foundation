@@ -11,7 +11,7 @@ from pathlib import Path
 FOUNDATION_REPOSITORY = "https://github.com/BridgeTech-Agent-Lab/foundation"
 SHA_RE = re.compile(r"[0-9a-f]{40}")
 COMPLETE_FRAMEWORK = (
-    "arp.h", "calibration.h", "cc.h", "control.h", "credits.h", "display.h", "encoder.h",
+    "arp.h", "calibration.h", "cc.h", "control.h", "credits.h", "dev.h", "display.h", "encoder.h",
     "fx.h", "gesture.h", "input.h", "instrument.c", "instrument.h", "keyboard.h",
     "lfo.h", "lfo_control.h", "midi.h", "note.h", "page.h", "persistence.h",
     "render.h", "touch.h",

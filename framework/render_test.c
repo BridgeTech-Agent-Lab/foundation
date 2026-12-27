@@ -13,6 +13,10 @@ typedef struct {
     uint8_t saw_cal_title;
     uint8_t saw_cal_help;
     uint8_t saw_cal_exit;
+    uint8_t saw_dev_title;
+    uint8_t saw_dev_help;
+    uint8_t saw_dev_exit;
+    uint8_t saw_dev_note;
 } RenderLog;
 
 static void begin(void *context) { ++((RenderLog *)context)->begins; }
@@ -29,6 +33,14 @@ static void text(void *context, int32_t x, int32_t y, const char *value,
         ((RenderLog *)context)->saw_cal_help = 1u;
     if (value && strcmp(value, "FX: NORMAL FX PAGE") == 0)
         ((RenderLog *)context)->saw_cal_exit = 1u;
+    if (value && strcmp(value, "DEV") == 0)
+        ((RenderLog *)context)->saw_dev_title = 1u;
+    if (value && strcmp(value, "SEL: NEXT DEV PAGE") == 0)
+        ((RenderLog *)context)->saw_dev_help = 1u;
+    if (value && strcmp(value, "HOME EXIT") == 0)
+        ((RenderLog *)context)->saw_dev_exit = 1u;
+    if (value && strcmp(value, "CURRENT NOTE") == 0)
+        ((RenderLog *)context)->saw_dev_note = 1u;
     ++log->texts;
 }
 static void rect(void *context, int32_t x, int32_t y, int32_t width,
@@ -70,6 +82,10 @@ int main(void)
         1u, "TEST FX", "1", "2", "MIX TRIMPOT", "127", "dry/wet"
     };
     FmCalibrationRenderModel inactive_calibration = {0};
+    FmDevRenderModel dev = {
+        1u, "VERSION", "BUILD", "PACKAGE", "23", "B1", "MIDI",
+        "ACTIVE", "1", "0", "2", "2"
+    };
 
     fm_standard_render_credits(&ops, &credits_model);
     fm_standard_render_midi(&ops, &midi);
@@ -77,8 +93,11 @@ int main(void)
     fm_standard_render_lfo(&ops, &lfo);
     fm_standard_render_fx(&ops, &fx);
     fm_standard_render_calibration(&ops, &calibration);
-    CHECK(log.begins == 6u && log.ends == 6u);
+    fm_standard_render_dev(&ops, &dev);
+    CHECK(log.begins == 7u && log.ends == 7u);
     CHECK(log.saw_cal_title && log.saw_cal_help && log.saw_cal_exit);
+    CHECK(log.saw_dev_title && log.saw_dev_help && log.saw_dev_exit
+          && log.saw_dev_note);
     {
         uint32_t begins = log.begins;
         uint32_t ends = log.ends;
@@ -86,7 +105,7 @@ int main(void)
         CHECK(log.begins == begins && log.ends == ends);
     }
     fm_standard_render_stub(&ops, &stub);
-    CHECK(log.begins == 7u && log.ends == 7u);
+    CHECK(log.begins == 8u && log.ends == 8u);
     CHECK(log.texts > 20u && log.rects >= 2u);
     return 0;
 }

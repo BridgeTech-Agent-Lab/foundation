@@ -179,6 +179,9 @@ jobs:
           test -s "$starter/framework/calibration.h"
           grep -Fq 'FmCalibrationDescriptor' "$starter/framework/calibration.h"
           test -s "$starter/framework/calibration_test.c"
+          test -s "$starter/framework/dev.h"
+          grep -Fq 'FmDevState' "$starter/framework/dev.h"
+          test -s "$starter/framework/dev_test.c"
           test -s "$starter/framework/keyboard.h"
           test -s "$starter/framework/keyboard_test.c"
           test -s "$starter/framework/cc.h"
@@ -385,6 +388,11 @@ jobs:
             project/framework/calibration_test.c \
             -o /tmp/foundation-calibration-test
           /tmp/foundation-calibration-test
+          echo 'dev_test'
+          cc -std=c99 -Wall -Wextra -Werror -Iproject \
+            project/framework/dev_test.c \
+            -o /tmp/foundation-dev-test
+          /tmp/foundation-dev-test
           echo 'arp_test'
           echo 'arp_test_compile'
           cc -std=c99 -Wall -Wextra -Werror -Iproject \
@@ -441,6 +449,7 @@ jobs:
           cp project/foundation/ui/howlin_wolf_audio.h fm1-base/foundation/ui/howlin_wolf_audio.h
           mkdir -p fm1-base/foundation/framework
           cp project/framework/calibration.h fm1-base/foundation/framework/calibration.h
+          cp project/framework/dev.h fm1-base/foundation/framework/dev.h
           cp project/framework/control.h fm1-base/foundation/framework/control.h
           cp project/framework/cc.h fm1-base/foundation/framework/cc.h
           cp project/framework/arp.h fm1-base/foundation/framework/arp.h
@@ -669,6 +678,8 @@ jobs:
           test -s foundation/framework/calibration.h
           grep -Fq 'fm_calibration_advance' foundation/framework/calibration.h
           grep -Fq 'fm_calibration_adjust' foundation/framework/calibration.h
+          test -s foundation/framework/dev.h
+          grep -Fq 'FmDevState' foundation/framework/dev.h
           test -s foundation/framework/cc.h
           grep -Fq 'fm_midi_cc_route_value' foundation/framework/cc.h
           test -s foundation/framework/arp.h
@@ -699,6 +710,7 @@ jobs:
           grep -Fq 'fm_standard_render_lfo' foundation/framework/render.h
           grep -Fq 'fm_standard_render_fx' foundation/framework/render.h
           grep -Fq 'fm_standard_render_calibration' foundation/framework/render.h
+          grep -Fq 'fm_standard_render_dev' foundation/framework/render.h
           grep -Fq 'fm_standard_render_stub' foundation/framework/render.h
           grep -Fq 'model->entry_name ? model->entry_name : "PAGE"' \
             foundation/framework/render.h

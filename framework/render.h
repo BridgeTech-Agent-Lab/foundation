@@ -118,6 +118,21 @@ typedef struct {
     const char *page_count;
 } FmStubRenderModel;
 
+typedef struct {
+    uint8_t page;
+    const char *version;
+    const char *build_id;
+    const char *package_id;
+    const char *note;
+    const char *note_name;
+    const char *source;
+    const char *gate;
+    const char *held;
+    const char *octave;
+    const char *page_number;
+    const char *page_count;
+} FmDevRenderModel;
+
 static inline void fm_render_text(const FmStandardRenderOps *ops,
                                   int32_t x, int32_t y, const char *text,
                                   FmRenderStyle style)
@@ -427,6 +442,54 @@ static inline void fm_standard_render_stub(
     fm_render_text(ops, 8, 124, "PRESS ENTRY BUTTON TO CYCLE",
                    FM_RENDER_LABEL);
     fm_render_text(ops, 8, 158, "OCT / ARP REMAIN ACTIVE", FM_RENDER_DIM);
+    fm_render_end(ops);
+}
+
+static inline void fm_standard_render_dev(
+    const FmStandardRenderOps *ops, const FmDevRenderModel *model)
+{
+    if (!ops || !model)
+        return;
+    fm_render_begin(ops);
+    fm_standard_render_page_indicator(ops, model->page_number,
+                                      model->page_count);
+    fm_render_text(ops, 8, 10, "DEV", FM_RENDER_TITLE);
+    fm_render_text(ops, 184, 10, "HOME EXIT", FM_RENDER_LABEL);
+    if (model->page == 0u) {
+        fm_render_text(ops, 8, 52, "VERSION", FM_RENDER_LABEL);
+        fm_render_text(ops, 88, 52, model->version ? model->version : "--",
+                       FM_RENDER_VALUE);
+        fm_render_text(ops, 8, 84, "BUILD", FM_RENDER_LABEL);
+        fm_render_text(ops, 88, 84,
+                       model->build_id ? model->build_id : "--",
+                       FM_RENDER_VALUE);
+        fm_render_text(ops, 8, 116, "PACKAGE", FM_RENDER_LABEL);
+        fm_render_text(ops, 88, 116,
+                       model->package_id ? model->package_id : "--",
+                       FM_RENDER_VALUE);
+    } else {
+        fm_render_text(ops, 8, 52, "CURRENT NOTE", FM_RENDER_LABEL);
+        fm_render_text(ops, 8, 76,
+                       model->note_name ? model->note_name : "--",
+                       FM_RENDER_VALUE);
+        fm_render_text(ops, 72, 76, "MIDI", FM_RENDER_LABEL);
+        fm_render_text(ops, 112, 76, model->note ? model->note : "--",
+                       FM_RENDER_VALUE);
+        fm_render_text(ops, 8, 108, "SOURCE", FM_RENDER_LABEL);
+        fm_render_text(ops, 72, 108, model->source ? model->source : "--",
+                       FM_RENDER_VALUE);
+        fm_render_text(ops, 8, 140, "GATE", FM_RENDER_LABEL);
+        fm_render_text(ops, 72, 140, model->gate ? model->gate : "IDLE",
+                       FM_RENDER_VALUE);
+        fm_render_text(ops, 128, 140, "HELD", FM_RENDER_LABEL);
+        fm_render_text(ops, 176, 140, model->held ? model->held : "0",
+                       FM_RENDER_VALUE);
+        fm_render_text(ops, 8, 172, "OCTAVE", FM_RENDER_LABEL);
+        fm_render_text(ops, 72, 172, model->octave ? model->octave : "--",
+                       FM_RENDER_VALUE);
+        fm_render_text(ops, 8, 196, "MIDI 0..127 IN DEV", FM_RENDER_DIM);
+    }
+    fm_render_text(ops, 8, 222, "SEL: NEXT DEV PAGE", FM_RENDER_LABEL);
     fm_render_end(ops);
 }
 

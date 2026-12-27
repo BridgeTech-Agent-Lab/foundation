@@ -72,6 +72,32 @@ notes, ordering, clock transport, timing, pattern selection, and deterministic
 random playback. Future instruments can reuse that behavior without copying
 Foundation's oscillator or UI code.
 
+## Standard DEV-page contract
+
+The generated native-product starter uses the shared DEV contract in
+`framework/dev.h` and `fm_standard_render_dev()` from `framework/render.h`.
+DEV is a diagnostic mode, not the product's performance-range policy:
+
+- `EDIT` enters DEV from the documented starter entry point and `HOME` exits;
+- `SEL` cycles the declared DEV pages;
+- the standard identity page shows version, build, and package identity;
+- the standard input page shows the active note name, MIDI number, source,
+  gate, held state, and current diagnostic octave;
+- `OCT-` and `OCT+` use the full Foundation diagnostic octave range, normally
+  `-4…+4`, even when a product's normal voice range is narrower;
+- DEV accepts MIDI notes `0…127` and does not apply product voice-range gates;
+- keybed and MIDI notes share one current-note state. When one source releases
+  while another remains held, the remaining active note is selected
+  deterministically instead of being erased by the unrelated release;
+- every displayed DEV value participates in redraw invalidation, so hardware
+  diagnostics cannot remain visually stale after an input change.
+
+Products may add product-owned diagnostic fields, but they should extend the
+shared model and renderer contract rather than recreate the standard identity,
+current-input, octave, LED, or navigation behavior. A deliberate exception
+must be recorded in the product's Foundation conformance document and covered
+by host tests before hardware validation.
+
 ## LFO reference behavior
 
 The Foundation probe exercises the reusable LFO service with two product-owned

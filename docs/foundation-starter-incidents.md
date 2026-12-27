@@ -1031,7 +1031,7 @@ product-local rendering of a standard family as a bootstrap review item.
 Status: open; The Elk retrofit is pending. No The Elk code was changed while
 recording this incident.
 
-## DEV renderer remains template-local — 2026-12-26
+## DEV renderer remains template-local — 2026-12-26 — resolved 2026-12-27
 
 Foundation provides a standard DEV behavior contract through the generated
 product starter: boot-time DEV entry, diagnostic page state, current-note and
@@ -1046,13 +1046,22 @@ product-local implementation and drift from the Foundation diagnostic
 contract. The behavior was standardized, but the presentation and page
 abstraction were not.
 
-Hardening item: promote the standard DEV diagnostic into Foundation's shared
-render/page abstractions. The reusable renderer should cover generated
-identity, current note name and MIDI number, octave, DEV MIDI 0–127 status,
-SEL page navigation, HOME exit, and the standard DEV LED contract. Products
-may add product diagnostics only through an explicit extension point.
+Resolution: Foundation now provides `framework/dev.h` for shared DEV state and
+`fm_standard_render_dev()` for the standard two-page identity/current-input
+layout. The shared state owns page navigation, full diagnostic octave bounds,
+current note/source/gate state, and deterministic cross-source release. The
+renderer owns the standard identity, current note/MIDI, source, gate, held,
+octave, HOME-exit, and SEL-help presentation.
 
-Status: deferred Foundation hardening item; no code changed in this incident.
+`framework/dev_test.c` covers page wrapping, octave bounds, and overlapping
+keybed/MIDI release behavior. `framework/render_test.c` covers the shared DEV
+layout. The generated native-product starter now inherits the implementation,
+and starter validation checks the header, model, renderer, and test fixtures.
+
+Status: resolved in the Foundation working tree; existing products remain
+unchanged until they are migrated one at a time. Product-specific diagnostics
+may extend the shared model, but they must not recreate or narrow the standard
+DEV contract without a documented, prompter-approved exception.
 
 ## Foundation/The Elk routing plan was misrepresented — 2026-12-26
 

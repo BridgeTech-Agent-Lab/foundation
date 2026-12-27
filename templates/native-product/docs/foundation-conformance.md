@@ -20,6 +20,24 @@ Development and candidate builds inherit Foundation's screen-mirror contract:
 the generated `fm1.toml` must contain `mirror = true`, and the product must
 remain compatible with exact PNG capture through `tools/fm1_mirror.py`.
 
+## Standard DEV contract
+
+This starter adopts the shared DEV state and renderer from
+`framework/dev.h` and `framework/render.h`. The generated two-page DEV
+diagnostic must retain:
+
+- the standard identity page and current-input page;
+- SEL page navigation and HOME exit;
+- current note name/MIDI number, source, gate, held count, and octave
+  feedback;
+- the Foundation diagnostic octave range and unrestricted MIDI `0…127`
+  behavior, separate from the product's normal performance limits; and
+- deterministic cross-source note release and redraw behavior.
+
+Product-specific diagnostics may extend this contract, but must not replace or
+silently narrow the shared behavior. Record any intentional exception below
+and add focused host coverage before hardware testing.
+
 ## Intentionally omitted Foundation services
 
 List the available Foundation services that this product does not currently

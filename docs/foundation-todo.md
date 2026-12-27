@@ -180,6 +180,17 @@ Foundation native build before the Foundation package is built.
   files. The Elk, Laboratory, BoarO, and NRDLR now supply descriptor-backed
   calibration pages and use the shared renderer. Phasewalk has no Library FX
   calibration pages and is not part of this rollout.
+- [x] Define the standard DEV-page contract. `framework/dev.h` owns shared
+  DEV page state, current-note/source/gate tracking, unrestricted diagnostic
+  octave movement, and deterministic cross-source release behavior;
+  `fm_standard_render_dev()` owns the identity and current-input layouts.
+  `framework/dev_test.c` and `framework/render_test.c` cover the state and
+  renderer contracts, and generated starters inherit both automatically.
+- [ ] Migrate existing product-specific DEV pages to the shared DEV contract
+  one product at a time. Product diagnostics may extend the standard model,
+  but they must not duplicate the standard identity/current-input renderer or
+  narrow DEV's full diagnostic range. Record any intentional exception in the
+  product conformance document and validate it in native host tests.
 - [ ] Add an explicit `fm_standard_render_calibration` source assertion to The
   Elk's native workflow, matching the enforcement already present in the other
   migrated product workflows.

@@ -48,7 +48,10 @@ The generated product owns:
 - `__PRODUCT_DIR__/tests/basic.txt`;
 - product metadata and any generated raster assets;
 - a shared-rendered Credits page with a lit HOME exit affordance;
-- a two-page DEV diagnostic screen with SEL navigation and generated identity;
+- a two-page DEV diagnostic screen using `framework/dev.h` and
+  `fm_standard_render_dev()`, with SEL navigation, generated identity,
+  current-note/source/gate feedback, and the full diagnostic octave/MIDI
+  range;
 - `framework/keyboard.h`, with one explicit keyboard/range contract and DEV
   note/octave diagnostics;
 - `tools/generate_assets.py` and the shared deterministic raster generator;
@@ -83,6 +86,11 @@ The starter app intentionally enables touch input and calls the Foundation
 touch wrappers in the required lifecycle hooks. Replace its silent audio and
 minimal host expectations with the product's voice and controls only after
 the first native package builds.
+
+The starter DEV page is part of the Foundation contract. Keep the shared
+identity and current-input renderer when adding product diagnostics; do not
+replace it with a product-local DEV canvas. DEV remains unrestricted for
+diagnostic purposes, independently of the product's normal note range.
 
 The generated workflow builds without Bluetooth (`--no-ble`). Bluetooth is an
 explicit later platform choice, not an accidental dependency of a new
