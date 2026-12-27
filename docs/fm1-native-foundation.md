@@ -44,6 +44,10 @@ The MIDI service also provides a product-configurable note range: normal mode
 can reject notes outside the instrument's declared range, while developer mode
 can expose the complete MIDI range 0–127. Foundation runs in developer mode,
 so its probe accepts every MIDI note.
+Keyboard-derived products should use `framework/keyboard.h` rather than
+hand-rolling note-label conventions, key-to-note arithmetic, voice ranges, or
+octave limits. If a requested behavior is not clearly rooted in Foundation,
+the implementation must stop and ask the prompter before making an assumption.
 The onboard 27-key transpose range is `-4…+4`; with the current keybed mapping
 this reaches approximately MIDI `5…127`. External MIDI remains independently
 available across the complete `0…127` range.

@@ -30,3 +30,8 @@ framework snapshot.
 
 List product-specific audio, UI, input, persistence, or measurement services
 that are not part of Foundation.
+
+Before adding a product-owned extension, confirm its behavior with the
+prompter when it is not directly rooted in a Foundation service or contract.
+Record that decision here and add focused host coverage before hardware
+validation.

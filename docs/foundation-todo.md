@@ -117,6 +117,12 @@ Foundation native build before the Foundation package is built.
 
 ## Reusable performance input
 
+- [x] Add `framework/keyboard.h` as the shared keyboard/range contract. It
+  centralizes the FM-1 note-label convention, physical key mapping, player,
+  Bass/Perc, and string ranges, production/DEV octave bounds, voice checks,
+  and note-name rendering. The starter and Foundation probe exercise exact
+  endpoint coverage; ambiguous non-Foundation behavior must be confirmed with
+  the prompter before implementation.
 - [x] Add a reusable callback-driven input pump that combines touch edge
   detection, MIDI decoding and source filtering, note ownership, release
   ordering, realtime/CC dispatch, and panic recovery. Products provide only a

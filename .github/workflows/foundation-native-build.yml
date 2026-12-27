@@ -176,6 +176,8 @@ jobs:
             --app "$starter/starter-check/app.c" \
             --framework-dir "$starter/framework"
           test -s "$starter/framework/touch.h"
+          test -s "$starter/framework/keyboard.h"
+          test -s "$starter/framework/keyboard_test.c"
           test -s "$starter/framework/cc.h"
           grep -Fq 'fm_midi_cc_route_value' "$starter/framework/cc.h"
           test -s "$starter/framework/output.h"
@@ -346,6 +348,11 @@ jobs:
             project/framework/input_test.c \
             -o /tmp/foundation-input-test
           /tmp/foundation-input-test
+          echo 'keyboard_test'
+          cc -std=c99 -Wall -Wextra -Werror -Iproject \
+            project/framework/keyboard_test.c \
+            -o /tmp/foundation-keyboard-test
+          /tmp/foundation-keyboard-test
           echo 'display_test'
           cc -std=c99 -Wall -Wextra -Werror -Iproject \
             project/framework/display_test.c \

@@ -17,6 +17,53 @@ expect dev_page 1
 tap SEL
 wait 10
 expect dev_page 0
+expect octave 0
+expect keyboard_low_key_note 5
+expect keyboard_high_key_note 127
+key 0 down
+wait 30
+expect note 53
+key 0 up
+wait 30
+expect note -1
+tap OCT-
+tap OCT-
+tap OCT-
+tap OCT-
+wait 30
+expect octave -4
+expect keyboard_low_key_note 5
+key 0 down
+wait 30
+expect note 5
+key 0 up
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+wait 30
+expect octave 4
+expect keyboard_high_key_note 127
+key 26 down
+wait 30
+expect note 127
+key 26 up
+midi USB 90 00 7F
+wait 30
+expect note 0
+midi USB 80 00 00
+wait 30
+expect note -1
+midi USB 90 7F 7F
+wait 30
+expect note 127
+midi USB 80 7F 00
+wait 30
+expect note -1
 tap HOME
 wait 10
 expect dev_ui 0

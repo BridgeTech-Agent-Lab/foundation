@@ -8,11 +8,18 @@
 #include "framework/display.h"
 #include "framework/gesture.h"
 #include "framework/instrument.c"
+#include "framework/input.h"
+#include "framework/keyboard.h"
 #include "framework/led.h"
+#include "framework/midi.h"
+#include "framework/note.h"
 #include "framework/render.h"
 #include "framework/touch.h"
 
 static int product_note = -1;
+static int8_t starter_octave;
+static FmNoteTracker starter_notes;
+static FmInputPump starter_input;
 static FmDisplayState starter_display;
 static FmGestureRouter starter_gestures;
 static FmLedFrame starter_leds;
@@ -86,12 +93,125 @@ static const FmStandardRenderOps starter_render_ops = {
     0
 };
 
+/* Replace these product-neutral defaults with one explicit product contract
+ * before adding a voice, split, or octave-dependent key mapping. The note
+ * naming convention is defined by framework/keyboard.h. If the requested
+ * range or hardware mapping is ambiguous, stop and ask the prompter. */
+static const FmKeyboardContract starter_keyboard = {
+    53,
+    {FM_MIDI_NOTE_MIN, FM_MIDI_NOTE_MAX},
+    {FM_MIDI_NOTE_MIN, FM_MIDI_NOTE_MAX},
+    {FM_MIDI_NOTE_MIN, FM_MIDI_NOTE_MAX},
+    -4, 4, 0,
+    -4, 4
+};
+
+static int starter_key_to_note(void *context, uint8_t key)
+{
+    (void)context;
+    return fm_keyboard_note_for_key(&starter_keyboard, starter_octave, key);
+}
+
+static void starter_input_note(void *context,
+                               const FmInputNoteEvent *event)
+{
+    (void)context;
+    if (!event || (event->on && !event->transition.became_held)
+        || (!event->on && !event->transition.became_released))
+        return;
+    if (event->on) {
+        product_note = event->note;
+        return;
+    }
+    if (product_note == (int)event->note) {
+        product_note = -1;
+        for (int note = FM_MIDI_NOTE_MAX; note >= FM_MIDI_NOTE_MIN; --note) {
+            if (fm_note_tracker_note_active(&starter_notes,
+                                            (uint8_t)note)) {
+                product_note = note;
+                break;
+            }
+        }
+    }
+}
+
+static void starter_input_cc(void *context, const FmMidiMessage *message)
+{
+    (void)context;
+    (void)message;
+}
+
+static void starter_input_realtime(void *context, uint8_t status)
+{
+    (void)context;
+    (void)status;
+}
+
+static void starter_input_panic(void *context)
+{
+    (void)context;
+    product_note = -1;
+    fm_note_tracker_panic(&starter_notes);
+}
+
+static uint8_t starter_midi_source(int port)
+{
+    if (port == PORT_USB)
+        return FM_MIDI_SOURCE_USB;
+    if (port == PORT_TRS)
+        return FM_MIDI_SOURCE_TRS;
+    return FM_MIDI_SOURCE_UNKNOWN;
+}
+
+static void starter_drain_midi(void)
+{
+    uint32_t packet;
+    int port;
+
+    fm_input_pump_set_midi_policy(
+        &starter_input, starter_keyboard.player_range,
+        FM_MIDI_CHANNEL_OMNI, FM_MIDI_INPUT_ALL, starter_dev);
+    while (plat_midi_in(&packet, &port))
+        fm_input_pump_midi(&starter_input, packet, starter_midi_source(port));
+}
+
+static void starter_update_octave(uint32_t pressed)
+{
+    int minimum = fm_keyboard_octave_min(&starter_keyboard, starter_dev);
+    int maximum = fm_keyboard_octave_max(&starter_keyboard, starter_dev);
+
+    if ((pressed & (1u << B_OCTDN)) && starter_octave > minimum)
+        --starter_octave;
+    if ((pressed & (1u << B_OCTUP)) && starter_octave < maximum)
+        ++starter_octave;
+}
+
+static void starter_int_text(int32_t value, char *out)
+{
+    char digits[12];
+    int count = 0;
+    uint32_t magnitude = (uint32_t)(value < 0 ? -value : value);
+
+    do {
+        digits[count++] = (char)('0' + magnitude % 10u);
+        magnitude /= 10u;
+    } while (magnitude && count < (int)sizeof digits);
+    if (value < 0)
+        *out++ = '-';
+    while (count)
+        *out++ = digits[--count];
+    *out = 0;
+}
+
 static void starter_draw(void)
 {
     uint32_t signature = 2166136261u;
     signature = fm_display_signature_mix(signature, starter_dev);
     signature = fm_display_signature_mix(signature, starter_dev_page);
     signature = fm_display_signature_mix(signature, starter_credits);
+    signature = fm_display_signature_mix(signature,
+                                         (uint32_t)(product_note + 1));
+    signature = fm_display_signature_mix(signature, starter_octave);
     if (!fm_display_should_redraw(&starter_display, signature))
         return;
 
@@ -116,10 +236,23 @@ static void starter_draw(void)
             cv_text(16, 144, &FONT_XS, "IDENTITY", C_GRAY);
             cv_text(16, 168, &FONT_XS, "PACKAGE / BUILD", C_WHITE);
         } else {
-            cv_text(16, 60, &FONT_XS, "STARTER DIAGNOSTICS", C_WHITE);
-            cv_text(16, 84, &FONT_XS, "MIRROR ENABLED", C_WHITE);
-            cv_text(16, 108, &FONT_XS, "SAFE SILENCE", C_WHITE);
-            cv_text(16, 144, &FONT_XS, "SEL: NEXT DEV PAGE", C_GRAY);
+            char note_value[12];
+            char note_name[8];
+            cv_text(16, 60, &FONT_XS, "CURRENT NOTE", C_GRAY);
+            if (product_note >= FM_MIDI_NOTE_MIN) {
+                starter_int_text(product_note, note_value);
+                fm_keyboard_note_name(product_note, note_name);
+                cv_text(16, 84, &FONT_B, note_name, C_HI);
+                cv_text(72, 84, &FONT_XS, "MIDI", C_GRAY);
+                cv_text(104, 84, &FONT_B, note_value, C_HI);
+            } else {
+                cv_text(16, 84, &FONT_B, "--", C_DIM);
+            }
+            cv_text(16, 116, &FONT_XS, "OCTAVE", C_GRAY);
+            starter_int_text(starter_octave, note_value);
+            cv_text(72, 116, &FONT_B, note_value, C_HI);
+            cv_text(16, 144, &FONT_XS, "MIDI 0..127 IN DEV", C_WHITE);
+            cv_text(16, 168, &FONT_XS, "SEL: NEXT DEV PAGE", C_GRAY);
         }
         cv_text(16, 220, &FONT_XS, "HOME EXIT", C_GRAY);
     } else {
@@ -134,6 +267,17 @@ static void starter_draw(void)
 void app_init(void)
 {
     product_note = -1;
+    starter_octave = (int8_t)fm_keyboard_octave_default(&starter_keyboard);
+    fm_input_pump_init(
+        &starter_input, &starter_notes, NKEYS,
+        starter_key_to_note, NULL,
+        (FmInputCallbacks){
+            starter_input_note, starter_input_cc,
+            starter_input_realtime, starter_input_panic
+        }, NULL);
+    fm_input_pump_set_midi_policy(
+        &starter_input, starter_keyboard.player_range,
+        FM_MIDI_CHANNEL_OMNI, FM_MIDI_INPUT_ALL, 0);
     starter_display = (FmDisplayState){0};
     starter_gestures = (FmGestureRouter){0};
     starter_leds = (FmLedFrame){0};
@@ -187,7 +331,8 @@ void app_frame(void)
             starter_dev = 1u;
     }
     fm_touch_poll();
-    (void)fm_touch_keys();
+    fm_input_pump_touch(&starter_input, fm_touch_keys());
+    starter_drain_midi();
     FmGestureEvents events = fm_gesture_update(
         &starter_gestures, plat_buttons(), 90u);
     if (starter_credits) {
@@ -201,6 +346,8 @@ void app_frame(void)
     } else if (events.long_press & (1u << B_EDIT)) {
         starter_credits = 1u;
     }
+    if (!starter_credits)
+        starter_update_octave(events.pressed);
     starter_draw();
     {
         const uint32_t all_buttons = (1u << NB) - 1u;
@@ -239,6 +386,24 @@ int app_expect(const char *what, int *got)
     if (what[0] == 'n' && what[1] == 'o' && what[2] == 't'
         && what[3] == 'e' && what[4] == 0) {
         *got = product_note;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "octave")) {
+        *got = starter_octave;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "keyboard_low_key_note")) {
+        *got = fm_keyboard_note_for_key(
+            &starter_keyboard,
+            (int8_t)fm_keyboard_octave_min(&starter_keyboard, starter_dev),
+            0u);
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "keyboard_high_key_note")) {
+        *got = fm_keyboard_note_for_key(
+            &starter_keyboard,
+            (int8_t)fm_keyboard_octave_max(&starter_keyboard, starter_dev),
+            NKEYS - 1u);
         return 1;
     }
     if (!__builtin_strcmp(what, "dev_ui")) {

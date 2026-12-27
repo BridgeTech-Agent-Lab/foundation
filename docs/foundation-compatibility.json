@@ -32,7 +32,12 @@
       "app_say": true,
       "app_expect": true
     },
-    "required_source_tokens": ["fm_touch_keys()"],
+    "required_source_tokens": [
+      "fm_touch_keys()",
+      "fm_keyboard_note_for_key",
+      "fm_keyboard_note_name",
+      "foundation_keyboard"
+    ],
     "required_framework_headers": [
       "control.h",
       "arp.h",
@@ -41,6 +46,7 @@
       "encoder.h",
       "fx.h",
       "gesture.h",
+      "keyboard.h",
       "led.h",
       "midi.h",
       "note.h",

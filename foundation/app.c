@@ -12,6 +12,7 @@
 #include "framework/fx.h"
 #include "framework/gesture.h"
 #include "framework/input.h"
+#include "framework/keyboard.h"
 #include "framework/led.h"
 #include "framework/lfo.h"
 #include "framework/lfo_control.h"
@@ -87,7 +88,6 @@ enum { FOUNDATION_CONTROL_COUNT = NE };
 enum { FOUNDATION_LFO_PITCH = 0u, FOUNDATION_LFO_AMPLITUDE = 1u,
        FOUNDATION_LFO_COUNT = 2u };
 enum { FOUNDATION_DEVELOPER_MODE = 1 };
-enum { FOUNDATION_OCTAVE_MIN = -4, FOUNDATION_OCTAVE_MAX = 4 };
 enum { FOUNDATION_MIDI_CHANNEL_OMNI = 0, FOUNDATION_MIDI_CHANNEL_MIN = 1,
        FOUNDATION_MIDI_CHANNEL_MAX = 16 };
 enum { FOUNDATION_CLOCK_INTERNAL = 0, FOUNDATION_CLOCK_MIDI = 1 };
@@ -156,8 +156,13 @@ static const FmPageDescriptor foundation_pages[] = {
 enum { FOUNDATION_PAGE_COUNT = sizeof foundation_pages /
                                 sizeof foundation_pages[0] };
 
-static const FmMidiNoteRange foundation_midi_range = {
-    FM_MIDI_NOTE_MIN, FM_MIDI_NOTE_MAX
+static const FmKeyboardContract foundation_keyboard = {
+    53,
+    {FM_MIDI_NOTE_MIN, FM_MIDI_NOTE_MAX},
+    {FM_MIDI_NOTE_MIN, FM_MIDI_NOTE_MAX},
+    {FM_MIDI_NOTE_MIN, FM_MIDI_NOTE_MAX},
+    -4, 4, 0,
+    -4, 4
 };
 static const char *const foundation_clock_source_name[] = {
     "INTERNAL", "MIDI"
@@ -318,7 +323,8 @@ static int foundation_key_to_note(void *context, uint8_t key)
 {
     FoundationOscillator *instrument = context;
 
-    return 53 + (int)key + 12 * instrument->octave;
+    return fm_keyboard_note_for_key(&foundation_keyboard,
+                                    instrument->octave, key);
 }
 
 static void foundation_input_note(void *context,
@@ -487,7 +493,7 @@ static void drain_midi(void)
         ? FM_MIDI_CHANNEL_OMNI : (uint8_t)(voice.midi_channel - 1u);
 
     fm_input_pump_set_midi_policy(
-        &voice.input, foundation_midi_range, selected_channel,
+        &voice.input, foundation_keyboard.player_range, selected_channel,
         voice.midi_input_mode, FOUNDATION_DEVELOPER_MODE);
     while (plat_midi_in(&packet, &port)) {
         fm_input_pump_midi(&voice.input, packet, foundation_midi_source(port));
@@ -661,10 +667,12 @@ static void drain_buttons(void)
     if (voice.pages.active_id != FM_PAGE_NONE) {
         if (events.pressed & performance_buttons) {
             if (events.pressed & (1u << B_OCTDN) &&
-                voice.octave > FOUNDATION_OCTAVE_MIN)
+                voice.octave > fm_keyboard_octave_min(
+                    &foundation_keyboard, FOUNDATION_DEVELOPER_MODE))
                 --voice.octave;
             if (events.pressed & (1u << B_OCTUP) &&
-                voice.octave < FOUNDATION_OCTAVE_MAX)
+                voice.octave < fm_keyboard_octave_max(
+                    &foundation_keyboard, FOUNDATION_DEVELOPER_MODE))
                 ++voice.octave;
         }
         if ((performance_buttons & (1u << B_ARP)) &&
@@ -693,11 +701,13 @@ static void drain_buttons(void)
         return;
     }
     if (events.pressed & (1u << B_OCTDN)) {
-        if (voice.octave > FOUNDATION_OCTAVE_MIN)
+        if (voice.octave > fm_keyboard_octave_min(
+                &foundation_keyboard, FOUNDATION_DEVELOPER_MODE))
             --voice.octave;
     }
     if (events.pressed & (1u << B_OCTUP)) {
-        if (voice.octave < FOUNDATION_OCTAVE_MAX)
+        if (voice.octave < fm_keyboard_octave_max(
+                &foundation_keyboard, FOUNDATION_DEVELOPER_MODE))
             ++voice.octave;
     }
 }
@@ -841,7 +851,8 @@ static void update_lights(void)
     const uint32_t all_keys = (1u << NKEYS) - 1u;
     const uint32_t buttons = voice.gestures.previous;
     uint32_t midi_keys = 0u;
-    int base_note = 53 + 12 * voice.octave;
+    int base_note = fm_keyboard_note_for_key(&foundation_keyboard,
+                                             voice.octave, 0u);
 
     if (voice.note_source == FM_NOTE_SOURCE_MIDI && voice.gate &&
         voice.note >= base_note &&
@@ -865,8 +876,10 @@ static void update_lights(void)
                    voice.input.touch_keys, midi_keys, 1);
     fm_led_range_indicate(
         &voice.leds, voice.credits_page ? 0 : voice.octave,
-        voice.credits_page ? 0 : FOUNDATION_OCTAVE_MIN,
-        voice.credits_page ? 0 : FOUNDATION_OCTAVE_MAX,
+        voice.credits_page ? 0 : fm_keyboard_octave_min(
+            &foundation_keyboard, FOUNDATION_DEVELOPER_MODE),
+        voice.credits_page ? 0 : fm_keyboard_octave_max(
+            &foundation_keyboard, FOUNDATION_DEVELOPER_MODE),
         1u << B_OCTDN, 1u << B_OCTUP);
     plat_lights(voice.leds.bright_buttons, voice.leds.bright_keys,
                 voice.leds.dim_buttons, voice.leds.dim_keys,
@@ -896,6 +909,7 @@ void app_init(void)
         fm_fx_shell_register(&voice.fx, &foundation_fx_descriptors[index]);
     voice.midi_channel = FOUNDATION_MIDI_CHANNEL_OMNI;
     voice.midi_input_mode = FM_MIDI_INPUT_ALL;
+    voice.octave = (int8_t)fm_keyboard_octave_default(&foundation_keyboard);
     fm_arp_init(&voice.arp, FOUNDATION_DEFAULT_TEMPO,
                 FOUNDATION_CLOCK_INTERNAL, FOUNDATION_DEFAULT_CLOCK_RATE,
                 FOUNDATION_ARP_UP, arp_output);
@@ -996,17 +1010,7 @@ static void foundation_int_text(int32_t value, char *out)
 
 static void foundation_note_name(int32_t note, char *out)
 {
-    static const char *const pitch_name[12] = {
-        "C", "C#", "D", "D#", "E", "F",
-        "F#", "G", "G#", "A", "A#", "B"
-    };
-    const char *name = pitch_name[note % 12];
-    int octave = note / 12;
-
-    while (*name)
-        *out++ = *name++;
-    *out++ = (char)('0' + octave);
-    *out = 0;
+    fm_keyboard_note_name(note, out);
 }
 
 static void draw_foundation_pedalboard(void)
@@ -1619,7 +1623,7 @@ void app_splash(void)
 static void draw_ui(void)
 {
     char value[16];
-    char note_name[4];
+    char note_name[8];
     int32_t note = voice.note;
     uint32_t master = plat_master() * 100u / 4096u;
     static const char *const encoder_name[NE] = {"SELECT", "ALGO", "PRESET", "K1", "K2", "K3", "K4"};

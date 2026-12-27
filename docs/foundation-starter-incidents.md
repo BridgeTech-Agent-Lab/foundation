@@ -956,3 +956,27 @@ before any range tuning begins. A failed endpoint test stops implementation
 changes until the contract table, host expectation, and displayed diagnostic
 agree. This prevents another split/octave correction cycle from being
 debugged by guesswork.
+
+## Foundation keyboard-range hardening — 2026-12-26
+
+The range incident was converted into reusable Foundation behavior rather
+than remaining product-only advice. `framework/keyboard.h` now provides one
+`FmKeyboardContract` containing the note-label convention, physical key-zero
+mapping, player range, Bass/Perc range, string range, production and DEV
+octave bounds, and boot octave. It also provides the shared key-to-note,
+range, voice-role, octave-bound, and note-name helpers.
+
+The Foundation probe now uses that contract, and its unit test exercises the
+exact F0–G6/Bass/Perc/String boundary table that exposed The Elk's mistake.
+The generated product starter now inherits the same contract, displays the
+current note name, MIDI number, and octave in DEV, accepts DEV MIDI 0 and 127,
+and has native endpoint expectations for physical keys and octave travel.
+
+The Foundation inheritance policy now also requires a product to stop and ask
+the prompter before implementing behavior that is not clearly rooted in
+Foundation. This includes ambiguous keyboard conventions, splits, ranges,
+diagnostics, and hardware mappings. The product contract and tests must record
+the answer before hardware validation.
+
+Status: implemented in the current Foundation hardening pass; native CI is
+the remaining verification gate.

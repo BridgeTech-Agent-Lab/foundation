@@ -15,7 +15,7 @@ PINNED_BASE = "4860f8cd8ae671a8f69cccf279fbc1c2dc475680"
 FOUNDATION_REPOSITORY = "https://github.com/BridgeTech-Agent-Lab/foundation"
 FOUNDATION_FRAMEWORK = ",".join((
     "arp.h", "cc.h", "control.h", "credits.h", "display.h", "encoder.h",
-    "fx.h", "gesture.h", "input.h", "instrument.c", "instrument.h", "led.h",
+    "fx.h", "gesture.h", "input.h", "instrument.c", "instrument.h", "keyboard.h",
     "lfo.h", "lfo_control.h", "midi.h", "note.h", "page.h", "persistence.h",
     "render.h", "touch.h",
 ))

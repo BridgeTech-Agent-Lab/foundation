@@ -59,6 +59,22 @@ the product's panic action. The helper deliberately does not poll a platform
 or generate audio, which keeps those lifecycle and musical decisions in the
 product layer.
 
+### Keyboard and voice-range contract
+
+Products with a physical keybed, transposition, splits, or layered voices
+must use `framework/keyboard.h` to define one `FmKeyboardContract`. It records
+the note-label convention, the MIDI note of physical key zero at octave zero,
+the union player range, each voice range, production and DEV octave limits,
+and the boot octave. The helper owns key-to-note arithmetic, range decisions,
+voice-role checks, octave bounds, and note-name formatting. Do not duplicate
+those calculations in product code.
+
+The contract test must cover the physical low and high endpoints, one MIDI
+note outside each union boundary, every split boundary, intentional layering,
+DEV MIDI 0 and 127, and DEV's separation from product voice gates. If a
+requested behavior is not clearly rooted in Foundation, stop and ask the
+prompter before implementing it; record the answer in the product contract.
+
 `framework/midi.h` normalizes MIDI note-on, note-off, and velocity-zero
 note-on messages into `FmMidiNoteEvent` after applying the product's channel
 and note-range policy. `framework/note.h` tracks ownership separately for the

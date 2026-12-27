@@ -13,6 +13,16 @@ Foundation is a reusable base, not an optional reference. A product may use
 only the services it needs, but it must begin from the shared framework and
 make its intentional exclusions explicit.
 
+## Foundation-rooted work rule
+
+When a requested behavior, helper, page, diagnostic, input mapping, range,
+split, or other implementation detail is not clearly rooted in an existing
+Foundation service or contract, stop and ask the prompter before implementing
+it. Do not resolve ambiguity by importing a familiar convention, copying a
+product-local pattern, or guessing what the hardware means. Record the answer
+in the product contract and test it before continuing. When in doubt, ask the
+prompter.
+
 ## Required bootstrap record
 
 Before adding the product's voice or instrument-specific UI, the repository

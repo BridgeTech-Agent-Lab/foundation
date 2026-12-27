@@ -17,6 +17,12 @@ keep them with the product for every release. Existing products update their
 snapshot deliberately when they need a Foundation correction or capability;
 they do not silently follow Foundation `main`.
 
+If a behavior, helper, page, diagnostic, input mapping, range, split, or
+hardware convention is not clearly rooted in Foundation, stop and ask the
+prompter before implementing it. Do not guess or import a convention from
+another product; record the answer in the product contract and tests. When in
+doubt, ask the prompter.
+
 Do not bootstrap a new product by copying an older synth repository or by
 selectively copying helpers from another product. Use
 `tools/create_native_product.py` and keep the generated shared framework,
@@ -43,6 +49,8 @@ The generated product owns:
 - product metadata and any generated raster assets;
 - a shared-rendered Credits page with a lit HOME exit affordance;
 - a two-page DEV diagnostic screen with SEL navigation and generated identity;
+- `framework/keyboard.h`, with one explicit keyboard/range contract and DEV
+  note/octave diagnostics;
 - `tools/generate_assets.py` and the shared deterministic raster generator;
 - `tools/check_target_arithmetic.py`, which rejects target-unsafe wide
   division before the SDK build;
