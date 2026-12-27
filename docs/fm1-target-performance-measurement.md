@@ -36,7 +36,7 @@ flashing another package.
    - idle UI and display redraws;
    - sustained notes and repeated note presses/releases;
    - the full octave range and MIDI input;
-   - the MIDI, FX, Credits, stub, and LFO pages;
+   - the MIDI, FX, Credits, standard family, and LFO pages;
    - both LFOs enabled at their highest visible settings;
    - ARP running while notes and UI controls are active; and
    - PLAY panic and rapid page/control changes.

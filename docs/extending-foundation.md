@@ -24,7 +24,8 @@ A product application owns its:
 
 - Audio voice and modulation model
 - Encoder ranges and parameter mapping
-- Button actions and page behavior
+- Product-owned button actions and page extensions (the standard Foundation
+  family routing remains inherited)
 - Preset/state model and persistence policy
 - Product display and terminology
 - Host scenarios and product-specific acceptance tests
@@ -32,7 +33,17 @@ A product application owns its:
 
 The Foundation supplies the FM-1 application lifecycle, audio callback,
 keybed/touch path, MIDI plumbing, display primitives, encoder detents, host
-simulator contract, and native package path.
+simulator contract, native package path, and the complete standard product
+shell. A generated starter wires the GLO/MIDI and MAIN Output family, FX and
+calibration, EDIT, ENV, LFO, SAVE, REC, SEQ, DEV, Credits, page-controller,
+LED, ARP, LFO, input, and MAIN-output contracts immediately. The starter's
+audio path is intentionally silent until the product adds its voice and DSP.
+Product work extends those contracts; it does not begin by recreating them.
+
+If a product does not need one of these standard Foundation features, that is
+an explicit product decision: ask the prompter first, record the approved
+exception in the conformance document, and add host coverage proving the
+remaining shell is still intentional.
 
 Audio-producing products may also adopt `framework/output.h`. It provides the
 shared MAIN attenuation contract: a volatile `-24 dB` safe boot default,
@@ -99,13 +110,19 @@ clear compile-time error instead of a late native link failure. The Foundation
 workflow also runs `tools/check_touch_contract.py` before installing the
 toolchain, so a product with an incomplete lifecycle is rejected early.
 
-The Foundation probe and its workflow are the reference starter structure;
+The Foundation probe and its workflow are the reference implementation;
 the old `foundation-probe-v1.0.1` validation record is historical, not the
 recommended starting point. New products should normally be generated with
 `tools/create_native_product.py`, then retain the exact Foundation commit
 recorded in `foundation.snapshot`. Copy the application overlay, framework
 headers, generated assets, host scenario, and native workflow together, then
 change only the product-owned voice, controls, UI, metadata, and tests.
+
+The generated application already composes every standard Foundation family.
+It is not a menu of unused renderer files: its page controller, descriptors,
+standard render calls, state services, LEDs, and host scenario are wired at
+generation time. Remove or replace one only after an explicit exception has
+been approved and recorded.
 
 The starter overlays the runtime implementation in `framework/instrument.c`
 and includes it in the FM-1 unity build. Products using the timed

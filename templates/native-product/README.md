@@ -37,6 +37,16 @@ It also includes `foundation.snapshot` and
 record the exact Foundation commit and the boundary between inherited and
 product-owned behavior.
 
+The generated application is a complete Foundation shell, not a collection
+of disconnected examples. It starts with every standard Foundation family
+wired and usable: GLO/MIDI (including MAIN Output), FX and calibration,
+EDIT, ENV, LFO, SAVE, REC, SEQ, DEV, Credits, page navigation, performance
+controls, LEDs, MIDI/input plumbing, ARP state, LFO state, and MAIN-output
+state. The starter audio path is intentionally silent until the product adds
+its own voice and DSP. A product may omit or replace a Foundation feature
+only through an explicit, prompter-approved exception recorded in its
+conformance document and host tests.
+
 Use `tools/create_native_product.py` from the Foundation repository to create
 a new product repository with this starter, the shared framework headers and
 tests, the touch-contract checker, and a configured native CI workflow.
@@ -48,6 +58,13 @@ The generated product owns:
 - `__PRODUCT_DIR__/tests/basic.txt`;
 - product metadata and any generated raster assets;
 - a shared-rendered Credits page with a lit HOME exit affordance;
+- the complete Foundation standard page shell: GLO/MIDI and MAIN Output,
+  FX with calibration pages, EDIT, ENV, LFO, SAVE, REC, and SEQ, all using
+  the shared page controller, LEDs, performance-button policy, and standard
+  renderers;
+- functional Foundation ARP, LFO, FX-shell, calibration, MAIN-output, MIDI,
+  encoder, and page-controller state with bounded starter controls; these
+  services are audio-neutral until the product connects its DSP;
 - a two-page DEV diagnostic screen using `framework/dev.h` and
   `fm_standard_render_dev()`, with SEL navigation, generated identity,
   current-note/source/gate feedback, and the full diagnostic octave/MIDI

@@ -75,3 +75,103 @@ release EDIT
 tap HOME
 wait 10
 expect credits_page 0
+
+# Every Foundation standard family is present and usable in the generated
+# starter. The starter is audio-safe, but these are real page/controller
+# interactions rather than visual placeholders.
+tap GLO
+wait 10
+expect page 1
+tap GLO
+wait 10
+expect page 2
+tap GLO
+wait 10
+expect page 3
+tap GLO
+wait 10
+expect page 18
+turn K1 3
+wait 10
+expect main_db -21
+tap HOME
+wait 10
+expect page 0
+tap ARP
+wait 10
+expect arp_active 1
+tap ARP
+wait 10
+expect arp_active 0
+
+tap FX
+wait 10
+expect page 4
+expect fx_page 1
+tap SEL
+wait 10
+expect fx_cal_page 1
+expect fx_cal_page_count 2
+expect fx_cal_param0 64
+turn K1 3
+wait 10
+expect fx_cal_param0 67
+tap SEL
+wait 10
+expect fx_cal_page 2
+expect fx_cal_param1 32
+tap FX
+wait 10
+expect fx_cal_page 0
+tap FX
+wait 10
+expect page 5
+expect fx_selected 1
+tap HOME
+wait 10
+expect page 0
+
+tap EDIT
+wait 10
+expect page 6
+tap EDIT
+wait 10
+expect page 7
+tap HOME
+tap ENV
+wait 10
+expect page 8
+tap ENV
+wait 10
+expect page 9
+tap HOME
+tap LFO
+wait 10
+expect page 10
+tap LFO
+wait 10
+expect page 11
+tap HOME
+tap SAVE
+wait 10
+expect page 12
+tap SAVE
+wait 10
+expect page 13
+tap HOME
+tap REC
+wait 10
+expect page 14
+tap REC
+wait 10
+expect page 15
+tap HOME
+tap SEQ
+wait 10
+expect page 16
+tap SEQ
+wait 10
+expect page 17
+tap HOME
+wait 10
+expect page 0

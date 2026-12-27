@@ -1246,3 +1246,49 @@ explicit product-specific exception.
 Status: Foundation renderer correction implemented and awaiting the automatic
 native build. Product migrations remain intentionally deferred until The Elk
 adopts and validates the corrected SEQ model.
+
+## Foundation starter composed only a subset of the inherited shell — 2026-12-27
+
+### Symptom
+
+The generated starter copied the Foundation framework and renderer code, but
+its application used only the shared Credits and DEV renderers. The normal
+starter screen was a product-local safe-silence canvas, the GLO LED was lit
+without a working GLO page, and the generated application did not route the
+standard MIDI, MAIN Output, FX, calibration, LFO, EDIT, ENV, SAVE, REC, or
+SEQ families.
+
+### Root cause
+
+Foundation was treated as a library of optional parts rather than as the
+default product bootstrap. The presence of a renderer in `framework/` was
+mistaken for adoption by the generated application. This directly violated
+the Foundation contract: a new product receives the complete Foundation
+shell unless the prompter explicitly approves an omission during product
+design.
+
+### Impact
+
+Bootstrapping a new product would have required rebuilding the standard page
+controller, family routing, renderer dispatch, LED policy, ARP/MIDI/MAIN/LFO
+state, FX calibration behavior, and host coverage before product work could
+begin. That is visual and behavioral product debt, not merely unused code.
+
+### Correction and prevention
+
+The generated starter now composes every standard Foundation family by
+default. It contains the complete page descriptor table, shared controller,
+entry/exit/performance semantics, standard renderer dispatch, bounded generic
+controls, functional ARP/MIDI/MAIN/LFO/FX/calibration state, Credits/DEV,
+LEDs, and host coverage for all families. Its audio path remains deliberate
+safe silence until product DSP is added.
+
+The bootstrap rule is now explicit: framework code and starter application
+composition are both part of Foundation inheritance. A product may omit or
+replace a standard feature only after the prompter approves it and the
+product conformance record and tests state the exception. Foundation CI must
+validate the generated starter's standard renderer call sites, page IDs, and
+host navigation before the starter is accepted.
+
+Status: starter correction implemented locally; automatic native validation
+is pending.

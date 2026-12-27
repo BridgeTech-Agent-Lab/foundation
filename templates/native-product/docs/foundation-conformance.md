@@ -9,8 +9,18 @@ This product was generated from the Foundation native-product starter.
 
 ## Adopted Foundation services
 
-List the shared Foundation services used by this product and the tests that
-cover them.
+The generated starter adopts the complete standard Foundation shell by
+default. This includes the page controller and descriptors for GLO/MIDI and
+MAIN Output, FX and calibration, EDIT, ENV, LFO, SAVE, REC, and SEQ; the
+shared renderers; Credits and DEV; input/MIDI; ARP; LFO state; encoder
+routing; LEDs; and MAIN-output state. The starter audio path is deliberately
+silent, so product DSP is the only intentionally unfinished part.
+
+When product work begins, replace this paragraph with the product's concrete
+DSP and control bindings and name the host tests that cover each adopted
+service. Do not remove a standard family because its initial content is
+generic. If the product genuinely does not need a Foundation feature, record
+the explicit prompter-approved exception under the omission section below.
 
 For audio-producing products, explicitly record whether `framework/output.h`
 is adopted. If adopted, apply MAIN attenuation after voice/FX processing and

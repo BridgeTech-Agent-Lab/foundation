@@ -124,12 +124,51 @@ jobs:
             "$starter/starter-check/app.c"
           grep -Fq 'fm_standard_render_credits' \
             "$starter/starter-check/app.c"
-          grep -Fq 'FmLedFrame starter_leds' "$starter/starter-check/app.c"
+          grep -Fq '#include "framework/page.h"' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_page_controller_select' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_page_controller_exit_if_pressed' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_midi' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_main_output' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_fx' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_calibration' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_lfo' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_edit' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_env' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_save' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_rec' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_seq' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'STARTER_PAGE_MAIN_OUTPUT = 18' \
+            "$starter/starter-check/app.c"
+          grep -Fq 'FmArpeggiator' "$starter/starter-check/app.c"
+          grep -Fq 'FmLfoControl' "$starter/starter-check/app.c"
+          grep -Fq 'FmMainOutput' "$starter/starter-check/app.c"
+          grep -Fq 'FmLedFrame leds' "$starter/starter-check/app.c"
           grep -Fq 'wav starter-check-native.wav' "$starter/starter-check/tests/basic.txt"
           grep -Fq 'wait 1600' "$starter/starter-check/tests/basic.txt"
           grep -Fq 'expect dev_page 1' \
             "$starter/starter-check/tests/basic.txt"
           grep -Fq 'expect credits_home_led 1' \
+            "$starter/starter-check/tests/basic.txt"
+          for page in 1 2 3 18 4 5 6 7 8 9 10 11 12 13 14 15 16 17; do
+            grep -Fq "expect page $page" \
+              "$starter/starter-check/tests/basic.txt"
+          done
+          grep -Fq 'expect fx_cal_page_count 2' \
+            "$starter/starter-check/tests/basic.txt"
+          grep -Fq 'expect arp_active 1' \
             "$starter/starter-check/tests/basic.txt"
           grep -Fq '#define APP_NAME "STARTER-CHECK"' \
             "$starter/starter-check/app.h"
