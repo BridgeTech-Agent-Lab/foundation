@@ -782,24 +782,41 @@ controls such as octave buttons, and their host tests must cover keybed input,
 octave movement, and unrestricted DEV MIDI separately from the product's
 player-facing note range.
 
-## The Elk DEV MIDI diagnostic — audio-callback-only queue service — 2026-12-26
+## The Elk DEV current-note diagnostic — bootstrap chain and cross-source state — 2026-12-26
 
-After the DEV display and unrestricted MIDI policy were corrected, The Elk's
-native smoke test still failed when it sent MIDI note 23: the keybed diagnostic
-accepted note 53, `dev_ui` was active, but the displayed note remained `-1`.
-The same product accepted normal-range MIDI later in the test, so this was not
-evidence of a bad MIDI packet or an incorrect 0..127 policy.
+The Elk exposed several related bootstrap failures while implementing the
+DEV screen that should have been inherited from Foundation from the beginning:
 
-The remaining bootstrap weakness was that The Elk drained its already-decoded
-MIDI queue only from `app_render()`. That coupled a UI diagnostic's visibility
-to the audio callback schedule. The Elk now also services the queue from the
-normal `app_frame()` input path, while retaining the render-path drain for
-normal low-latency playing. The product correction was pushed in commit
-`e4d83c3`.
+- the first screen displayed `LAST MIDI NOTE`, so a physical keybed press
+  remained visually at `-1`;
+- the DEV branch did not forward `OCT-` and `OCT+` diagnostics;
+- the first correction displayed the Foundation-style current note and name,
+  but the out-of-range DEV MIDI assertion still failed;
+- an attempted fix tied the problem to audio-callback servicing and added an
+  unnecessary second MIDI drain, but the same host failure remained;
+- the verified cause was cross-source event ordering: the physical keybed
+  release for note 53 was still pending when MIDI note 23 arrived. The MIDI
+  note was accepted, then the later keybed release unconditionally overwrote
+  the displayed current note with `-1`.
 
-Bootstrap rule: DEV input diagnostics must not depend solely on an audio
-render callback. A starter product must service shared MIDI input from a
-reliable foreground/input path, and its native smoke test must verify both a
-physical keybed note and an out-of-player-range MIDI note while DEV is active.
-Products must continue using the shared Foundation MIDI decoder and policy;
-this incident does not justify product-specific MIDI parsing.
+The final correction keeps the shared Foundation MIDI decoder and note tracker,
+clears the displayed note only when the released note is the displayed note,
+and selects another still-held note when necessary. The fix was pushed in The
+Elk commit `e1fd024`; the subsequent native build passed, including the
+`note == 23` assertion.
+
+This sequence consumed multiple native builds because the product recreated a
+Foundation diagnostic instead of starting from a standard current-note state
+model. The product's normal note range, DEV's unrestricted MIDI range, the
+physical keybed, and external MIDI were treated as separate concerns when
+they should have been one Foundation-owned diagnostic contract.
+
+Bootstrap rule: every Foundation product starter must provide the standard DEV
+current-note diagnostic from the outset. It must show the active MIDI note and
+name for either keybed or external MIDI input, forward `OCT-`/`OCT+`, accept
+MIDI 0..127 while DEV is active, and maintain current-note state across
+multiple input sources. A release from one source must not erase another
+source's still-held note. Native tests must cover keybed input, octave
+movement, an out-of-player-range MIDI note, and cross-source release ordering.
+Products must not invent a product-specific `LAST MIDI NOTE` field or separate
+MIDI parsing/state model when Foundation already owns this contract.
