@@ -435,6 +435,7 @@ jobs:
           cp project/framework/encoder.h fm1-base/foundation/framework/encoder.h
           cp project/framework/fx.h fm1-base/foundation/framework/fx.h
           cp project/framework/gesture.h fm1-base/foundation/framework/gesture.h
+          cp project/framework/keyboard.h fm1-base/foundation/framework/keyboard.h
           cp project/framework/led.h fm1-base/foundation/framework/led.h
           cp project/framework/midi.h fm1-base/foundation/framework/midi.h
           cp project/framework/persistence.h fm1-base/foundation/framework/persistence.h
@@ -479,6 +480,15 @@ jobs:
               text += "\ndebug_stats = true\n"
           path.write_text(text)
           PY
+
+      - name: Verify foundation framework overlay
+        working-directory: fm1-base
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r header; do
+            test -s "foundation/framework/$header"
+          done < <(sed -n 's/^#include "framework\/\([^"/]*\.h\)".*/\1/p' foundation/app.c)
 
       - name: Normalize pinned fm1-base release identity
         working-directory: fm1-base
@@ -609,8 +619,9 @@ jobs:
           grep -Fq 'draw_foundation_pedalboard' foundation/app.c
           grep -Fq 'cv_text(8, 154, &FONT_XS, "PEDALS", C_GRAY)' foundation/app.c
           grep -Fq 'int active = voice.note >= 0 ? voice.note % 12 : -1' foundation/app.c
-          grep -Fq 'FOUNDATION_OCTAVE_MIN = -4' foundation/app.c
-          grep -Fq 'FOUNDATION_OCTAVE_MAX = 4' foundation/app.c
+          grep -Fq 'FmKeyboardContract foundation_keyboard' foundation/app.c
+          grep -Fq 'fm_keyboard_octave_min' foundation/app.c
+          grep -Fq 'fm_keyboard_octave_max' foundation/app.c
           grep -Fq 'licence = "MPL-2.0"' foundation/fm1.toml
           grep -Fq 'mirror = true' foundation/fm1.toml
           grep -Fq '#define APP_SPLASH' foundation/app.h
@@ -649,6 +660,8 @@ jobs:
           test -s foundation/framework/encoder.h
           test -s foundation/framework/fx.h
           test -s foundation/framework/gesture.h
+          test -s foundation/framework/keyboard.h
+          grep -Fq 'FmKeyboardContract' foundation/framework/keyboard.h
           test -s foundation/framework/led.h
           test -s foundation/framework/persistence.h
           test -s foundation/framework/touch.h

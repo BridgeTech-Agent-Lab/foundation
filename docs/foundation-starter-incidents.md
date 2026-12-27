@@ -980,3 +980,25 @@ the answer before hardware validation.
 
 Status: implemented in the current Foundation hardening pass; native CI is
 the remaining verification gate.
+
+## Keyboard framework overlay omission — 2026-12-26
+
+The first CI run after this hardening pass failed while building the complete
+native package because `foundation/app.c` included `framework/keyboard.h`, but
+the workflow's explicit native overlay list did not copy that header into
+`fm1-base/foundation/framework/`. The starter-generation and inheritance
+manifests had been updated, but the Foundation package overlay had not.
+
+The correction adds `keyboard.h` to the native overlay and package preflight
+checks, and replaces stale preflight assertions for the removed local octave
+constants with assertions for `foundation_keyboard` and its shared octave
+helpers. The incident exposes a remaining maintenance hazard: Foundation
+framework files are represented in several workflow and validation manifests.
+
+Prevention: every new Foundation framework file must update the generator,
+inheritance checker, native overlay, package preflight, and compatibility
+checks together; the native workflow now checks every framework header included
+by `foundation/app.c` immediately after overlay and before the target compiler
+is invoked.
+
+Status: corrected and pushed for CI verification.
