@@ -154,6 +154,24 @@ wait 30
 expect fx_page 1
 expect fx_selected 0
 expect fx_enabled 0
+tap SEL
+wait 30
+expect fx_cal_page 1
+expect fx_cal_page_count 2
+expect fx_cal_param0 64
+turn K1 3
+wait 30
+expect fx_cal_param0 67
+tap SEL
+wait 30
+expect fx_cal_page 2
+expect fx_cal_param1 32
+tap SEL
+wait 30
+expect fx_cal_page 1
+tap FX
+wait 30
+expect fx_cal_page 0
 tap ARP
 wait 30
 expect arp_active 1
@@ -175,6 +193,16 @@ expect fx_param0 3
 tap FX
 wait 30
 expect fx_selected 1
+tap SEL
+wait 30
+expect fx_cal_page 1
+expect fx_cal_page_count 2
+tap SEL
+wait 30
+expect fx_cal_page 2
+tap FX
+wait 30
+expect fx_cal_page 0
 tap FX
 wait 30
 expect fx_selected 0

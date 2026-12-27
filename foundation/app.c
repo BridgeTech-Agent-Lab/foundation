@@ -44,6 +44,8 @@ typedef struct {
     FmDisplayState display;
     FmLedFrame leds;
     FmFxShell fx;
+    FmCalibrationState fx_calibration;
+    int32_t fx_calibration_values[FM_FX_MAX_EFFECTS][2];
     FmPageController pages;
     FmInputPump input;
     FmLfoBank lfos;
@@ -243,6 +245,13 @@ static const FmFxDescriptor foundation_fx_descriptors[] = {
     {200u, "FX SLOT 1", 4u, foundation_fx_parameters},
     {201u, "FX SLOT 2", 4u, foundation_fx_parameters}
 };
+static const FmCalibrationParameter foundation_fx_calibration_parameters[] = {
+    {"cal_1", "CAL 1", "value", 0, 127, 64},
+    {"cal_2", "CAL 2", "value", 0, 127, 32}
+};
+static const FmCalibrationDescriptor foundation_fx_calibration = {
+    2u, foundation_fx_calibration_parameters
+};
 
 static const FmCreditsDescriptor foundation_credits = {
     "FM1 FOUNDATION", FOUNDATION_BUILD_LABEL, FOUNDATION_PACKAGE_ID,
@@ -285,6 +294,11 @@ static void foundation_arp_silence(void *context)
     instrument->note = -1;
     instrument->note_source = FM_NOTE_SOURCE_COUNT;
     instrument->gate = 0;
+}
+
+static const FmCalibrationDescriptor *foundation_fx_calibration_descriptor(void)
+{
+    return &foundation_fx_calibration;
 }
 
 static void foundation_input_panic(void *context)
@@ -641,10 +655,31 @@ static void drain_buttons(void)
         performance_buttons = fm_page_controller_performance_buttons(
             &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT);
 
+        if (voice.fx.active && fm_calibration_active(
+                &voice.fx_calibration)) {
+            if (events.short_press & (1u << B_FX)) {
+                fm_calibration_exit(&voice.fx_calibration);
+                return;
+            }
+            if (events.short_press & (1u << B_SEL)) {
+                fm_calibration_advance(
+                    &voice.fx_calibration,
+                    foundation_fx_calibration_descriptor());
+                return;
+            }
+        }
+        if (voice.fx.active && (events.short_press & (1u << B_SEL))) {
+            fm_calibration_advance(
+                &voice.fx_calibration,
+                foundation_fx_calibration_descriptor());
+            return;
+        }
+
         if (fm_page_controller_exit_if_pressed(
                 &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT,
                 events.short_press)) {
             fm_fx_shell_exit(&voice.fx);
+            fm_calibration_exit(&voice.fx_calibration);
             return;
         }
     }
@@ -656,6 +691,7 @@ static void drain_buttons(void)
         entry_button = B_EDIT;
     if (entry_button < 32u) {
         fm_fx_shell_exit(&voice.fx);
+        fm_calibration_exit(&voice.fx_calibration);
         uint8_t page = fm_page_controller_select(
             &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT,
             entry_button);
@@ -690,6 +726,7 @@ static void drain_buttons(void)
     }
     if (events.short_press & (1u << B_LFO)) {
         fm_fx_shell_exit(&voice.fx);
+        fm_calibration_exit(&voice.fx_calibration);
         (void)fm_page_controller_select(
             &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT, B_LFO);
         return;
@@ -825,6 +862,23 @@ static void drain_encoders(void)
             fm_arp_set_type(&voice.arp, type);
         return;
     }
+    if (voice.fx.active && fm_calibration_active(&voice.fx_calibration)) {
+        int32_t value = voice.fx_calibration_values[voice.fx.selected][
+            voice.fx_calibration.page - 1u];
+        int32_t next = value;
+
+        for (uint32_t role = EN_SELECT; role <= EN_K4; ++role) {
+            int32_t delta = fm_encoder_accelerated_delta(
+                &voice.encoder_acceleration[role], plat_enc((int)role));
+            if (role == EN_K1 && delta)
+                (void)fm_calibration_adjust(
+                    foundation_fx_calibration_descriptor(),
+                    voice.fx_calibration.page, value, delta, &next);
+        }
+        voice.fx_calibration_values[voice.fx.selected][
+            voice.fx_calibration.page - 1u] = next;
+        return;
+    }
     if (voice.fx.active) {
         int32_t select_delta = fm_encoder_accelerated_delta(
             &voice.encoder_acceleration[EN_SELECT], plat_enc(EN_SELECT));
@@ -908,6 +962,11 @@ void app_init(void)
     for (uint32_t index = 0; index < sizeof foundation_fx_descriptors /
                                   sizeof foundation_fx_descriptors[0]; ++index)
         fm_fx_shell_register(&voice.fx, &foundation_fx_descriptors[index]);
+    fm_calibration_init(&voice.fx_calibration);
+    for (uint32_t slot = 0u; slot < FM_FX_MAX_EFFECTS; ++slot)
+        for (uint32_t page = 0u; page < 2u; ++page)
+            voice.fx_calibration_values[slot][page] =
+                foundation_fx_calibration_parameters[page].initial;
     voice.midi_channel = FOUNDATION_MIDI_CHANNEL_OMNI;
     voice.midi_input_mode = FM_MIDI_INPUT_ALL;
     voice.octave = (int8_t)fm_keyboard_octave_default(&foundation_keyboard);
@@ -1425,6 +1484,35 @@ static void draw_lfo_page(void)
     fm_standard_render_lfo(&foundation_render_ops, &model);
 }
 
+static void draw_fx_calibration_page(void)
+{
+    const FmCalibrationDescriptor *descriptor =
+        foundation_fx_calibration_descriptor();
+    const FmCalibrationParameter *parameter = fm_calibration_parameter(
+        descriptor, voice.fx_calibration.page);
+    char page[8];
+    char pages[8];
+    char value[16];
+    char label[32];
+    FmCalibrationRenderModel model;
+
+    if (!parameter)
+        return;
+    foundation_int_text((int32_t)voice.fx_calibration.page, page);
+    foundation_int_text((int32_t)fm_calibration_page_count(descriptor), pages);
+    foundation_int_text(voice.fx_calibration_values[voice.fx.selected][
+        voice.fx_calibration.page - 1u], value);
+    fm_calibration_label(parameter->name, label, sizeof label);
+    model.active = 1u;
+    model.effect_name = voice.fx.selected == 0u ? "FX SLOT 1" : "FX SLOT 2";
+    model.page_number = page;
+    model.page_count = pages;
+    model.parameter_name = label;
+    model.value = value;
+    model.unit = parameter->unit;
+    fm_standard_render_calibration(&foundation_render_ops, &model);
+}
+
 static void draw_fx_page(void)
 {
     const FmFxDescriptor *effect = fm_fx_shell_selected(&voice.fx);
@@ -1635,6 +1723,11 @@ static void draw_ui(void)
     signature = fm_display_signature_mix(signature, voice.fx.selected);
     signature = fm_display_signature_mix(signature,
                                          fm_fx_shell_enabled(&voice.fx));
+    signature = fm_display_signature_mix(signature, voice.fx_calibration.page);
+    for (uint32_t page = 0u; page < 2u; ++page)
+        signature = fm_display_signature_mix(
+            signature, (uint32_t)voice.fx_calibration_values[
+                voice.fx.selected][page]);
     for (uint32_t parameter = 0; parameter < FM_FX_PARAMETER_COUNT;
          ++parameter)
         signature = fm_display_signature_mix(
@@ -1721,6 +1814,10 @@ static void draw_ui(void)
     }
     if (voice.pages.active_id == FOUNDATION_PAGE_MIDI_MANAGEMENT) {
         draw_midi_page();
+        return;
+    }
+    if (voice.fx.active && fm_calibration_active(&voice.fx_calibration)) {
+        draw_fx_calibration_page();
         return;
     }
     if (voice.fx.active) {
@@ -1846,6 +1943,18 @@ int app_expect(const char *what, int *got)
         *got = (int)voice.leds.bright_keys;
     else if (same_text(what, "fx_page"))
         *got = voice.fx.active;
+    else if (same_text(what, "fx_cal_page"))
+        *got = voice.fx.active ? voice.fx_calibration.page : 0;
+    else if (same_text(what, "fx_cal_page_count"))
+        *got = voice.fx.active
+            ? fm_calibration_page_count(
+                foundation_fx_calibration_descriptor()) : 0;
+    else if (same_text(what, "fx_cal_param0"))
+        *got = voice.fx.active
+            ? (int)voice.fx_calibration_values[voice.fx.selected][0] : 0;
+    else if (same_text(what, "fx_cal_param1"))
+        *got = voice.fx.active
+            ? (int)voice.fx_calibration_values[voice.fx.selected][1] : 0;
     else if (same_text(what, "page"))
         *got = voice.pages.active_id;
     else if (same_text(what, "fx_selected"))

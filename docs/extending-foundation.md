@@ -199,8 +199,9 @@ the actual DSP and decides when to apply the values.
 
 The Foundation probe exposes the reference interaction: `FX` enters and cycles
 the two FX pages, `HOME` exits them, and K1–K4 edit the four parameter slots.
-Its two displayed slots are intentionally inert placeholders so the reusable
-UI/control contract can be tested without claiming that Foundation contains an
+Its two displayed slots are intentionally audio-inert placeholders. Each slot
+also exposes two inert calibration pages so the shared multi-page calibration
+interaction can be exercised without claiming that Foundation contains an
 effect. A product should register named effects and connect the returned values
 to its own audio graph.
 
