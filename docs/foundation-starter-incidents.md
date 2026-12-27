@@ -1030,3 +1030,26 @@ product-local rendering of a standard family as a bootstrap review item.
 
 Status: open; The Elk retrofit is pending. No The Elk code was changed while
 recording this incident.
+
+## DEV renderer remains template-local — 2026-12-26
+
+Foundation provides a standard DEV behavior contract through the generated
+product starter: boot-time DEV entry, diagnostic page state, current-note and
+octave feedback, unrestricted DEV MIDI, and SEL navigation. However, the
+starter still draws those DEV pages directly with `cv_text()` in
+`templates/native-product/app.c`. `framework/render.h` has reusable renderers
+for Credits, MIDI, MAIN, LFO, FX, and stub pages, but no reusable DEV render
+model or `fm_standard_render_dev()` family renderer.
+
+This gap made it possible for The Elk to replace the starter DEV page with a
+product-local implementation and drift from the Foundation diagnostic
+contract. The behavior was standardized, but the presentation and page
+abstraction were not.
+
+Hardening item: promote the standard DEV diagnostic into Foundation's shared
+render/page abstractions. The reusable renderer should cover generated
+identity, current note name and MIDI number, octave, DEV MIDI 0–127 status,
+SEL page navigation, HOME exit, and the standard DEV LED contract. Products
+may add product diagnostics only through an explicit extension point.
+
+Status: deferred Foundation hardening item; no code changed in this incident.
