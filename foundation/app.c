@@ -657,7 +657,7 @@ static void drain_buttons(void)
 
         if (voice.fx.active && fm_calibration_active(
                 &voice.fx_calibration)) {
-            if (events.short_press & (1u << B_FX)) {
+            if ((events.pressed | events.short_press) & (1u << B_FX)) {
                 fm_calibration_exit(&voice.fx_calibration);
                 return;
             }
