@@ -191,11 +191,14 @@ Foundation native build before the Foundation package is built.
   unsupported fields are reported as unavailable rather than being faked or
   replaced with a product-local renderer. NRDLR, Laboratory, and Phasewalk
   are the initial non-keybed migration candidates.
-- [ ] Migrate existing product-specific DEV pages to the shared DEV contract
-  one product at a time. Product diagnostics may extend the standard model,
-  but they must not duplicate the standard identity/current-input renderer or
-  narrow DEV's full diagnostic range. Record any intentional exception in the
-  product conformance document and validate it in native host tests.
+- [ ] Migrate remaining product-specific DEV pages to the shared DEV contract
+  one product at a time. The Elk is complete. Laboratory, NRDLR, and Phasewalk
+  remain queued as non-keybed migrations; each must declare its capability
+  flags, preserve only intentional product diagnostics, and pass native host
+  and hardware checks. BoarO is an explicit deferred exception: do not change
+  its product-specific DEV behavior without the prompter's approval. No
+  product may duplicate the standard identity/current-input renderer or narrow
+  DEV's full diagnostic range without a documented exception.
 - [ ] Add an explicit `fm_standard_render_calibration` source assertion to The
   Elk's native workflow, matching the enforcement already present in the other
   migrated product workflows.
