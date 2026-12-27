@@ -1063,7 +1063,8 @@ to The Elk's product contract, not to a Foundation contract or universal
 Foundation architecture. A new alternative routing was then suggested without
 prompter approval.
 
-The current documented and implemented The Elk route remains:
+At the time of this incident, the documented and implemented The Elk route
+was:
 
 ```text
 String voices + Bass/Perc
@@ -1071,6 +1072,19 @@ String voices + Bass/Perc
 Rad Bone — Foundation Library FX slot 1
         ↓
 Stagline — The Elk product feature family
+        ↓
+MAIN
+```
+
+The prompter subsequently approved the corrected route, which is now
+implemented and documented in The Elk:
+
+```text
+String voices + Bass/Perc
+        ↓
+Stagline — The Elk product feature family
+        ↓
+Rad Bone — Foundation Library FX slot 1
         ↓
 MAIN
 ```
