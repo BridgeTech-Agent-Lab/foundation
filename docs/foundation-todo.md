@@ -186,6 +186,11 @@ Foundation native build before the Foundation package is built.
   `fm_standard_render_dev()` owns the identity and current-input layouts.
   `framework/dev_test.c` and `framework/render_test.c` cover the state and
   renderer contracts, and generated starters inherit both automatically.
+- [x] Add DEV capability flags for MIDI, keybed, and octave diagnostics. The
+  standard page remains the same Foundation page for non-keybed products;
+  unsupported fields are reported as unavailable rather than being faked or
+  replaced with a product-local renderer. NRDLR, Laboratory, and Phasewalk
+  are the initial non-keybed migration candidates.
 - [ ] Migrate existing product-specific DEV pages to the shared DEV contract
   one product at a time. Product diagnostics may extend the standard model,
   but they must not duplicate the standard identity/current-input renderer or

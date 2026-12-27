@@ -17,6 +17,8 @@ typedef struct {
     uint8_t saw_dev_help;
     uint8_t saw_dev_exit;
     uint8_t saw_dev_note;
+    uint8_t saw_dev_no_octave;
+    uint8_t saw_dev_no_midi;
 } RenderLog;
 
 static void begin(void *context) { ++((RenderLog *)context)->begins; }
@@ -41,6 +43,10 @@ static void text(void *context, int32_t x, int32_t y, const char *value,
         ((RenderLog *)context)->saw_dev_exit = 1u;
     if (value && strcmp(value, "CURRENT NOTE") == 0)
         ((RenderLog *)context)->saw_dev_note = 1u;
+    if (value && strcmp(value, "N/A") == 0)
+        ((RenderLog *)context)->saw_dev_no_octave = 1u;
+    if (value && strcmp(value, "NO MIDI INPUT IN DEV") == 0)
+        ((RenderLog *)context)->saw_dev_no_midi = 1u;
     ++log->texts;
 }
 static void rect(void *context, int32_t x, int32_t y, int32_t width,
@@ -83,8 +89,17 @@ int main(void)
     };
     FmCalibrationRenderModel inactive_calibration = {0};
     FmDevRenderModel dev = {
-        1u, "VERSION", "BUILD", "PACKAGE", "23", "B1", "MIDI",
+        1u, FM_DEV_CAP_MIDI | FM_DEV_CAP_KEYBED | FM_DEV_CAP_OCTAVE,
+        "VERSION", "BUILD", "PACKAGE", "23", "B1", "MIDI",
         "ACTIVE", "1", "0", "2", "2"
+    };
+    FmDevRenderModel midi_only = {
+        1u, FM_DEV_CAP_MIDI, "VERSION", "BUILD", "PACKAGE", "23", "B1",
+        "MIDI", "ACTIVE", "1", "0", "2", "2"
+    };
+    FmDevRenderModel no_input = {
+        1u, 0u, "VERSION", "BUILD", "PACKAGE", "--", "--", "--",
+        "IDLE", "0", "N/A", "2", "2"
     };
 
     fm_standard_render_credits(&ops, &credits_model);
@@ -98,6 +113,10 @@ int main(void)
     CHECK(log.saw_cal_title && log.saw_cal_help && log.saw_cal_exit);
     CHECK(log.saw_dev_title && log.saw_dev_help && log.saw_dev_exit
           && log.saw_dev_note);
+    fm_standard_render_dev(&ops, &midi_only);
+    CHECK(log.saw_dev_no_octave);
+    fm_standard_render_dev(&ops, &no_input);
+    CHECK(log.saw_dev_no_midi);
     {
         uint32_t begins = log.begins;
         uint32_t ends = log.ends;
@@ -105,7 +124,7 @@ int main(void)
         CHECK(log.begins == begins && log.ends == ends);
     }
     fm_standard_render_stub(&ops, &stub);
-    CHECK(log.begins == 8u && log.ends == 8u);
+    CHECK(log.begins == 10u && log.ends == 10u);
     CHECK(log.texts > 20u && log.rects >= 2u);
     return 0;
 }

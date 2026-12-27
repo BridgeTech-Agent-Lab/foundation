@@ -38,6 +38,12 @@ Product-specific diagnostics may extend this contract, but must not replace or
 silently narrow the shared behavior. Record any intentional exception below
 and add focused host coverage before hardware testing.
 
+Declare capabilities independently with `FM_DEV_CAP_MIDI`,
+`FM_DEV_CAP_KEYBED`, and `FM_DEV_CAP_OCTAVE`. NRDLR, Laboratory, and
+Phasewalk are non-keybed profiles: they retain the standard DEV page while
+marking keybed/octave fields unavailable unless the product explicitly adopts
+an applicable capability.
+
 ## Intentionally omitted Foundation services
 
 List the available Foundation services that this product does not currently

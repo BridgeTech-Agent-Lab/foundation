@@ -90,7 +90,10 @@ the first native package builds.
 The starter DEV page is part of the Foundation contract. Keep the shared
 identity and current-input renderer when adding product diagnostics; do not
 replace it with a product-local DEV canvas. DEV remains unrestricted for
-diagnostic purposes, independently of the product's normal note range.
+diagnostic purposes, independently of the product's normal note range. A
+product declares its available DEV inputs with `FM_DEV_CAP_MIDI`,
+`FM_DEV_CAP_KEYBED`, and `FM_DEV_CAP_OCTAVE`; a non-keybed product uses the
+same standard page with unavailable fields marked accordingly.
 
 The generated workflow builds without Bluetooth (`--no-ble`). Bluetooth is an
 explicit later platform choice, not an accidental dependency of a new

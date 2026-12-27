@@ -98,6 +98,13 @@ current-input, octave, LED, or navigation behavior. A deliberate exception
 must be recorded in the product's Foundation conformance document and covered
 by host tests before hardware validation.
 
+The renderer is capability-aware. Products declare `FM_DEV_CAP_MIDI`,
+`FM_DEV_CAP_KEYBED`, and `FM_DEV_CAP_OCTAVE` independently. A MIDI-only
+product still receives the standard page and current-note diagnostics while
+showing octave as unavailable; a product with neither MIDI nor keybed input
+shows the standard unavailable-input state. These are profiles of the same
+Foundation page, not exceptions to it.
+
 ## LFO reference behavior
 
 The Foundation probe exercises the reusable LFO service with two product-owned

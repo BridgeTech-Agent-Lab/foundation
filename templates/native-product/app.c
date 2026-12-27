@@ -234,7 +234,8 @@ static void starter_draw(void)
         else if (starter_dev_state.note_source == FM_NOTE_SOURCE_MIDI)
             source = "MIDI";
         FmDevRenderModel model = {
-            starter_dev_state.page, PRODUCT_VERSION_LABEL, PRODUCT_BUILD_ID,
+            starter_dev_state.page, starter_dev_state.capabilities,
+            PRODUCT_VERSION_LABEL, PRODUCT_BUILD_ID,
             PRODUCT_PACKAGE_ID, note, note_name, source,
             starter_dev_state.gate ? "ACTIVE" : "IDLE", held, octave,
             page, pages
@@ -255,6 +256,7 @@ static void starter_draw(void)
 void app_init(void)
 {
     fm_dev_init(&starter_dev_state, FM_DEV_PAGE_COUNT,
+                FM_DEV_CAP_MIDI | FM_DEV_CAP_KEYBED | FM_DEV_CAP_OCTAVE,
                 starter_keyboard.developer_octave_min,
                 starter_keyboard.developer_octave_max,
                 fm_keyboard_octave_default(&starter_keyboard));

@@ -6,6 +6,7 @@
 
 #include "calibration.h"
 #include "credits.h"
+#include "dev.h"
 #include "fx.h"
 #include "page.h"
 
@@ -120,6 +121,7 @@ typedef struct {
 
 typedef struct {
     uint8_t page;
+    uint8_t capabilities;
     const char *version;
     const char *build_id;
     const char *package_id;
@@ -467,7 +469,7 @@ static inline void fm_standard_render_dev(
         fm_render_text(ops, 88, 116,
                        model->package_id ? model->package_id : "--",
                        FM_RENDER_VALUE);
-    } else {
+    } else if (model->capabilities & FM_DEV_CAP_NOTE_INPUT) {
         fm_render_text(ops, 8, 52, "CURRENT NOTE", FM_RENDER_LABEL);
         fm_render_text(ops, 8, 76,
                        model->note_name ? model->note_name : "--",
@@ -485,9 +487,27 @@ static inline void fm_standard_render_dev(
         fm_render_text(ops, 176, 140, model->held ? model->held : "0",
                        FM_RENDER_VALUE);
         fm_render_text(ops, 8, 172, "OCTAVE", FM_RENDER_LABEL);
-        fm_render_text(ops, 72, 172, model->octave ? model->octave : "--",
+        fm_render_text(ops, 72, 172,
+                       model->capabilities & FM_DEV_CAP_OCTAVE
+                           ? (model->octave ? model->octave : "--")
+                           : "N/A",
                        FM_RENDER_VALUE);
-        fm_render_text(ops, 8, 196, "MIDI 0..127 IN DEV", FM_RENDER_DIM);
+        fm_render_text(ops, 8, 196,
+                       model->capabilities & FM_DEV_CAP_MIDI
+                           ? "MIDI 0..127 IN DEV" : "NO MIDI INPUT IN DEV",
+                       FM_RENDER_DIM);
+    } else {
+        fm_render_text(ops, 8, 52, "CURRENT INPUT", FM_RENDER_LABEL);
+        fm_render_text(ops, 8, 76, "NO NOTE INPUT", FM_RENDER_VALUE);
+        fm_render_text(ops, 8, 108, "SOURCE", FM_RENDER_LABEL);
+        fm_render_text(ops, 72, 108, "N/A", FM_RENDER_VALUE);
+        fm_render_text(ops, 8, 140, "GATE", FM_RENDER_LABEL);
+        fm_render_text(ops, 72, 140, "N/A", FM_RENDER_VALUE);
+        fm_render_text(ops, 128, 140, "HELD", FM_RENDER_LABEL);
+        fm_render_text(ops, 176, 140, "N/A", FM_RENDER_VALUE);
+        fm_render_text(ops, 8, 172, "OCTAVE", FM_RENDER_LABEL);
+        fm_render_text(ops, 72, 172, "N/A", FM_RENDER_VALUE);
+        fm_render_text(ops, 8, 196, "NO MIDI INPUT IN DEV", FM_RENDER_DIM);
     }
     fm_render_text(ops, 8, 222, "SEL: NEXT DEV PAGE", FM_RENDER_LABEL);
     fm_render_end(ops);

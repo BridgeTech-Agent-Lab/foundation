@@ -181,6 +181,7 @@ jobs:
           test -s "$starter/framework/calibration_test.c"
           test -s "$starter/framework/dev.h"
           grep -Fq 'FmDevState' "$starter/framework/dev.h"
+          grep -Fq 'FM_DEV_CAP_MIDI' "$starter/framework/dev.h"
           test -s "$starter/framework/dev_test.c"
           test -s "$starter/framework/keyboard.h"
           test -s "$starter/framework/keyboard_test.c"
