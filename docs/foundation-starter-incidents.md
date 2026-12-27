@@ -884,32 +884,74 @@ Status: resolved and closed for historical reference.
 
 ## The Elk player-range and keyboard-split feedback gap — 2026-12-26
 
-The Elk then spent several unnecessary iterations on a normal player contract
-that should have been mechanical to implement and verify:
+The Elk then spent an unacceptable number of build and hardware cycles on a
+normal player contract that should have been mechanical to implement and
+verify:
 
-- Bass/Perc: F0–C3, MIDI 17–48;
-- strings: C2–G6, MIDI 36–91;
+- product keybed range: F0–G6;
+- Bass/Perc: F0–C3, MIDI 5–36;
+- strings: C2–G6, MIDI 24–79;
 - intentional layered overlap from C2 through C3;
-- normal OCT−/OCT+ range: -3 through +2;
-- unrestricted DEV range remains separate at MIDI 0–127 and octave -4 through
-  +4.
+- normal OCT−/OCT+ range: -4 through 0, booting at -2;
+- DEV remains separate: no product voice-range gate, MIDI 0–127 input, and
+  diagnostic octave range -4 through +4.
 
-The implementation initially carried forward the older C2–C6 assumptions, and
-the host scenario also contained stale expectations about octave ceilings,
-held-note accounting, and Bass/Perc priority. Because the hardware did not
-show the active MIDI note, note name, and octave on a standard player-facing
-page, it was unnecessarily difficult to distinguish an actual routing defect
-from an incorrect test expectation. This consumed additional build and
-hardware cycles.
+The numerical values above use The Elk/FM-1 note-label convention implemented
+by `starter_note_name()`: MIDI note `n` is displayed with octave `n / 12`, so
+MIDI 5 is F0, MIDI 36 is C3, MIDI 24 is C2, and MIDI 79 is G6. The earlier
+implementation incorrectly applied the C-1=0/C4=60 convention and therefore
+treated MIDI 17 as F0 and MIDI 91 as G6. That was the primary root cause of
+the repeated split and octave corrections.
 
-The Elk remediation adds a second GLO-family status page showing the current
-note name and MIDI number, current octave, and both documented voice ranges.
-OCT−/OCT+ remain active there, and native coverage now exercises the range
-endpoints and layered C3 behavior. The product change was pushed in commit
-`a3a0eaf`; hardware validation remains the final check.
+The incident was specific to The Elk because it introduced a product-owned
+physical-key transposition, a Bass/Perc split, layered voice gates, and a
+custom note-name display. BoarO, NRDLR, Phasewalk, and Foundation did not have
+this same combination of product-local keyboard math and voice-range policy.
+The Foundation input path supplied generic MIDI handling and DEV diagnostics,
+but it did not provide a shared product-range descriptor or force products to
+derive octave labels from the actual note-name helper. The Elk consequently
+used hand-maintained constants and tests, and the implementation diverged
+from Foundation's convention.
 
-Bootstrap rule: Foundation-derived products must express player note ranges,
-split boundaries, overlap policy, octave limits, and note-priority policy as
-one explicit contract. The starter test must verify each boundary and the
-runtime UI must expose enough live note/octave feedback to make hardware
-validation unambiguous. A range or split must never be debugged by guesswork.
+Additional rework came from mixing the concerns during correction: DEV and
+production range gates were changed together, GLO initially did not process
+OCT−/OCT+, and host tests encoded stale endpoint and key-alias assumptions.
+The missing live note/octave feedback on the player-facing hardware path made
+it harder to tell a real routing error from a bad expectation.
+
+The final Elk remediation is commit `862b2e1`. It uses the exact shared note
+mapping, keeps DEV unrestricted, enables OCT controls on GLO, and tests the
+F0/G6, Bass/Perc, string, overlap, and DEV boundaries. Hardware validation is
+the remaining product check.
+
+### Prevention rules
+
+Foundation-derived products must not hand-roll a keyboard range from a
+familiar MIDI convention. Before implementation, the product contract must
+contain one table defining:
+
+1. the note-label convention and note-name function;
+2. the physical key at octave zero and its MIDI value;
+3. the lowest and highest player notes;
+4. Bass/Perc and string bounds;
+5. overlap and priority behavior;
+6. production and DEV octave limits; and
+7. whether OCT controls remain active on every standard page that displays
+   octave state.
+
+The native contract test must then prove, using the real key-to-note function:
+
+- physical lowest key at the lowest product octave;
+- physical highest key at the highest product octave;
+- one MIDI note below and above the product range are rejected;
+- Bass/Perc low and high endpoints;
+- string low and high endpoints;
+- layered overlap endpoints;
+- DEV MIDI 0 and 127 acceptance; and
+- DEV's absence of product-range voice gating.
+
+The hardware test must expose current note name, MIDI number, and octave
+before any range tuning begins. A failed endpoint test stops implementation
+changes until the contract table, host expectation, and displayed diagnostic
+agree. This prevents another split/octave correction cycle from being
+debugged by guesswork.
