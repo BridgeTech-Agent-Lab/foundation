@@ -1002,3 +1002,31 @@ by `foundation/app.c` immediately after overlay and before the target compiler
 is invoked.
 
 Status: corrected and pushed for CI verification.
+
+## Foundation family/page adoption omission in The Elk — 2026-12-26
+
+The Elk was bootstrapped from Foundation, but its standard screens were not
+started on Foundation's standard family/page abstractions. The initial
+starter-era application used product-local `cv_*` drawing. A later retrofit
+added the generic `fm_render_*` callbacks and the standard Credits renderer,
+but did not adopt the Foundation page controller or the standard MAIN, FX,
+MIDI, LFO, and related family renderers. The Elk then grew a large local
+`starter_draw()` branch for those screens.
+
+This was not an intentional product exception and it did not honor the
+repeated project requirement that Foundation's standard family/page
+abstractions be used by derived products. Foundation exists to provide those
+reusable behaviors; inheriting only its low-level drawing callbacks is not
+equivalent to inheriting the standard page families. Product-owned content
+such as Stagline may remain product-specific, but it must be routed through
+the shared page/rendering contracts where applicable.
+
+Prevention: the starter and bootstrap validation must make standard family/page
+adoption the default. A product may omit or replace a standard family only
+with an explicit prompter-approved exception recorded in its conformance
+document. Native validation should check the selected standard renderers and
+page controller for every adopted standard family, and should flag direct
+product-local rendering of a standard family as a bootstrap review item.
+
+Status: open; The Elk retrofit is pending. No The Elk code was changed while
+recording this incident.
