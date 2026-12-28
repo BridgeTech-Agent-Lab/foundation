@@ -771,6 +771,9 @@ static void starter_drain_buttons(void)
         return;
     }
     if (starter.dev) {
+        if (events.pressed & ((1u << B_OCTDN) | (1u << B_OCTUP)))
+            starter_update_octave(events.pressed &
+                                  ((1u << B_OCTDN) | (1u << B_OCTUP)));
         if (events.short_press & (1u << B_HOME))
             starter.dev = 0u;
         else if (events.short_press & (1u << B_SEL))
@@ -809,7 +812,7 @@ static void starter_drain_buttons(void)
             if (starter.arp.active) fm_arp_stop(&starter.arp);
             else fm_arp_start(&starter.arp);
         }
-        if (events.pressed & (1u << B_FX)) {
+        if (events.short_press & (1u << B_FX)) {
             uint8_t page = fm_page_controller_select(
                 &starter.pages, starter_pages, STARTER_PAGE_COUNT, B_FX);
             fm_calibration_exit(&starter.calibration);
@@ -827,7 +830,7 @@ static void starter_drain_buttons(void)
     {
         uint32_t pressed = events.pressed;
         uint8_t entry = fm_page_controller_pressed_entry(
-            starter_pages, STARTER_PAGE_COUNT, pressed);
+            starter_pages, STARTER_PAGE_COUNT, events.short_press);
         if (entry < 32u) {
             uint8_t page = fm_page_controller_select(
                 &starter.pages, starter_pages, STARTER_PAGE_COUNT, entry);
@@ -837,12 +840,11 @@ static void starter_drain_buttons(void)
                 fm_fx_shell_enter(&starter.fx);
                 fm_fx_shell_select(&starter.fx, page - STARTER_PAGE_FX);
             }
-        } else if (events.pressed & starter_performance_buttons) {
-            starter_update_octave(events.pressed & starter_performance_buttons);
-            if (events.short_press & (1u << B_ARP)) {
-                if (starter.arp.active) fm_arp_stop(&starter.arp);
-                else fm_arp_start(&starter.arp);
-            }
+        } else if (events.short_press & (1u << B_ARP)) {
+            if (starter.arp.active) fm_arp_stop(&starter.arp);
+            else fm_arp_start(&starter.arp);
+        } else if (pressed & ((1u << B_OCTDN) | (1u << B_OCTUP))) {
+            starter_update_octave(pressed & starter_performance_buttons);
         }
     }
 }

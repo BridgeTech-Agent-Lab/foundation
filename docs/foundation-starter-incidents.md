@@ -4,7 +4,7 @@ This log records bootstrap failures found while creating new product
 repositories. It distinguishes defects in the Foundation starter from
 product-local edits made after generation.
 
-> **Status: COMPLETE — historical record only (2026-12-24).**
+> **Status: COMPLETE — historical record only (updated 2026-12-28).**
 >
 > This incident log achieved its purpose. The recorded Foundation starter
 > defects were converted into reusable starter behavior or validation, and
@@ -174,6 +174,23 @@ The Elk corrected its copied smoke test to hold EDIT for 1,600 ms, which
 provides enough time for the standard threshold while remaining a deterministic
 host assertion. Foundation now uses that margin in the generated starter test
 and bootstrap contract checker.
+
+## Clean starter validation — duplicate family dispatch and DEV octave omissions — 2026-12-28
+
+The first disposable clean-starter host probe exposed two omissions that were
+not visible in the static bootstrap checks:
+
+- short family entry buttons were dispatched on button-down and then dispatched
+  again on the matching short-press release, so the first GLO or FX press
+  opened the second page of the family;
+- the generated DEV handler accepted HOME and SEL but did not pass OCT-/OCT+
+  through to the standard DEV octave state.
+
+The native-product template now dispatches every family entry from the
+short-press event exactly once, preserves DEV octave control through the
+standard `fm_dev_set_octave` path, and keeps ARP available from the root page.
+The disposable probe's host smoke test is the acceptance evidence for these
+behaviors. No existing product repository was changed.
 
 ## The Elk Credits screen — HOME LED affordance missing — 2026-12-23
 

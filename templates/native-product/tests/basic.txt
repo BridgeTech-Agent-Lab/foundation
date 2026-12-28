@@ -175,3 +175,27 @@ expect page 17
 tap HOME
 wait 10
 expect page 0
+
+# Complete short-press family graph: every primary family reaches the other
+# two directly, and each destination opens on its first page.
+tap GLO
+wait 10
+expect page 1
+tap FX
+wait 10
+expect page 4
+tap GLO
+wait 10
+expect page 1
+tap SEQ
+wait 10
+expect page 16
+tap FX
+wait 10
+expect page 4
+tap SEQ
+wait 10
+expect page 16
+tap HOME
+wait 10
+expect page 0

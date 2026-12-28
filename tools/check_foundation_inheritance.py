@@ -16,6 +16,20 @@ COMPLETE_FRAMEWORK = (
     "lfo.h", "lfo_control.h", "midi.h", "note.h", "page.h", "persistence.h",
     "render.h", "touch.h",
 )
+STANDARD_RENDERERS = (
+    "fm_standard_render_credits",
+    "fm_standard_render_midi",
+    "fm_standard_render_main_output",
+    "fm_standard_render_fx",
+    "fm_standard_render_calibration",
+    "fm_standard_render_edit",
+    "fm_standard_render_env",
+    "fm_standard_render_lfo",
+    "fm_standard_render_save",
+    "fm_standard_render_rec",
+    "fm_standard_render_seq",
+    "fm_standard_render_dev",
+)
 
 
 def fail(message: str) -> None:
@@ -87,6 +101,14 @@ def check(root: Path, product_dir: Path, workflow: Path,
             fail(f"product starter file is missing: {product_dir / name}")
     if not test_path.is_file():
         fail(f"product test file is missing: {test_path}")
+    if require_complete:
+        app_source = (product / "app.c").read_text()
+        for renderer in STANDARD_RENDERERS:
+            if renderer not in app_source:
+                fail(f"complete starter is missing shared renderer: {renderer}")
+        test_source = test_path.read_text()
+        if "# Complete short-press family graph" not in test_source:
+            fail("starter host test is missing the complete short-press family graph")
 
     framework = root / "framework"
     for name in framework_names:

@@ -170,6 +170,8 @@ jobs:
             "$starter/starter-check/tests/basic.txt"
           grep -Fq 'expect arp_active 1' \
             "$starter/starter-check/tests/basic.txt"
+          grep -Fq '# Complete short-press family graph' \
+            "$starter/starter-check/tests/basic.txt"
           grep -Fq '#define APP_NAME "STARTER-CHECK"' \
             "$starter/starter-check/app.h"
           test -s "$starter/.github/workflows/starter-check-native-probe.yml"

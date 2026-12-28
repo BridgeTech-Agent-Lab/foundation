@@ -81,6 +81,13 @@ Foundation native build before the Foundation package is built.
 
 ## Bootstrap contract
 
+- [ ] Run the proposed 31-day Jamuary prototype pilot using the plan in
+  [`docs/foundation-jamuary-31-day-plan.md`](foundation-jamuary-31-day-plan.md)
+  before committing to the full schedule.
+- [x] Define the complete-interface bootstrap rule in
+  `docs/extending-foundation.md`. New products inherit the full functional
+  standard interface by default; approved capability exceptions are recorded
+  in the product conformance document.
 - [x] Harden pinned toolchain acquisition for Foundation and every generated
   product workflow. Add bounded retries with backoff around
   `tools/setup_toolchain.sh`, cache verified SDK/toolchain checkouts by their
@@ -149,6 +156,10 @@ Foundation native build before the Foundation package is built.
   LED indication, and a product-declared list of performance controls that
   remain active on short-press pages. `framework/page.h` provides the fixed
   descriptor/router contract; long-press modal pages remain product-isolated.
+- [x] Define and test the complete short-press family graph in the generated
+  starter. GLO, FX, and SEQ can each jump directly to the other two families;
+  destinations open on page one and HOME returns to root. Products may suppress
+  a route only through an explicit conformance exception.
 - [x] Make the OCT−/OCT+ behavior a declared product policy so short-press
   MIDI/FX pages can preserve it while long-press informational pages can
   remain intentionally limited. The page descriptor carries the policy as a
@@ -191,6 +202,12 @@ Foundation native build before the Foundation package is built.
   unsupported fields are reported as unavailable rather than being faked or
   replaced with a product-local renderer. NRDLR, Laboratory, and Phasewalk
   are the initial non-keybed migration candidates.
+- [ ] Add a standard Foundation HOME-family descriptor and renderer before a
+  future product adopts HOME as a standard family. Include complete starter
+  wiring and host coverage, then require the bootstrap audit to classify every
+  exposed product page as Foundation-rendered or an explicitly approved
+  `CUSTOM` exception. A product-local renderer must not fill a missing
+  Foundation abstraction.
 - [ ] Migrate remaining product-specific DEV pages to the shared DEV contract
   one product at a time. The Elk is complete. Laboratory, NRDLR, and Phasewalk
   remain queued as non-keybed migrations; each must declare its capability

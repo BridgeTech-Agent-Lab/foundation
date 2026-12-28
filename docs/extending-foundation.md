@@ -24,26 +24,61 @@ A product application owns its:
 
 - Audio voice and modulation model
 - Encoder ranges and parameter mapping
-- Product-owned button actions and page extensions (the standard Foundation
-  family routing remains inherited)
+- Product-specific parameter mappings and content supplied to shared pages;
+  standard Foundation controls and routing remain inherited
 - Preset/state model and persistence policy
-- Product display and terminology
+- Product-specific labels, values, and terminology supplied through the
+  Foundation render models; standard page layout remains Foundation-owned
+- Explicitly approved custom pages and features, clearly marked as custom
 - Host scenarios and product-specific acceptance tests
 - Product metadata in `fm1.toml`
 
 The Foundation supplies the FM-1 application lifecycle, audio callback,
 keybed/touch path, MIDI plumbing, display primitives, encoder detents, host
 simulator contract, native package path, and the complete standard product
-shell. A generated starter wires the GLO/MIDI and MAIN Output family, FX and
-calibration, EDIT, ENV, LFO, SAVE, REC, SEQ, DEV, Credits, page-controller,
-LED, ARP, LFO, input, and MAIN-output contracts immediately. The starter's
-audio path is intentionally silent until the product adds its voice and DSP.
-Product work extends those contracts; it does not begin by recreating them.
+shell. A generated starter wires every standard family/page, including
+navigation, LEDs, controls, shared renderers, state services, and host tests.
+The starter's audio path is intentionally silent until the product adds its
+voice and DSP. Product work extends those contracts; it does not begin by
+recreating them.
+
+### Complete-interface bootstrap rule
+
+Every new product starts with the complete functional Foundation interface:
+every standard family/page, navigation, LED behavior, controls, shared
+renderers, state services, and host coverage. These are working bootstrap
+features, not empty visual stubs that require a later migration. The default
+capability manifest includes them all. A product may remove or disable a
+standard feature only by changing that capability manifest after an explicit
+exception decision; ask the prompter first and record the decision in the
+product conformance document. Product-specific pages remain clearly marked as
+custom. Optional DSP, assets, and other heavy features are excluded at build
+time when disabled so unused pages do not consume the product's resource
+budget.
 
 If a product does not need one of these standard Foundation features, that is
 an explicit product decision: ask the prompter first, record the approved
 exception in the conformance document, and add host coverage proving the
 remaining shell is still intentional.
+
+### Renderer ownership rule
+
+Every page exposed by a Foundation-bootstrapped product must have an explicit
+renderer owner before product implementation begins. A standard Foundation
+family/page must dispatch through its Foundation-owned `fm_standard_render_*`
+renderer; the product supplies the model, descriptors, values, and small
+platform bridge, not a replacement canvas layout. If Foundation does not yet
+provide a renderer for a family the product needs—such as a future standard
+HOME family—the work belongs in Foundation first: add the shared descriptor,
+renderer, starter wiring, and host coverage before adopting that family in a
+product.
+
+The only exception is a genuinely product-specific page. Such a page must be
+explicitly approved before implementation, marked `CUSTOM` in the product
+conformance record, and kept separate from the standard Foundation family.
+The bootstrap audit must enumerate every exposed page and classify it as
+Foundation-rendered or an approved custom exception; a missing Foundation
+renderer is never permission for a product-local substitute.
 
 Audio-producing products may also adopt `framework/output.h`. It provides the
 shared MAIN attenuation contract: a volatile `-24 dB` safe boot default,
@@ -116,7 +151,13 @@ recommended starting point. New products should normally be generated with
 `tools/create_native_product.py`, then retain the exact Foundation commit
 recorded in `foundation.snapshot`. Copy the application overlay, framework
 headers, generated assets, host scenario, and native workflow together, then
-change only the product-owned voice, controls, UI, metadata, and tests.
+change only the product-owned voice/DSP, product-specific control mappings and
+content, metadata, and tests. Do not replace the Foundation UI or standard
+page family with product-local rendering unless an explicit custom-page
+exception has been approved. Every exposed standard page must use the
+corresponding Foundation renderer. If a required standard family has no
+Foundation renderer yet, stop product work and add that renderer to Foundation
+first; do not work around the omission in the product repository.
 
 The generated application already composes every standard Foundation family.
 It is not a menu of unused renderer files: its page controller, descriptors,
@@ -268,6 +309,11 @@ family count, so a product can display a consistent `current/total` indicator
 such as `2/3` without duplicating descriptor traversal logic. Single-page
 families may omit the indicator.
 
+The generated starter host scenario also covers the complete short-press graph:
+GLO, FX, and SEQ each jump directly to the other two families, each destination
+opens on page one, and HOME returns to root. This routing behavior is part of
+the bootstrap contract, not a product-specific convenience.
+
 New products should prefer `FmPageController` and its
 `fm_page_controller_*()` helpers. The controller centralizes selecting a page
 from a pressed entry button, consuming the declared exit button, exposing the
@@ -277,11 +323,20 @@ and for products that need custom routing.
 
 `framework/render.h` provides the standard callback-driven renderers for the
 Credits, MIDI, MAIN Output, LFO, FX, calibration, EDIT, ENV, SAVE, REC, and
-SEQ contracts. A product supplies the small platform bridge that maps shared
-text styles and rectangles to its fonts, colors, and canvas primitives. The
-shared renderers fix the layout, field positions, page numbering, and
-exit/help text while models provide product-owned strings, values, effect
-descriptors, and optional Credits decoration.
+SEQ contracts. A product supplies only the small platform bridge that maps
+shared text styles and rectangles to its fonts, colors, and canvas primitives;
+it does not own the standard page layout. The shared renderers fix the layout,
+field positions, page numbering, navigation, and exit/help text while models
+provide product-specific strings, values, effect descriptors, and optional
+approved Credits decoration.
+
+This renderer inventory is part of the bootstrap contract. A family used by a
+new product must be present in this Foundation inventory before the product
+adopts it. HOME is not yet a standard Foundation renderer; add and test a
+shared HOME descriptor/renderer before a future product treats HOME pages as
+standard. Until then, a product-local HOME renderer does not satisfy the
+complete-interface bootstrap rule and must be recorded as an approved custom
+exception if it is retained.
 
 The EDIT, ENV, SAVE, REC, and SEQ renderers use
 `FmStandardFamilyRenderModel`: Foundation supplies the family geometry and
@@ -291,7 +346,8 @@ probe content is intentionally minimal, but the page contracts and renderer
 entry points are functional and ready for products to populate. When adding a
 page to an existing family, add or extend the shared model and renderer path
 first; do not create a product-local canvas layout unless the page is
-explicitly a product-specific visual exception.
+explicitly a product-specific visual exception. Product-specific pages must
+be identified as custom in the product conformance document.
 
 The Foundation probe demonstrates the contract with four GLO pages: MIDI
 Management, MIDI Monitor, MIDI Input, and MAIN Output. GLO cycles them, FX
@@ -301,15 +357,16 @@ the Foundation default of accepting both USB and TRS. OCT−/OCT+ are declared
 as active performance controls on all MIDI pages and the FX page. A future
 product can grow a family from one descriptor to five without changing the
 router. Long-press informational pages such as Credits remain
-product-controlled modal pages and do not become part of the short-page cycle
+Foundation-rendered modal pages and do not become part of the short-page cycle
 accidentally.
 
 ## Credits and package identity
 
-framework/credits.h defines the product-owned text contract for a Credits
+framework/credits.h defines the product-owned content contract for a Credits
 page: product name, version/build label, package identity, author, platform,
-license, footer, and exit button. The renderer remains product-owned so each
-instrument can preserve its visual language. Foundation's workflow generates
+license, footer, and exit button. The renderer remains Foundation-owned; a
+product may supply only the declared content and explicitly approved
+decoration. Foundation's workflow generates
 the identity header from the development or release package version, giving
 the page the identity that will actually be reported by the package.
 
