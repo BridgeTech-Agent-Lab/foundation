@@ -182,7 +182,11 @@ size, and supported version range before accepting a current record or asking
 the product callback to migrate an older one. Payloads should use explicit
 byte encoding rather than compiler-layout-dependent structs. The Foundation
 probe initializes this service but does not persist its own encoder, octave,
-note, or live-performance state.
+note, or live-performance state. `FmPersistenceStore` adds bounded callback-
+backed slots, explicit little-endian record framing, CRC-32 integrity checks,
+save/load/clear operations, and migration staging without allocating or
+touching the audio callback. Products adapt their platform object store and
+continue to own payload meaning, slot exposure, and persistence UI.
 
 The FX management shell provides an audio-neutral multi-effect UI contract.
 Products can register up to eight named effect descriptors, each with up to

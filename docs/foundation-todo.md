@@ -233,10 +233,13 @@ Foundation native build before the Foundation package is built.
   `CUSTOM` rendering. Use that metadata to make page dispatch and CI coverage
   exhaustive, reducing the chance that a standard family page silently falls
   back to a product-local canvas layout.
-- [x] Provide a reusable persistence schema/migration helper. Products own
-  explicit payload bytes and migration callbacks; `framework/persistence.h`
-  validates the envelope, accepts current records, and migrates supported older
-  versions before the existing deferred-write service saves them.
+- [x] Provide a reusable persistence schema/migration helper and generic
+  bounded slot backend. Products own explicit payload bytes and migration
+  callbacks; `framework/persistence.h` validates the envelope, CRC, slot
+  bounds, payload capacity, and version range, and provides save/load/clear
+  operations plus deferred-write scheduling. `framework/persistence_test.c`
+  covers current records, corruption, newer versions, undersized output,
+  migration, empty slots, clearing, and deferred saves.
 - [x] Add a target resource and callback budget gate. `sizes.json` is checked
   against product-owned flash/RAM/pool/RAM-text budgets, unsafe callback
   operations and unbounded loop growth are rejected statically. Runtime timing
