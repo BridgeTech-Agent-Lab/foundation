@@ -215,6 +215,24 @@ the version from a `product-vMAJOR.MINOR.PATCH` tag. Use
 `PRODUCT_VERSION_LABEL` for splash and Credits displays so development and
 release builds cannot silently disagree about their visible version.
 
+## Target-performance diagnostic contract
+
+Every generated native-product workflow must expose an opt-in manual
+`target_measurement` input for producing a diagnostic-only package. When the
+input is enabled, the workflow must add the pinned `fm1-base` setting
+`debug_stats = true`, and the product must call `plat_stats_enable(1)` only
+under `FM1B_DBGSTATS`. The workflow must record the diagnostic flag, build ID,
+package identity, package SHA-256, and measurement provenance in its evidence
+bundle.
+
+Normal push builds and release builds must leave the target counters disabled;
+the diagnostic package is never a release candidate. The generated workflow
+must statically verify both branches, and the generated conformance record must
+link to the shared [FM-1 target performance measurement
+protocol](fm1-target-performance-measurement.md). Product-specific stress
+scenarios may extend the protocol, but may not replace the shared counters,
+provenance, or diagnostic-only boundary.
+
 ## Browser installer and release workflow
 
 Generated products also include `install.html`, a product-named Web MIDI
