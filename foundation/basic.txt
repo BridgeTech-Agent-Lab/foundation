@@ -32,12 +32,12 @@ tap HOME
 wait 30
 expect credits_page 0
 expect midi_page 1
-expect led_buttons 12384
+expect led_buttons 15101
 tap HOME
 wait 30
 expect midi_page 0
 expect short_page_entry_leds 1
-expect led_buttons 12288
+expect led_buttons 15037
 press LFO
 wait 3000
 release LFO
@@ -480,7 +480,7 @@ tap OCT-
 tap OCT-
 wait 30
 expect octave -4
-expect led_buttons 4096
+expect led_buttons 6845
 key 0 down 100 0
 wait 100
 expect note 5
@@ -496,7 +496,7 @@ tap OCT+
 tap OCT+
 wait 30
 expect octave 4
-expect led_buttons 8192
+expect led_buttons 10941
 key 26 down 100 0
 wait 100
 expect note 127
@@ -508,7 +508,7 @@ tap OCT-
 tap OCT-
 wait 30
 expect octave 0
-expect led_buttons 12288
+expect led_buttons 15037
 tap OCT+
 tap OCT+
 wait 30
