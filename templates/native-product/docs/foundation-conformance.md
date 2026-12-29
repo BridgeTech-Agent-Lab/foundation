@@ -30,6 +30,19 @@ Development and candidate builds inherit Foundation's screen-mirror contract:
 the generated `fm1.toml` must contain `mirror = true`, and the product must
 remain compatible with exact PNG capture through `tools/fm1_mirror.py`.
 
+## Target-performance diagnostic contract
+
+The generated native workflow exposes an opt-in manual `target_measurement`
+input. Enabling it creates a diagnostic-only package with the pinned
+`fm1-base` `debug_stats = true` setting. The starter enables the platform
+counters only under `FM1B_DBGSTATS`; normal push builds and release builds
+remain stats-free, and the diagnostic path is rejected for release tags.
+
+The native evidence bundle records the diagnostic flag, build identity,
+package identity, package SHA-256, and measurement provenance. Use the shared
+[FM-1 target performance measurement protocol](fm1-target-performance-measurement.md)
+for hardware testing. A diagnostic package is never a release candidate.
+
 ## Standard DEV contract
 
 This starter adopts the shared DEV state and renderer from

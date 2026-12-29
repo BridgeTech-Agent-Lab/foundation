@@ -205,6 +205,9 @@ jobs:
           grep -Fq "commit=$foundation_commit" \
             "$starter/foundation.snapshot"
           test -s "$starter/docs/foundation-conformance.md"
+          test -s "$starter/docs/fm1-target-performance-measurement.md"
+          grep -Fq 'FM-1 target performance measurement' \
+            "$starter/docs/fm1-target-performance-measurement.md"
           test -s "$starter/tools/check_foundation_inheritance.py"
           test -s "$starter/tools/check_fmhub_metadata.py"
           python3 tools/check_foundation_inheritance.py \
@@ -775,6 +778,7 @@ jobs:
           grep -Fq 'fm_lfo_control_set_phase' foundation/framework/lfo_control.h
           grep -Fq 'fm_lfo_control_set_mode' foundation/framework/lfo_control.h
           grep -Fq 'foundation_lfo_init' foundation/app.c
+          grep -Fq '#ifdef FM1B_DBGSTATS' foundation/app.c
           grep -Fq 'plat_stats_enable(1)' foundation/app.c
           grep -Fq 'foundation_pitch_increment' foundation/app.c
           grep -Fq 'foundation_amplitude' foundation/app.c
@@ -1099,7 +1103,9 @@ jobs:
             --run-number "$GITHUB_RUN_NUMBER" \
             --build-id "${FOUNDATION_EXPECTED_BUILD_ID:-unknown}" \
             --package-id "${FOUNDATION_PACKAGE_ID:-unknown}" \
-            --version "${FOUNDATION_RELEASE_VERSION:-unknown}"
+            --version "${FOUNDATION_RELEASE_VERSION:-unknown}" \
+            --target-measurement "${FOUNDATION_TARGET_MEASUREMENT:-false}" \
+            --measurement-provenance "event=${GITHUB_EVENT_NAME};ref=${GITHUB_REF};target_measurement=${FOUNDATION_TARGET_MEASUREMENT:-false}"
           status=$?
           printf 'evidence_collector_status %s\n' "$status" > native-evidence/collector-status.txt
           exit 0

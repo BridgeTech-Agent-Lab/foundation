@@ -121,7 +121,7 @@ Foundation native build before the Foundation package is built.
 - [x] Add an early target-arithmetic check for unsupported wide division,
   remainder, and compiler-extension operations that can otherwise fail late
   at the pi32v2 link stage.
-- [ ] Carry the opt-in target-performance diagnostic contract into every
+- [x] Carry the opt-in target-performance diagnostic contract into every
   generated native-product starter: manual `target_measurement` dispatch,
   conditional `debug_stats = true` configuration, guarded
   `plat_stats_enable(1)` initialization, diagnostic-only package labeling, and

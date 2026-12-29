@@ -39,6 +39,8 @@ def main() -> None:
     parser.add_argument("--build-id", default="unknown")
     parser.add_argument("--package-id", default="unknown")
     parser.add_argument("--version", default="unknown")
+    parser.add_argument("--target-measurement", default="false")
+    parser.add_argument("--measurement-provenance", default="unknown")
     args = parser.parse_args()
 
     output = args.output
@@ -82,6 +84,9 @@ def main() -> None:
         "build_id": args.build_id,
         "package_id": args.package_id,
         "version": args.version,
+        "target_measurement": args.target_measurement.lower() == "true",
+        "measurement_provenance": args.measurement_provenance,
+        "package_sha256": packages[0]["sha256"] if len(packages) == 1 else "",
         "manifest": manifest,
         "packages": packages,
         "host_wav_files": sorted(path.name for path in (output / "host").glob("*.wav")),
@@ -97,6 +102,9 @@ def main() -> None:
         f"build_id {args.build_id}",
         f"package_id {args.package_id}",
         f"version {args.version}",
+        f"target_measurement_diagnostic {summary['target_measurement']}",
+        f"measurement_provenance {args.measurement_provenance}",
+        f"package_sha256 {summary['package_sha256']}",
         f"package_count {len(packages)}",
         f"host_wav_count {len(summary['host_wav_files'])}",
     ]

@@ -913,6 +913,9 @@ void app_init(void)
                            starter_input_realtime, starter_input_panic}, 0);
     fm_input_pump_set_midi_policy(&starter.input, starter_keyboard.player_range,
         starter.midi_channel, starter.midi_input_mode, 0);
+#ifdef FM1B_DBGSTATS
+    plat_stats_enable(1);
+#endif
     starter.display = (FmDisplayState){0};
     starter.gestures = (FmGestureRouter){0};
     starter.leds = (FmLedFrame){0};

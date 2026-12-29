@@ -167,6 +167,11 @@ def main() -> None:
                     output / "docs" / "firmware-hub-product-release-contract.md",
                     args.force)
     (output / "docs" / "firmware-hub-product-release-contract.md").write_text(contract)
+    measurement = (root / "docs" / "fm1-target-performance-measurement.md").read_text()
+    copy_if_missing(root / "docs" / "fm1-target-performance-measurement.md",
+                    output / "docs" / "fm1-target-performance-measurement.md",
+                    args.force)
+    (output / "docs" / "fm1-target-performance-measurement.md").write_text(measurement)
     notices = replace_tokens(
         (template / "THIRD_PARTY_NOTICES.md").read_text(), values)
     copy_if_missing(template / "THIRD_PARTY_NOTICES.md",

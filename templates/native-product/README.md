@@ -121,6 +121,13 @@ This permits exact 240×240 PNG captures for UI validation without changing the
 audio path; the capability is inactive until a mirror client requests a
 session.
 
+The generated native workflow also provides an opt-in `target_measurement`
+dispatch for target-performance diagnostics. That path adds
+`debug_stats = true`, enables counters only under `FM1B_DBGSTATS`, labels the
+package as diagnostic-only, and records build/package/hash/provenance evidence.
+Normal push and release builds remain stats-free; use the shared Foundation
+measurement protocol for hardware diagnostics, never for release packaging.
+
 The starter includes the optional timed block-render contract from
 `framework/instrument.h`. Its implementation is overlaid and included in the
 FM-1 unity build, so a product can use `FmInstrument` and `fm_render_block()`

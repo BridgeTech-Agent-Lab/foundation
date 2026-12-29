@@ -109,6 +109,9 @@ def check(root: Path, product_dir: Path, workflow: Path,
         test_source = test_path.read_text()
         if "# Complete short-press family graph" not in test_source:
             fail("starter host test is missing the complete short-press family graph")
+        for marker in ("#ifdef FM1B_DBGSTATS", "plat_stats_enable(1)"):
+            if marker not in app_source:
+                fail(f"starter target diagnostic contract is missing {marker!r}")
 
     framework = root / "framework"
     for name in framework_names:
@@ -133,6 +136,26 @@ def check(root: Path, product_dir: Path, workflow: Path,
     ):
         if marker not in workflow_text:
             fail(f"native workflow is missing {marker!r}")
+    if require_complete:
+        for marker in (
+            "target_measurement:",
+            "PRODUCT_TARGET_MEASUREMENT",
+            "if [[ \"$PRODUCT_TARGET_MEASUREMENT\" == \"true\" ]]",
+            "debug_stats = true",
+            "grep -Eq '^debug_stats[[:space:]]*='",
+            "target measurement diagnostics cannot be built from a release tag",
+            "--target-measurement",
+            "--measurement-provenance",
+        ):
+            if marker not in workflow_text:
+                fail(f"starter target diagnostic contract is missing {marker!r}")
+        for marker in (
+            "Target-performance diagnostic contract",
+            "diagnostic-only package",
+            "measurement provenance",
+        ):
+            if marker not in conformance_text:
+                fail(f"conformance record is missing {marker!r}")
 
     print("Foundation inheritance: OK")
 

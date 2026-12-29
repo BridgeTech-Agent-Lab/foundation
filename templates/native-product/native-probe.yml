@@ -22,6 +22,12 @@ on:
       - '.github/workflows/__PRODUCT_SLUG__-native-probe.yml'
       - '.github/workflows/__PRODUCT_SLUG__-web-candidate.yml'
   workflow_dispatch:
+    inputs:
+      target_measurement:
+        description: "Build the opt-in FM-1 target-performance diagnostic package (enables upstream debug_stats)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -43,6 +49,7 @@ jobs:
       PRODUCT_ID_PREFIX: __PRODUCT_ID_PREFIX__
       PRODUCT_REPOSITORY: __PRODUCT_REPOSITORY__
       PRODUCT_LICENSE: __PRODUCT_LICENSE__
+      PRODUCT_TARGET_MEASUREMENT: ${{ github.event_name == 'workflow_dispatch' && inputs.target_measurement == true }}
 
     steps:
       - name: Check out product
@@ -153,6 +160,18 @@ jobs:
           printf 'PRODUCT_EXPECTED_BUILD_ID=%s\n' "$build_id" >> "$GITHUB_ENV"
           printf 'PRODUCT_EXPECTED_PACKAGE_ID=%s\n' "$package_id" >> "$GITHUB_ENV"
           printf 'PRODUCT_RELEASE_VERSION=%s\n' "$release_version" >> "$GITHUB_ENV"
+          printf 'PRODUCT_MEASUREMENT_PROVENANCE=event=%s;ref=%s;target_measurement=%s\n' \
+            "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$PRODUCT_TARGET_MEASUREMENT" >> "$GITHUB_ENV"
+
+      - name: Enforce target measurement boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$PRODUCT_TARGET_MEASUREMENT" == "true" && \
+                "$GITHUB_REF" == refs/tags/${PRODUCT_SLUG}-v* ]]; then
+            echo "target measurement diagnostics cannot be built from a release tag" >&2
+            exit 1
+          fi
 
       - name: Test shared framework helpers
         working-directory: project
@@ -197,6 +216,18 @@ jobs:
             --usb-product "$PRODUCT_DISPLAY_NAME" \
             --repository "$PRODUCT_REPOSITORY" \
             --license "$PRODUCT_LICENSE"
+          if grep -Eq '^debug_stats[[:space:]]*=' "fm1-base/${PRODUCT_DIR}/fm1.toml"; then
+            echo "unexpected debug_stats setting in the pinned fm1-base template" >&2
+            exit 1
+          fi
+          if [[ "$PRODUCT_TARGET_MEASUREMENT" == "true" ]]; then
+            printf '\ndebug_stats = true\n' >> "fm1-base/${PRODUCT_DIR}/fm1.toml"
+          else
+            if grep -Eq '^debug_stats[[:space:]]*=' "fm1-base/${PRODUCT_DIR}/fm1.toml"; then
+              echo "normal and release builds must remain stats-free" >&2
+              exit 1
+            fi
+          fi
 
       - name: Normalize pinned fm1-base release identity
         working-directory: fm1-base
@@ -294,11 +325,19 @@ jobs:
               in build_header.read_text()
           assert package.stat().st_size > 0
           assert package_hash == (candidate / "SHA256SUMS").read_text().split()[0]
+          diagnostic = os.environ.get("PRODUCT_TARGET_MEASUREMENT") == "true"
+          label = (
+              "DIAGNOSTIC-ONLY target-performance package; never a release candidate."
+              if diagnostic else
+              "Normal development package; target-performance counters are disabled."
+          )
           (candidate / "README.md").write_text(
               f"""# {os.environ['PRODUCT_DISPLAY_NAME']} native candidate
 
           This candidate was produced by the reusable FM-1 native product
           workflow. It is not hardware authorization.
+
+          {label}
 
           - fm1-base revision: `{os.environ['FM1_BASE_REF']}`
           - package: `{package.name}`
@@ -306,6 +345,8 @@ jobs:
           - license: `{manifest['license']}`
           - DEV ID: `{os.environ['PRODUCT_EXPECTED_BUILD_ID']}`
           - package SHA-256: `{package_hash}`
+          - target measurement diagnostic: `{diagnostic}`
+          - measurement provenance: `{os.environ.get('PRODUCT_MEASUREMENT_PROVENANCE', 'unknown')}`
           - workflow: `{os.environ['RUN_URL']}`
           """
           )
@@ -359,7 +400,9 @@ jobs:
             --run-number "$GITHUB_RUN_NUMBER" \
             --build-id "${PRODUCT_EXPECTED_BUILD_ID:-unknown}" \
             --package-id "${PRODUCT_EXPECTED_PACKAGE_ID:-unknown}" \
-            --version "${PRODUCT_RELEASE_VERSION:-unknown}"
+            --version "${PRODUCT_RELEASE_VERSION:-unknown}" \
+            --target-measurement "${PRODUCT_TARGET_MEASUREMENT:-false}" \
+            --measurement-provenance "${PRODUCT_MEASUREMENT_PROVENANCE:-unknown}"
           status=$?
           printf 'evidence_collector_status %s\n' "$status" > native-evidence/collector-status.txt
           exit 0
