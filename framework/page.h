@@ -20,6 +20,10 @@ typedef struct {
     uint32_t performance_buttons;
 } FmPageDescriptor;
 
+/* The registered descriptor list is the product's short-page capability
+ * manifest. These helpers derive the available entry-button mask from that
+ * list so products do not maintain a second, drift-prone LED list. */
+
 typedef struct {
     uint8_t active_id;
 } FmPageRouter;
@@ -248,6 +252,29 @@ static inline uint8_t fm_page_controller_pressed_entry(
     return fm_page_router_pressed_entry(pages, count, pressed);
 }
 
+static inline uint32_t fm_page_router_short_entry_buttons(
+    const FmPageDescriptor *pages, uint32_t count)
+{
+    uint32_t buttons = 0u;
+
+    if (!pages || count > FM_PAGE_MAX)
+        return 0u;
+    for (uint32_t index = 0; index < count; ++index) {
+        const FmPageDescriptor *page = &pages[index];
+        if ((page->flags & FM_PAGE_SHORT) && page->entry_button < 32u)
+            buttons |= 1u << page->entry_button;
+    }
+    return buttons;
+}
+
+static inline uint32_t fm_page_controller_short_entry_buttons(
+    const FmPageController *controller, const FmPageDescriptor *pages,
+    uint32_t count)
+{
+    (void)controller;
+    return fm_page_router_short_entry_buttons(pages, count);
+}
+
 /* Return nonzero when the active page consumed its declared exit button. */
 static inline int fm_page_controller_exit_if_pressed(
     FmPageController *controller, const FmPageDescriptor *pages,
@@ -274,15 +301,22 @@ static inline uint8_t fm_page_controller_select_pressed(
     return fm_page_controller_select(controller, pages, count, button);
 }
 
-/* Add the active page's entry and exit buttons to a product's bright-button
- * mask. fm_led_compose() still applies the product's all-buttons mask. */
+/* Add every available short-page entry, plus the active page's entry and exit,
+ * to a product's bright-button mask. Modal pages retain only their explicit
+ * entry/exit policy. fm_led_compose() still applies the product's all-buttons
+ * mask. */
 static inline uint32_t fm_page_controller_led_buttons(
     const FmPageController *controller, const FmPageDescriptor *pages,
     uint32_t count, uint32_t bright_buttons)
 {
+    const FmPageDescriptor *page = fm_page_find(
+        pages, count, controller ? controller->active_id : FM_PAGE_NONE);
     uint8_t entry = fm_page_controller_entry_button(controller, pages, count);
     uint8_t exit = fm_page_controller_exit_button(controller, pages, count);
 
+    if (page && (page->flags & FM_PAGE_SHORT))
+        bright_buttons |= fm_page_controller_short_entry_buttons(
+            controller, pages, count);
     if (entry < 32u)
         bright_buttons |= 1u << entry;
     if (exit < 32u)

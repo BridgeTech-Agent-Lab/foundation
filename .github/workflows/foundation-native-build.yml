@@ -162,6 +162,8 @@ jobs:
             "$starter/starter-check/tests/basic.txt"
           grep -Fq 'expect credits_home_led 1' \
             "$starter/starter-check/tests/basic.txt"
+          grep -Fq 'expect short_page_entry_leds 1' \
+            "$starter/starter-check/tests/basic.txt"
           for page in 1 2 3 18 4 5 6 7 8 9 10 11 12 13 14 15 16 17; do
             grep -Fq "expect page $page" \
               "$starter/starter-check/tests/basic.txt"
@@ -746,6 +748,8 @@ jobs:
           grep -Fq 'FmPageController' foundation/framework/page.h
           grep -Fq 'fm_page_controller_exit_if_pressed' foundation/framework/page.h
           grep -Fq 'fm_page_controller_led_buttons' foundation/framework/page.h
+          grep -Fq 'fm_page_controller_short_entry_buttons' foundation/framework/page.h
+          grep -Fq 'fm_page_controller_short_entry_buttons' foundation/app.c
           grep -Fq 'fm_page_controller_page_number' foundation/framework/page.h
           grep -Fq 'fm_page_controller_page_count' foundation/framework/page.h
           test -s foundation/framework/render.h

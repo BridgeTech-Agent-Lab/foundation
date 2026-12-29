@@ -47,6 +47,11 @@ its own voice and DSP. A product may omit or replace a Foundation feature
 only through an explicit, prompter-approved exception recorded in its
 conformance document and host tests.
 
+All registered short-page entry buttons glow on HOME and remain illuminated
+while any standard short page is active, so the available navigation graph is
+always visible. The generated descriptor list is the capability manifest for
+those buttons; do not maintain a separate product-local LED list.
+
 Use `tools/create_native_product.py` from the Foundation repository to create
 a new product repository with this starter, the shared framework headers and
 tests, the touch-contract checker, and a configured native CI workflow.

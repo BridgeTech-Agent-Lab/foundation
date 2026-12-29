@@ -918,6 +918,9 @@ static void update_lights(void)
         bright_buttons = fm_page_controller_led_buttons(
             &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT,
             bright_buttons);
+    if (!voice.credits_page && voice.pages.active_id == FM_PAGE_NONE)
+        bright_buttons |= fm_page_controller_short_entry_buttons(
+            &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT);
     if (voice.credits_page)
         bright_buttons |= 1u << foundation_credits.exit_button;
     if (voice.credits_page) {
@@ -1971,6 +1974,12 @@ int app_expect(const char *what, int *got)
         *got = (int)voice.leds.bright_buttons;
     else if (same_text(what, "home_led"))
         *got = (voice.leds.bright_buttons & (1u << B_HOME)) != 0u;
+    else if (same_text(what, "short_page_entry_leds")) {
+        uint32_t buttons = fm_page_controller_short_entry_buttons(
+            &voice.pages, foundation_pages, FOUNDATION_PAGE_COUNT);
+        *got = buttons != 0u &&
+            (voice.leds.bright_buttons & buttons) == buttons;
+    }
     else if (same_text(what, "howlin_home_led"))
         *got = (voice.leds.bright_buttons & (1u << B_HOME)) != 0u;
     else if (same_text(what, "led_mid_buttons"))

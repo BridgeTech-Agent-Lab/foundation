@@ -863,9 +863,8 @@ static void starter_update_lights(void)
         bright = fm_page_controller_led_buttons(
             &starter.pages, starter_pages, STARTER_PAGE_COUNT, bright);
     else
-        bright |= (1u << B_GLO) | (1u << B_FX) | (1u << B_EDIT) |
-                  (1u << B_ENV) | (1u << B_LFO) | (1u << B_SAVE) |
-                  (1u << B_REC) | (1u << B_SEQ);
+        bright |= fm_page_controller_short_entry_buttons(
+            &starter.pages, starter_pages, STARTER_PAGE_COUNT);
     if (starter.arp.active)
         bright |= 1u << B_ARP;
     fm_led_compose(&starter.leds, all_buttons, all_keys, bright, 0u, 0u, 1);
@@ -1032,6 +1031,13 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "credits_home_led")) {
         *got = (starter.leds.bright_buttons & (1u << B_HOME)) != 0u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "short_page_entry_leds")) {
+        uint32_t buttons = fm_page_controller_short_entry_buttons(
+            &starter.pages, starter_pages, STARTER_PAGE_COUNT);
+        *got = buttons != 0u &&
+            (starter.leds.bright_buttons & buttons) == buttons;
         return 1;
     }
     if (!__builtin_strcmp(what, "splash_contract")) { *got = 1; return 1; }

@@ -109,6 +109,8 @@ def check(root: Path, product_dir: Path, workflow: Path,
         test_source = test_path.read_text()
         if "# Complete short-press family graph" not in test_source:
             fail("starter host test is missing the complete short-press family graph")
+        if "expect short_page_entry_leds 1" not in test_source:
+            fail("starter host test is missing short-page LED coverage")
         for marker in ("#ifdef FM1B_DBGSTATS", "plat_stats_enable(1)"):
             if marker not in app_source:
                 fail(f"starter target diagnostic contract is missing {marker!r}")

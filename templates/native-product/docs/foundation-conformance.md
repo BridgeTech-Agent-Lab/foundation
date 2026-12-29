@@ -30,6 +30,11 @@ Development and candidate builds inherit Foundation's screen-mirror contract:
 the generated `fm1.toml` must contain `mirror = true`, and the product must
 remain compatible with exact PNG capture through `tools/fm1_mirror.py`.
 
+The registered short-page descriptors are also the navigation capability
+manifest. HOME and every active standard short page illuminate all available
+short-page entry buttons; modal Credits/DEV and product-specific exceptions
+retain their own LED policies.
+
 ## Target-performance diagnostic contract
 
 The generated native workflow exposes an opt-in manual `target_measurement`

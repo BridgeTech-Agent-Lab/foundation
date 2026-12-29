@@ -334,15 +334,15 @@ the bootstrap contract, not a product-specific convenience.
 
 ### Standard short-page LED affordance
 
-Foundation hardening must make every available short-press family visibly
-reachable from every other available short-press family. On HOME, all enabled
-short-page entry buttons glow. While any short-page family is active, its entry
-button and every other enabled short-page entry button remain illuminated so
-the complete short-press graph is discoverable. Capability manifests determine
-which family buttons are available; Credits, DEV, Easter eggs, and explicitly
-product-specific actions remain separate modal or exception policies. This is
-currently a queued hardening item, not a requirement for the next Foundation
-release unless it is intentionally included.
+Foundation makes every available short-press family visibly reachable from
+every other available short-press family. On HOME, all enabled short-page
+entry buttons glow. While any short-page family is active, its entry button and
+every other enabled short-page entry button remain illuminated so the complete
+short-press graph is discoverable. `FmPageDescriptor` registration is the
+capability manifest; `fm_page_controller_short_entry_buttons()` derives its
+entry-button mask without a second product-owned list. Credits, DEV, Easter
+eggs, and explicitly product-specific actions remain separate modal or
+exception policies.
 
 New products should prefer `FmPageController` and its
 `fm_page_controller_*()` helpers. The controller centralizes selecting a page

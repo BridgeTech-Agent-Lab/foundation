@@ -82,6 +82,7 @@ expect credits_page 0
 tap GLO
 wait 10
 expect page 1
+expect short_page_entry_leds 1
 tap GLO
 wait 10
 expect page 2
@@ -107,6 +108,7 @@ expect arp_active 0
 tap FX
 wait 10
 expect page 4
+expect short_page_entry_leds 1
 expect fx_page 1
 tap SEL
 wait 10
@@ -134,6 +136,7 @@ expect page 0
 tap EDIT
 wait 10
 expect page 6
+expect short_page_entry_leds 1
 tap EDIT
 wait 10
 expect page 7
@@ -141,6 +144,7 @@ tap HOME
 tap ENV
 wait 10
 expect page 8
+expect short_page_entry_leds 1
 tap ENV
 wait 10
 expect page 9
@@ -148,6 +152,7 @@ tap HOME
 tap LFO
 wait 10
 expect page 10
+expect short_page_entry_leds 1
 tap LFO
 wait 10
 expect page 11
@@ -155,6 +160,7 @@ tap HOME
 tap SAVE
 wait 10
 expect page 12
+expect short_page_entry_leds 1
 tap SAVE
 wait 10
 expect page 13
@@ -162,6 +168,7 @@ tap HOME
 tap REC
 wait 10
 expect page 14
+expect short_page_entry_leds 1
 tap REC
 wait 10
 expect page 15
@@ -169,12 +176,14 @@ tap HOME
 tap SEQ
 wait 10
 expect page 16
+expect short_page_entry_leds 1
 tap SEQ
 wait 10
 expect page 17
 tap HOME
 wait 10
 expect page 0
+expect short_page_entry_leds 1
 
 # Complete short-press family graph: every primary family reaches the other
 # two directly, and each destination opens on its first page.
