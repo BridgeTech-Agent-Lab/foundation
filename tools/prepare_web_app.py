@@ -74,6 +74,7 @@ def main() -> None:
 
     framework_source = source_root / "framework"
     framework_destination = product_destination / "framework"
+    framework_destination.mkdir(parents=True, exist_ok=True)
     for source in framework_source.iterdir():
         if source.suffix in {".h", ".c"}:
             shutil.copy2(source, framework_destination / source.name)
