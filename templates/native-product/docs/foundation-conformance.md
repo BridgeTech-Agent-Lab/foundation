@@ -35,6 +35,11 @@ manifest. HOME and every active standard short page illuminate all available
 short-page entry buttons; modal Credits/DEV and product-specific exceptions
 retain their own LED policies.
 
+Standard family models expose an optional `FmRenderDecoration` callback for
+product-owned raster decoration. The generated starter leaves it unset; any
+product that adopts it must keep the shared renderer authoritative and gate
+the corresponding assets out of builds that do not use them.
+
 ## Target-performance diagnostic contract
 
 The generated native workflow exposes an opt-in manual `target_measurement`

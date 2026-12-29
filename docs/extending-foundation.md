@@ -360,14 +360,13 @@ field positions, page numbering, navigation, and exit/help text while models
 provide product-specific strings, values, effect descriptors, and optional
 approved Credits decoration.
 
-Future Foundation hardening should extend this family renderer contract with
-an optional decoration/raster callback, modeled after the Credits decoration
-callback. The callback must not replace the shared family layout, navigation,
-or text contract: it should add an optional asset-backed visual layer while
-the standard renderer remains authoritative. Raster assets must be
-capability-gated and excluded at build time when unused, with host coverage
-for both decorated and undecorated family pages. This remains queued for a
-future Foundation release.
+`FmStandardFamilyRenderModel` includes the nullable `FmRenderDecoration`
+callback, modeled after the Credits decoration callback. The callback must not
+replace the shared family layout, navigation, or text contract: it adds an
+optional asset-backed visual layer while the standard renderer remains
+authoritative. Raster assets must be capability-gated and excluded at build
+time when unused. Foundation host coverage exercises both decorated and
+undecorated family pages.
 
 This renderer inventory is part of the bootstrap contract. A family used by a
 new product must be present in this Foundation inventory before the product

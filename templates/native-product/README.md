@@ -52,6 +52,11 @@ while any standard short page is active, so the available navigation graph is
 always visible. The generated descriptor list is the capability manifest for
 those buttons; do not maintain a separate product-local LED list.
 
+Standard family pages also accept an optional `FmRenderDecoration` callback.
+Use it only for product-owned raster decoration; the Foundation renderer still
+owns the layout, navigation, and text. Leave it unset when no decoration is
+needed so unused assets stay out of the build.
+
 Use `tools/create_native_product.py` from the Foundation repository to create
 a new product repository with this starter, the shared framework headers and
 tests, the touch-contract checker, and a configured native CI workflow.

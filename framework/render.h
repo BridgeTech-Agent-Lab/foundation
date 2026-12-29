@@ -133,6 +133,7 @@ typedef struct {
     const char *page_number;
     const char *page_count;
     uint8_t compact;
+    FmRenderDecoration decoration;
 } FmStandardFamilyRenderModel;
 
 typedef struct {
@@ -491,6 +492,8 @@ static inline void fm_standard_render_family(
     if (!ops || !model)
         return;
     fm_render_begin(ops);
+    if (model->decoration)
+        model->decoration(ops->context);
     fm_standard_render_page_indicator(ops, model->page_number,
                                       model->page_count);
     fm_render_text(ops, 8, 10, title ? title : "PAGE", FM_RENDER_TITLE);

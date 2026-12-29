@@ -20,6 +20,7 @@ typedef struct {
     uint8_t saw_dev_note;
     uint8_t saw_dev_no_octave;
     uint8_t saw_dev_no_midi;
+    uint32_t decorations;
 } RenderLog;
 
 static void begin(void *context) { ++((RenderLog *)context)->begins; }
@@ -64,6 +65,7 @@ static void rect(void *context, int32_t x, int32_t y, int32_t width,
     ++log->rects;
 }
 static void end(void *context) { ++((RenderLog *)context)->ends; }
+static void decorate(void *context) { ++((RenderLog *)context)->decorations; }
 
 int main(void)
 {
@@ -82,7 +84,7 @@ int main(void)
     FmStandardFamilyRenderModel family = {
         "FAMILY", "READY", {"K1", "K2", "K3", "K4"},
         {"0", "1", "2", "3"}, "K1-K4 CONTROLS", "ENTRY: NEXT PAGE",
-        "1", "2", 0u
+        "1", "2", 0u, 0
     };
     FmMainOutputRenderModel output = {
         "-24 dB", "-24 dB", "50", "-24..0", "K1", "LOW", "4", "4"
@@ -150,6 +152,15 @@ int main(void)
     fm_standard_render_seq(&ops, &family);
     CHECK(log.begins == 16u && log.ends == 16u);
     CHECK(log.texts > 20u && log.rects >= 2u);
+    {
+        uint32_t decorations = log.decorations;
+        family.decoration = decorate;
+        fm_standard_render_edit(&ops, &family);
+        CHECK(log.decorations == decorations + 1u);
+        family.decoration = 0;
+        fm_standard_render_edit(&ops, &family);
+        CHECK(log.decorations == decorations + 1u);
+    }
     {
         uint32_t texts = log.texts;
         family.compact = 1u;

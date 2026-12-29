@@ -207,6 +207,12 @@ jobs:
           grep -Fq "commit=$foundation_commit" \
             "$starter/foundation.snapshot"
           test -s "$starter/docs/foundation-conformance.md"
+          grep -Fq 'FmRenderDecoration decoration' \
+            "$starter/framework/render.h"
+          grep -Fq 'model->decoration(ops->context)' \
+            "$starter/framework/render.h"
+          grep -Fq 'FmRenderDecoration' \
+            "$starter/docs/foundation-conformance.md"
           test -s "$starter/docs/fm1-target-performance-measurement.md"
           grep -Fq 'FM-1 target performance measurement' \
             "$starter/docs/fm1-target-performance-measurement.md"
@@ -764,6 +770,8 @@ jobs:
           grep -Fq 'fm_standard_render_save' foundation/framework/render.h
           grep -Fq 'fm_standard_render_rec' foundation/framework/render.h
           grep -Fq 'fm_standard_render_seq' foundation/framework/render.h
+          grep -Fq 'FmRenderDecoration decoration' foundation/framework/render.h
+          grep -Fq 'model->decoration(ops->context)' foundation/framework/render.h
           grep -Fq 'fm_standard_render_dev' foundation/framework/render.h
           grep -Fq 'FmStandardFamilyRenderModel' foundation/framework/render.h
           grep -Fq 'fm_standard_render_page_indicator' foundation/framework/render.h
