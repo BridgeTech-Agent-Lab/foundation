@@ -1,7 +1,8 @@
 # Foundation and product maturity audit
 
 Audit baseline: published Foundation firmware tag `foundation-v1.0.9`
-(`ee81eb5ba30ac31037d0b1342029859b3b3e3421`), with the native
+(`ee81eb5ba30ac31037d0b1342029859b3b3e3421`) plus current Foundation
+`main` at `dc8b6db09bf45ffd51f419f5ccc1d15ae1ce21db`, with the native
 FM-1 packaging path pinned to `fm1-base` commit
 `4860f8cd8ae671a8f69cccf279fbc1c2dc475680`.
 
@@ -10,9 +11,10 @@ and The Elk are ready for continued controlled development. It is not a claim th
 experimental feature is finished or that external services such as Firmware
 Hub have completed their own indexing.
 
-The audit was refreshed after Foundation v1.0.9 was published, its browser
-install was verified, the release/deployment incidents were closed, and the
-latest The Elk development milestone on 2026-12-25.
+The audit was refreshed on 2026-12-29 after Foundation's standard HOME,
+short-page LED, family-decoration, target-measurement starter, and DEV-page
+audit work. The published v1.0.9 package remains the release baseline; the
+current `main` hardening changes are not yet assigned to a release tag.
 
 ## Status legend
 
@@ -29,9 +31,10 @@ latest The Elk development milestone on 2026-12-25.
 | Product starter | Green | `tools/create_native_product.py` generates the shared framework, workflows, provenance files, and conformance record. |
 | Inheritance contract | Green | `tools/check_foundation_inheritance.py` validates snapshot SHA, framework inventory, workflow integration, licenses, and conformance markers. |
 | New-product CI enforcement | Green | The generated native workflow runs the inheritance check before target setup and build. Foundation CI validates the generated starter. |
-| Existing-product retrofit | Green | NRDLR, BoarO, and Laboratory each carry a snapshot, conformance record, validator, and workflow check. |
+| Existing-product retrofit | Green | Products carry a Foundation snapshot, conformance record, validator, and workflow check appropriate to their repository generation. |
 | Target/resource safety | Green | Target arithmetic, resource-budget, and callback-safety checks are part of the Foundation/product workflows. |
 | Elapsed-time ARP and note retriggering | Green | `framework/arp.h` provides elapsed-time advancement and note-trigger retriggering with deterministic host coverage. |
+| Standard page ownership | Green | Standard family renderers, HOME, calibration, and DEV contracts are Foundation-owned; custom pages and approved diagnostic exceptions are recorded by products. |
 | 0x856014 hardware | Green | Existing Foundation target validation is recorded for the known Puya variant. |
 | 0xB36014 hardware | Deferred | A separate hardware unit and validation record are still pending. |
 | Bluetooth | Deferred | Reserved for a future Foundation generation. |
@@ -44,15 +47,15 @@ omissions. Existing products do not silently follow Foundation `main`.
 
 | Product | Foundation snapshot | Contract check | Native validation | Hardware baseline | Browser/release baseline | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Foundation | `foundation-v1.0.9` (`ee81eb5`) firmware baseline | Pass | v1.0.9 native package passed MAIN trim, LFO extension, Credits/page routing, Howlin' Wolf audio/assets, host smoke, package, and evidence checks | 0x856014 probe validation recorded; 0xB36014 remains unvalidated | v1.0.9 published and browser install passed; `main` adds post-release web/deployment documentation and workflow hardening | Green |
-| NRDLR | `549c90fdc969e51080531aef29444e6c0baafdb0` | Pass | Pass, including host smoke and audio evidence | Current v1.0.3 behavior tested successfully | v1.0.3 install tested successfully | Amber |
-| BoarO | `29c3edb415be40c3c9dcabfcea2a5ca187130732` | Pass | Pass after full-SHA workflow correction | Current v1.1.1 behavior tested successfully | v1.1.1 install tested successfully | Amber |
-| Laboratory | `60f8551bb20d0bc7de107b0c9890a0a0b3f54b32` | Pass | Pass, including generator, USB, measurement, scope, XY, DEV, and shared output paths | Generator, USB/scope, XY, effects, and `-24 dB` MAIN output paths tested successfully | v1.0.7 published, styled web assets deployed, and web install passed | Green |
-| Phasewalk | Pinned in `foundation.snapshot` | Pass | Pass, including binaural engine, DEV, XY, mirror, and release checks | Stereo headphones and USB audio evidence passed | First public release and web install passed; intentionally not submitted to Hub | Green |
-| The Elk | Pinned in `foundation.snapshot` | Pass | Pass after bootstrap incident fixes, including 49-voice string, Bass/Perc, Ensemble, and MAIN trim | Initial string, MIDI, octave, split, stereo Ensemble, and safe-output checks passed | Development candidate only; no public release or Hub submission yet | Amber |
+| Foundation | `foundation-v1.0.9` release; current `main` `dc8b6db` | Pass | v1.0.9 native package passed MAIN trim, LFO extension, Credits/page routing, Howlin' Wolf audio/assets, host smoke, package, and evidence checks; current hardening also passes native checks | 0x856014 probe validation recorded; 0xB36014 remains unvalidated | v1.0.9 published and browser install passed; current `main` is unreleased hardening work | Green |
+| NRDLR | `5dfba454f7e9bdca78412e7b44bf33c5d8a0c8f6` | Pass | v1.0.8 passed host smoke, audio evidence, persistence, and SAVE-page validation | Current voice, FX, LFO, persistence, and SAVE behavior tested successfully | v1.0.8 published, web installer passed; Hub indexing remains external | Amber |
+| BoarO | `f26c70972c23e23af5012a48b2524f11910edb70` | Pass | Native and hardware validation passed after repository migration | Current v1.1.5 behavior tested successfully | v1.1.5 published and install baseline retained; Hub follow-up remains external | Amber |
+| Laboratory | `f26c70972c23e23af5012a48b2524f11910edb70` | Pass | Pass, including generator, USB, measurement, scope, XY, DEV, and shared output paths | Generator, USB/scope, XY, effects, and `-24 dB` MAIN output paths tested successfully | v1.0.7 published, styled web assets deployed, and web install passed | Green |
+| Phasewalk | `a091f8d324484ffd53564441da5cb29a981aa3b2` | Pass | Pass, including binaural engine, custom DEV calibration, XY, mirror, and release checks | Stereo headphones and USB audio evidence passed | v1.0.0 published and web install passed; intentionally not submitted to Hub | Green |
+| The Elk | `5c0703c00f9deb83144caaf5a18081c7418d1d58` | Pass | v1.0.1 passed host smoke, Fingerbot, FX, Easter-egg, resource, and interface validation | String, Bass/Perc, octave, split, stereo Ensemble, Fingerbot, and safe-output checks passed | v1.0.1 published, styled web assets deployed, and web install passed; Hub status remains external | Green |
 
-The three local inheritance validators pass against the checked-in snapshots
-and workflows. The retrofit changed provenance and pre-build validation only;
+The local inheritance validators pass against the checked-in snapshots and
+workflows. The retrofit changed provenance and pre-build validation only;
 it did not change product audio, controls, or page behavior, so it does not
 require a new hardware flash by itself.
 
@@ -103,12 +106,11 @@ require a new hardware flash by itself.
 
 ### The Elk
 
-- Complete formal target CPU/RAM/resource measurement.
-- Characterize fixed K4 Ensemble levels, sweep behavior, and stereo recording
-  quality with repeatable evidence.
-- Refine the player-facing string-machine interface and add presets.
-- Decide whether the product-local Ensemble is ready to promote into Library
-  and Laboratory before preparing a public release.
+- The v1.0.1 release and web installer are complete. Future work is optional:
+  complete formal target CPU/RAM/resource measurement, refine the player-facing
+  interface, add presets, and expand Fingerbot only when a new product goal is
+  approved. The product-local Ensemble does not need to be promoted into
+  Library before normal maintenance work.
 
 ## Foundation work completed
 
@@ -135,12 +137,12 @@ require a new hardware flash by itself.
 ## Maturity decision
 
 Foundation is mature enough to serve as the controlled base for current
-product work. NRDLR and BoarO are mature enough for refinement releases, and
-Laboratory is mature enough for measurement and effect experiments. The
-overall program remains **Amber** because The Elk is still an unreleased
-development candidate, the known audio-modeling work continues, 0xB36014
-validation remains deferred, and NRDLR/BoarO Hub records still require
-external administrator attention.
+product work. NRDLR and BoarO are mature enough for refinement releases,
+Laboratory is mature enough for measurement and effect experiments, and The
+Elk has completed its first public release. The overall program remains
+**Amber** because known audio-modeling work continues, 0xB36014 validation
+remains deferred, and NRDLR/BoarO/The Elk Hub records still require external
+administrator attention.
 
 New synths may be bootstrapped from the current Foundation starter when the
 remaining Amber items are explicitly accepted as product-specific deferrals.

@@ -18,9 +18,10 @@ instrument-development services on top of that platform.
 ## Current release status
 
 Foundation v1.0.9 is the latest published release. Its native package,
-browser-install payload, checksum, and hardware installation were verified;
-the current `main` branch contains the same firmware feature set plus
-post-release documentation and web-deployment hardening. No new release tag
+browser-install payload, checksum, and hardware installation were verified.
+Current `main` also contains unreleased bootstrap hardening: standard
+short-page LED affordances, the optional family-decoration hook, the standard
+HOME renderer, and the target-measurement starter contract. No new release tag
 is implied by changes on `main`.
 
 The standard Credits page is available from the root and every standard
@@ -52,8 +53,8 @@ The shared framework/ directory contains reusable services for:
 
 - seven-encoder controls and acceleration;
 - touch/keybed input, MIDI input, note ownership, panic, and gate tracking;
-- display state, page families, page indicators, Credits, MIDI, FX, and stub
-  page renderers;
+- display state, page families, page indicators, Credits, HOME, MIDI, FX,
+  calibration, EDIT, ENV, SAVE, REC, SEQ, and stub page renderers;
 - a standard three-second splash, developer entry path, generated build
   identity, and Credits-page contract;
 - a conservative MAIN output trim with a safe −24 dB default;
@@ -64,7 +65,8 @@ The shared framework/ directory contains reusable services for:
   routing;
 - arpeggiation and fixed-point LFO modulation;
 - an audio-neutral FX management shell;
-- deferred persistence and schema migration helpers;
+- bounded persistence slots, CRC/schema validation, migration helpers, and
+  deferred foreground writes;
 - target-safety, resource-budget, and callback-timing checks.
 
 The repository also includes:

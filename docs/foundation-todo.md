@@ -30,18 +30,20 @@ framework tests pass, the available hardware checks pass, and each attempted
 workstream has either verified evidence or a documented deferral. No release
 tag is created merely for an intermediate milestone.
 
-The current firmware source matches the published `foundation-v1.0.9`
-feature set. The current `main` branch adds documentation, release-workflow,
-and deployment hardening after that tag; it does not silently redefine the
-published firmware package. The cleaned Howlin' Wolf frames and one-shot
-audio variation are part of the v1.0.9 firmware and are documented in the
-maintainer record `docs/foundation-howlin-wolf.md`.
+The published firmware baseline remains `foundation-v1.0.9`. Current `main`
+is an unreleased hardening line after that tag: it includes the standard
+short-page LED affordance, optional family decoration hook, standard HOME
+descriptor/renderer, target-measurement starter contract, and their native
+starter/probe checks. These changes are not part of the v1.0.9 package until a
+new Foundation release is deliberately prepared. The cleaned Howlin' Wolf
+frames and one-shot audio variation are part of v1.0.9 and are documented in
+`docs/foundation-howlin-wolf.md`.
 
 ## Completed Foundation hardening
 
-Phasewalk exposed several starter improvements that are now the next reusable
-platform backlog. They are workflow and contract hardening, not new musical
-features:
+Phasewalk exposed several starter improvements that are now implemented in the
+reusable Foundation workflow. They are workflow and contract hardening, not
+new musical features:
 
 - [x] Make the starter smoke test and WAV assertion agree: request a
   capture in the generated test or make the artifact check conditional.
@@ -171,9 +173,8 @@ Foundation native build before the Foundation package is built.
   the complete available navigation graph remains visible. Drive availability
   from the capability manifest, keep Credits/DEV/Easter eggs and explicitly
   product-specific actions as separate exceptions, and add starter host tests
-  for HOME plus each available short-page family. This is queued hardening and
-  need not be included in the next Foundation release unless selected for that
-  release.
+  for HOME plus each available short-page family. This is complete on current
+  `main` and remains unreleased until the next Foundation release is selected.
 - [x] Add an optional decoration/raster hook to the standard family renderer,
   modeled after the existing Credits decoration callback. The shared family
   layout, navigation, and text contract must remain Foundation-owned; products
@@ -225,24 +226,25 @@ Foundation native build before the Foundation package is built.
   `framework/dev_test.c` and `framework/render_test.c` cover the state and
   renderer contracts, and generated starters inherit both automatically.
 - [x] Add DEV capability flags for MIDI, keybed, and octave diagnostics. The
-  standard page remains the same Foundation page for non-keybed products;
-  unsupported fields are reported as unavailable rather than being faked or
-  replaced with a product-local renderer. NRDLR, Laboratory, and Phasewalk
-  are the initial non-keybed migration candidates.
-- [ ] Add a standard Foundation HOME-family descriptor and renderer before a
-  future product adopts HOME as a standard family. Include complete starter
-  wiring and host coverage, then require the bootstrap audit to classify every
-  exposed product page as Foundation-rendered or an explicitly approved
-  `CUSTOM` exception. A product-local renderer must not fill a missing
-  Foundation abstraction.
-- [ ] Migrate remaining product-specific DEV pages to the shared DEV contract
-  one product at a time. The Elk is complete. Laboratory, NRDLR, and Phasewalk
-  remain queued as non-keybed migrations; each must declare its capability
-  flags, preserve only intentional product diagnostics, and pass native host
-  and hardware checks. BoarO is an explicit deferred exception: do not change
-  its product-specific DEV behavior without the prompter's approval. No
-  product may duplicate the standard identity/current-input renderer or narrow
-  DEV's full diagnostic range without a documented exception.
+  flags are available to products that adopt the standard DEV renderer;
+  unsupported fields are reported as unavailable rather than being faked. A
+  product with genuinely valuable diagnostic pages may retain an explicitly
+  approved custom DEV exception instead of discarding those diagnostics.
+- [x] Add a standard Foundation HOME-family descriptor and renderer. Include
+  complete starter wiring and host coverage, then require the bootstrap audit
+  to classify every exposed product page as Foundation-rendered or an
+  explicitly approved `CUSTOM` exception. A product-local renderer must not
+  fill a missing Foundation abstraction. The descriptor, renderer, starter
+  wiring, probe application, and native package assertions are complete on
+  current `main`.
+- [x] Audit existing product-specific DEV pages against the shared DEV
+  contract. The Elk uses the standard Foundation DEV renderer. Laboratory,
+  NRDLR, and Phasewalk are approved custom DEV exceptions because their pages
+  expose measurement, drone/field, or oscillator-calibration diagnostics that
+  the standard identity/current-input page cannot replace without loss. BoarO
+  remains a separate deferred exception; its DEV behavior must not change
+  without the prompter's approval. No product may duplicate the standard
+  renderer while claiming to use the standard DEV contract.
 - [ ] Add an explicit `fm_standard_render_calibration` source assertion to The
   Elk's native workflow, matching the enforcement already present in the other
   migrated product workflows.

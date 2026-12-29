@@ -21,7 +21,7 @@ renderer used by that product:
 | Laboratory | `f26c70972c23e23af5012a48b2524f11910edb70` | migration and footer-layout fixes completed; native and hardware checks passed |
 | BoarO | `f26c70972c23e23af5012a48b2524f11910edb70` | migration and footer-layout fixes completed; native and hardware checks passed |
 | NRDLR | `f26c70972c23e23af5012a48b2524f11910edb70` | migration and footer-layout fixes completed; native and hardware checks passed |
-| Phasewalk | not applicable | no Foundation Library FX or calibration pages |
+| Phasewalk | not applicable | no Foundation Library FX or calibration pages; its custom DEV decision is recorded separately |
 
 The Foundation, The Elk, Laboratory, BoarO, and NRDLR calibration tests were
 also compiled and passed during this closeout audit. Each applicable product
@@ -61,8 +61,10 @@ Foundation TODO.
 | Phasewalk | none | not applicable | excluded |
 
 Phasewalk has no Foundation Library FX, trimpots, or calibration pages. It is
-therefore not part of this migration. Its product-owned MAIN and DEV renderer
-audit remains a separate work item.
+therefore not part of this migration. Its product-owned MAIN renderer and
+two-page oscillator-calibration DEV renderer were separately audited and are
+approved custom pages; they are not candidates for replacement by the
+standard current-input DEV renderer.
 
 ## Duplicate-renderer result
 
@@ -99,4 +101,7 @@ item remains: The Elk's native workflow should add the same explicit
 other migrated product workflows. This is enforcement hardening, not a
 remaining product migration.
 
-The next Foundation workstream is the standard DEV-page contract.
+The standard DEV-page contract is now complete. The Elk uses it directly;
+Laboratory, NRDLR, and Phasewalk retain approved custom diagnostic pages, and
+BoarO remains a deferred exception. Remaining calibration follow-up is the
+The Elk workflow source assertion listed above.
