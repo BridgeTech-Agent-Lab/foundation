@@ -13,6 +13,8 @@ Deploys the release-owned web payload:
   <product>-manual.html  optional product manual
   downloads/    firmware package
   web/          installer and vendor JavaScript
+  emu/          optional playable browser emulator
+  fonts/        emulator fonts when emu/ is present
   SHA256SUMS    package checksum
 EOF
 }
@@ -79,6 +81,16 @@ test -s "$package_path"
 test -n "$installer_path"
 test -s "$installer_path"
 
+emu_path=""
+if [[ -e "$payload_dir/emu" || -e "$payload_dir/fonts" ]]; then
+    test -d "$payload_dir/emu"
+    test -s "$payload_dir/emu/index.html"
+    test -s "$payload_dir/emu/worklet.js"
+    test -s "$payload_dir/emu/app.wasm"
+    test -s "$payload_dir/fonts/fonts.css"
+    emu_path="$payload_dir/emu"
+fi
+
 package_name="$(basename "$package_path")"
 installer_name="$(basename "$installer_path")"
 case "$installer_name" in
@@ -131,6 +143,9 @@ deploy_paths=(
 )
 if [[ -n "$manual_path" ]]; then
     deploy_paths+=("$manual_path")
+fi
+if [[ -n "$emu_path" ]]; then
+    deploy_paths+=("$payload_dir/emu" "$payload_dir/fonts")
 fi
 echo "Deploying release web payload to $destination"
 scp -r "${deploy_paths[@]}" "$destination/"

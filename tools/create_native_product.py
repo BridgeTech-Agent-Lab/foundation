@@ -219,6 +219,8 @@ def main() -> None:
                     tools_destination / "collect_native_evidence.py", args.force)
     copy_if_missing(root / "tools" / "overlay_fm1_metadata.py",
                     tools_destination / "overlay_fm1_metadata.py", args.force)
+    copy_if_missing(root / "tools" / "prepare_web_app.py",
+                    tools_destination / "prepare_web_app.py", args.force)
     print(f"created {output}")
     print(f"product directory: {product_dir}")
     print(f"workflow: {workflow_path}")

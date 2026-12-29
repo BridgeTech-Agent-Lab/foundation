@@ -104,12 +104,15 @@ The generated product owns:
 - the native workflow under `.github/workflows/`.
 - `install.html`, a browser installer page with `${version}` release
   placeholders;
+- a playable browser emulator built from the same application code, published
+  under `emu/` with its shared fonts;
 - `web/<slug>-installer.js` and the pinned Web MIDI modules under
   `web/vendor/fm1-base/`;
 - a release-triggered web workflow under `.github/workflows/`, which verifies
   the tagged firmware package, renders the release version and identity,
-  validates the deployable payload, attaches a website archive to the release,
-  and uploads a deployable candidate artifact;
+  builds and validates the playable emulator, validates the deployable
+  payload, attaches a website archive to the release, and uploads a
+  deployable candidate artifact;
 - the canonical `fm1-firmware/tools/deploy-web-assets.sh` helper, which
   verifies a candidate archive and copies the release-owned website files to
   a remote site. Product starters do not carry a private copy of this shared
@@ -165,5 +168,5 @@ When a product release is published with a tag such as
 `__PRODUCT_SLUG__-web-<run>-candidate` artifact. Validate the artifact before
 deploying it with `fm1-firmware/tools/deploy-web-assets.sh --check`; then pass
 the same archive and an `scp` destination to deploy the installer page,
-optional product manual, package, checksum, and JavaScript assets without
-touching unrelated website files.
+playable emulator, optional product manual, package, checksum, fonts, and
+JavaScript assets without touching unrelated website files.

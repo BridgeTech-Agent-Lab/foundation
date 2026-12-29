@@ -21,6 +21,7 @@ on:
       - "tools/fm1_identity_test.py"
       - "tools/collect_native_evidence.py"
       - "tools/create_native_product.py"
+      - "tools/prepare_web_app.py"
       - "tools/check_foundation_compatibility.py"
       - "tools/check_foundation_inheritance.py"
       - "tools/check_fmhub_metadata.py"
@@ -270,6 +271,7 @@ jobs:
           test -s "$starter/tools/fm1_identity_test.py"
           test -s "$starter/tools/collect_native_evidence.py"
           test -s "$starter/tools/overlay_fm1_metadata.py"
+          test -s "$starter/tools/prepare_web_app.py"
           test -x tools/deploy-web-assets.sh
           ! test -e "$starter/tools/deploy-web-assets.sh"
           grep -Fq 'fm1-firmware/tools/deploy-web-assets.sh' \
@@ -293,6 +295,12 @@ jobs:
           grep -Fq 'timeout --foreground 10m' \
             "$starter/.github/workflows/starter-check-native-probe.yml"
           grep -Fq 'site/web/vendor/fm1-base' \
+            "$starter/.github/workflows/starter-check-web-candidate.yml"
+          grep -Fq 'Build browser emulator' \
+            "$starter/.github/workflows/starter-check-web-candidate.yml"
+          grep -Fq 'site/emu/app.wasm' \
+            "$starter/.github/workflows/starter-check-web-candidate.yml"
+          grep -Fq 'setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984' \
             "$starter/.github/workflows/starter-check-web-candidate.yml"
           grep -Fq '"$release_url/$versioned_package"' \
             "$starter/.github/workflows/starter-check-web-candidate.yml"

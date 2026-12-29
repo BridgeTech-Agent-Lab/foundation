@@ -23,14 +23,17 @@ concurrency:
 
 jobs:
   website:
-    name: Package __PRODUCT_DISPLAY_NAME__ browser installer
+    name: Package __PRODUCT_DISPLAY_NAME__ browser experience
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
       PRODUCT_SLUG: __PRODUCT_SLUG__
       PRODUCT_DISPLAY_NAME: __PRODUCT_DISPLAY_NAME__
       PRODUCT_ID_PREFIX: __PRODUCT_ID_PREFIX__
+      PRODUCT_REPOSITORY: __PRODUCT_REPOSITORY__
+      PRODUCT_LICENSE: __PRODUCT_LICENSE__
+      FM1_BASE_REF: __FM1_BASE_REF__
 
     steps:
       - name: Check out release source
@@ -38,6 +41,33 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name || inputs.template_ref }}
           persist-credentials: false
+
+      - name: Check out pinned fm1-base recursively
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: charlesvestal/fm1-base
+          ref: __FM1_BASE_REF__
+          path: fm1-base
+          persist-credentials: false
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+
+      - name: Install locked web build dependencies
+        working-directory: fm1-base
+        run: uv sync --frozen --group extras
+
+      - name: Set up pinned Emscripten
+        uses: emscripten-core/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984
+        with:
+          version: 5.0.1
+          actions-cache-folder: emsdk-cache
+
+      - name: Install pinned screen-reader web assets
+        working-directory: fm1-base
+        run: tools/setup_toolchain.sh --only fm1-reader
 
       - name: Download and verify release firmware
         shell: bash
@@ -64,6 +94,28 @@ jobs:
           actual_hash="$(sha256sum "site/downloads/$versioned_package" | awk '{print $1}')"
           test "$actual_hash" = "$expected_hash"
           printf '%s  downloads/%s\n' "$actual_hash" "$versioned_package" > site/SHA256SUMS
+
+      - name: Build browser emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          release_version="${RELEASE_TAG#${PRODUCT_SLUG}-v}"
+          python3 tools/prepare_web_app.py \
+            --base-dir fm1-base \
+            --product-dir "$PRODUCT_SLUG" \
+            --slug "$PRODUCT_SLUG" \
+            --display-name "$PRODUCT_DISPLAY_NAME" \
+            --id-prefix "$PRODUCT_ID_PREFIX" \
+            --release-version "$release_version" \
+            --repository "$PRODUCT_REPOSITORY" \
+            --license "$PRODUCT_LICENSE"
+          (
+            cd fm1-base
+            .venv/bin/python tools/build.py "$PRODUCT_SLUG" --web
+          )
+          mkdir -p site/emu site/fonts
+          cp -a "fm1-base/$PRODUCT_SLUG/build/emu/." site/emu/
+          cp -a "fm1-base/$PRODUCT_SLUG/build/fonts/." site/fonts/
 
       - name: Assemble website payload
         shell: bash
@@ -132,10 +184,11 @@ jobs:
               destination.write_bytes(source.read_bytes())
 
           Path("site/README.md").write_text(
-              f"# {os.environ['PRODUCT_DISPLAY_NAME']} web installer payload\n\n"
+              f"# {os.environ['PRODUCT_DISPLAY_NAME']} web payload\n\n"
               f"Release: {tag}\n\n"
               f"Deploy this directory at the website's `/{slug}/` path.\n"
               f"The package belongs at `/{slug}/downloads/{slug}-{version}.fwsc`.\n"
+              f"The playable emulator is at `/{slug}/emu/`.\n"
           )
           PY
 
@@ -144,6 +197,10 @@ jobs:
         run: |
           set -euo pipefail
           test -s site/install.html
+          test -s site/emu/index.html
+          test -s site/emu/worklet.js
+          test -s site/emu/app.wasm
+          test -s site/fonts/fonts.css
           test -s "site/web/${PRODUCT_SLUG}-installer.js"
           versioned_package="${PRODUCT_SLUG}-${RELEASE_TAG#${PRODUCT_SLUG}-v}.fwsc"
           test -s "site/downloads/$versioned_package"
