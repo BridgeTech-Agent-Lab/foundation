@@ -5,6 +5,7 @@
   "kinds": ["synth"],
   "image": "docs/card.png",
   "color": "#45B8C8",
+  "play": "https://www.hazeanderson.com/foundation/emu/",
   "sounds": "none",
   "verify": "hub-4a816980"
 }
