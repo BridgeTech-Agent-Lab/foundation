@@ -352,8 +352,8 @@ mask. The lower-level `FmPageRouter` API remains available for compatibility
 and for products that need custom routing.
 
 `framework/render.h` provides the standard callback-driven renderers for the
-Credits, MIDI, MAIN Output, LFO, FX, calibration, EDIT, ENV, SAVE, REC, and
-SEQ contracts. A product supplies only the small platform bridge that maps
+HOME, Credits, MIDI, MAIN Output, LFO, FX, calibration, EDIT, ENV, SAVE, REC,
+and SEQ contracts. A product supplies only the small platform bridge that maps
 shared text styles and rectangles to its fonts, colors, and canvas primitives;
 it does not own the standard page layout. The shared renderers fix the layout,
 field positions, page numbering, navigation, and exit/help text while models
@@ -370,9 +370,9 @@ undecorated family pages.
 
 This renderer inventory is part of the bootstrap contract. A family used by a
 new product must be present in this Foundation inventory before the product
-adopts it. HOME is not yet a standard Foundation renderer; add and test a
-shared HOME descriptor/renderer before a future product treats HOME pages as
-standard. Until then, a product-local HOME renderer does not satisfy the
+adopts it. HOME uses `FmHomeDescriptor` and `FmHomeRenderModel`; Foundation
+owns the common HOME layout and products supply labels, values, and optional
+decoration. A product-local HOME renderer does not satisfy the
 complete-interface bootstrap rule and must be recorded as an approved custom
 exception if it is retained.
 

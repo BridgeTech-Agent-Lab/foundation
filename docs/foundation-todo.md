@@ -182,6 +182,11 @@ Foundation native build before the Foundation package is built.
   at build time when unused, and add host coverage for decorated and undecorated
   family pages. The nullable `FmRenderDecoration` callback is part of
   `FmStandardFamilyRenderModel`; the generated starter leaves it unset.
+- [x] Add the standard HOME descriptor and renderer. `FmHomeDescriptor` and
+  `FmHomeRenderModel` provide the shared title, note/master status, seven
+  encoder cells, and footer layout; products supply labels, live values, and
+  optional decoration without replacing the Foundation HOME renderer. The
+  generated starter and Foundation probe use this contract by default.
 - [x] Make the OCT−/OCT+ behavior a declared product policy so short-press
   MIDI/FX pages can preserve it while long-press informational pages can
   remain intentionally limited. The page descriptor carries the policy as a

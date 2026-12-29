@@ -76,6 +76,25 @@ int main(void)
         "MPL-2.0", "FOOTER", 7u
     };
     FmCreditsRenderModel credits_model = {&credits, "AUTHORED", 0};
+    FmHomeDescriptor home_descriptor = {
+        "PRODUCT", "VERSION", {
+            "SELECT", "ALGO", "PRESET", "K1", "K2", "K3", "K4"
+        }
+    };
+    FmHomeRenderModel home = {
+        .descriptor = &home_descriptor,
+        .note = "60",
+        .note_name = "C4",
+        .note_active = 1u,
+        .master = "100",
+        .control_values = {"0", "1", "2", "3", "4", "5", "6"},
+        .cc_number = "74",
+        .cc_value = "127",
+        .cc_active = 1u,
+        .octave = "0",
+        .arp = "UP",
+        .arp_active = 1u
+    };
     FmMidiRenderModel midi = {
         FM_RENDER_MIDI_MANAGEMENT, "120", "OMNI", "INTERNAL", "1/8",
         "UP", "ALL", "--", "--", "IDLE", "--", 0u, "1", "3"
@@ -115,6 +134,7 @@ int main(void)
     };
 
     fm_standard_render_credits(&ops, &credits_model);
+    fm_standard_render_home(&ops, &home);
     fm_standard_render_midi(&ops, &midi);
     fm_standard_render_main_output(&ops, &output);
     fm_standard_render_lfo(&ops, &lfo);
@@ -122,7 +142,7 @@ int main(void)
     fm_standard_render_fx(&ops, &fx);
     fm_standard_render_calibration(&ops, &calibration);
     fm_standard_render_dev(&ops, &dev);
-    CHECK(log.begins == 8u && log.ends == 8u);
+    CHECK(log.begins == 9u && log.ends == 9u);
     CHECK(log.saw_cal_title && log.saw_cal_help && log.saw_cal_exit);
     CHECK(log.saw_dev_title && log.saw_dev_help && log.saw_dev_exit
           && log.saw_dev_note);
@@ -150,16 +170,20 @@ int main(void)
     fm_standard_render_save(&ops, &family);
     fm_standard_render_rec(&ops, &family);
     fm_standard_render_seq(&ops, &family);
-    CHECK(log.begins == 16u && log.ends == 16u);
+    CHECK(log.begins == 17u && log.ends == 17u);
     CHECK(log.texts > 20u && log.rects >= 2u);
     {
         uint32_t decorations = log.decorations;
+        home.decoration = decorate;
+        fm_standard_render_home(&ops, &home);
+        CHECK(log.decorations == decorations + 1u);
+        home.decoration = 0;
         family.decoration = decorate;
         fm_standard_render_edit(&ops, &family);
-        CHECK(log.decorations == decorations + 1u);
+        CHECK(log.decorations == decorations + 2u);
         family.decoration = 0;
         fm_standard_render_edit(&ops, &family);
-        CHECK(log.decorations == decorations + 1u);
+        CHECK(log.decorations == decorations + 2u);
     }
     {
         uint32_t texts = log.texts;

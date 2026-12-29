@@ -40,6 +40,11 @@ product-owned raster decoration. The generated starter leaves it unset; any
 product that adopts it must keep the shared renderer authoritative and gate
 the corresponding assets out of builds that do not use them.
 
+HOME uses the Foundation-owned `FmHomeDescriptor` and
+`fm_standard_render_home()` renderer. The product supplies control labels and
+live values through the model; any product-owned keybed or other graphic is an
+optional decoration, not a replacement HOME page renderer.
+
 ## Target-performance diagnostic contract
 
 The generated native workflow exposes an opt-in manual `target_measurement`

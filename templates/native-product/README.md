@@ -57,6 +57,12 @@ Use it only for product-owned raster decoration; the Foundation renderer still
 owns the layout, navigation, and text. Leave it unset when no decoration is
 needed so unused assets stay out of the build.
 
+The HOME page uses the shared `FmHomeDescriptor` and
+`fm_standard_render_home()` contract. Foundation owns the title, note/master
+status, seven encoder cells, and footer status layout; a product supplies its
+labels and live values. Product-owned graphics remain optional decoration,
+not a replacement HOME renderer.
+
 Use `tools/create_native_product.py` from the Foundation repository to create
 a new product repository with this starter, the shared framework headers and
 tests, the touch-contract checker, and a configured native CI workflow.

@@ -123,6 +123,32 @@ typedef struct {
 
 enum { FM_STANDARD_FAMILY_CONTROL_COUNT = 4u };
 
+enum { FM_STANDARD_HOME_CONTROL_COUNT = 7u };
+
+typedef struct {
+    const char *product_name;
+    const char *version_label;
+    const char *control_names[FM_STANDARD_HOME_CONTROL_COUNT];
+} FmHomeDescriptor;
+
+typedef struct {
+    const FmHomeDescriptor *descriptor;
+    const char *note;
+    const char *note_name;
+    uint8_t note_active;
+    const char *master;
+    const char *control_values[FM_STANDARD_HOME_CONTROL_COUNT];
+    const char *cc_number;
+    const char *cc_value;
+    uint8_t cc_active;
+    const char *octave;
+    const char *arp;
+    uint8_t arp_active;
+    const char *page_number;
+    const char *page_count;
+    FmRenderDecoration decoration;
+} FmHomeRenderModel;
+
 typedef struct {
     const char *heading;
     const char *status;
@@ -458,6 +484,72 @@ static inline int fm_standard_render_has_multiple_pages(
         ++page_count;
     }
     return 0;
+}
+
+static inline void fm_standard_render_home(
+    const FmStandardRenderOps *ops, const FmHomeRenderModel *model)
+{
+    const FmHomeDescriptor *home;
+
+    if (!ops || !model || !(home = model->descriptor))
+        return;
+    fm_render_begin(ops);
+    if (model->decoration)
+        model->decoration(ops->context);
+    fm_render_text(ops, 8, 10, home->product_name, FM_RENDER_TITLE);
+    if (fm_standard_render_has_multiple_pages(model->page_count))
+        fm_standard_render_page_indicator(ops, model->page_number,
+                                          model->page_count);
+    else
+        fm_render_text(ops, 160, 10, home->version_label,
+                       FM_RENDER_SMALL_VALUE);
+
+    fm_render_text(ops, 8, 48, "NOTE", FM_RENDER_LABEL);
+    fm_render_text(ops, 48, 48, model->note ? model->note : "--",
+                   model->note_active ? FM_RENDER_VALUE : FM_RENDER_DIM);
+    fm_render_text(ops, 78, 48,
+                   model->note_active && model->note_name
+                       ? model->note_name : "",
+                   model->note_active ? FM_RENDER_VALUE : FM_RENDER_DIM);
+    fm_render_text(ops, 128, 48, "MASTER", FM_RENDER_LABEL);
+    fm_render_text(ops, 188, 48, model->master ? model->master : "--",
+                   FM_RENDER_VALUE);
+    fm_render_text(ops, 218, 48, "%", FM_RENDER_UNIT);
+
+    for (uint32_t control = 0u;
+         control < FM_STANDARD_HOME_CONTROL_COUNT; ++control) {
+        uint32_t display_role = control < 3u ? control : control - 3u;
+        int32_t x = control < 3u
+            ? 8 + (int32_t)display_role * 77
+            : 8 + (int32_t)display_role * 58;
+        int32_t y = control < 3u ? 78 : 112;
+        fm_render_text(ops, x, y,
+                       home->control_names[control]
+                           ? home->control_names[control] : "--",
+                       FM_RENDER_LABEL);
+        fm_render_text(ops, x, y + 12,
+                       model->control_values[control]
+                           ? model->control_values[control] : "--",
+                       FM_RENDER_SMALL_VALUE);
+    }
+
+    fm_render_text(ops, 8, 205, "CC",
+                   model->cc_active ? FM_RENDER_VALUE : FM_RENDER_LABEL);
+    fm_render_text(ops, 28, 205,
+                   model->cc_number ? model->cc_number : "--",
+                   model->cc_active ? FM_RENDER_SMALL_VALUE : FM_RENDER_DIM);
+    fm_render_text(ops, 46, 205, ":", FM_RENDER_LABEL);
+    fm_render_text(ops, 58, 205,
+                   model->cc_value ? model->cc_value : "--",
+                   model->cc_active ? FM_RENDER_SMALL_VALUE : FM_RENDER_DIM);
+    fm_render_text(ops, 104, 205, "ARP", model->arp_active
+                   ? FM_RENDER_VALUE : FM_RENDER_LABEL);
+    fm_render_text(ops, 132, 205, model->arp ? model->arp : "OFF",
+                   model->arp_active ? FM_RENDER_VALUE : FM_RENDER_DIM);
+    fm_render_text(ops, 160, 205, "OCT", FM_RENDER_LABEL);
+    fm_render_text(ops, 186, 205,
+                   model->octave ? model->octave : "--", FM_RENDER_VALUE);
+    fm_render_end(ops);
 }
 
 static inline void fm_standard_render_calibration(

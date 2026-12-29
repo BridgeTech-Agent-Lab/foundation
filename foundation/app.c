@@ -259,6 +259,14 @@ static const FmCreditsDescriptor foundation_credits = {
     "INDEPENDENT PROJECT", B_HOME
 };
 
+static const FmHomeDescriptor foundation_home = {
+    .product_name = "FM1 FOUNDATION",
+    .version_label = FOUNDATION_BUILD_LABEL,
+    .control_names = {
+        "SELECT", "ALGO", "PRESET", "K1", "K2", "K3", "K4"
+    }
+};
+
 /* Phase increments for C0 through B0 at the native template audio rate. */
 static const uint32_t semitone_increment[12] = {
     1592507u, 1687203u, 1787529u, 1893821u,
@@ -1091,6 +1099,12 @@ static void draw_foundation_pedalboard(void)
     }
 }
 
+static void foundation_render_home_decoration(void *context)
+{
+    (void)context;
+    draw_foundation_pedalboard();
+}
+
 static void draw_foundation_splash_row(const uint8_t *row, uint32_t y)
 {
     uint32_t x = 0;
@@ -1750,11 +1764,9 @@ void app_splash(void)
 
 static void draw_ui(void)
 {
-    char value[16];
     char note_name[8];
     int32_t note = voice.note;
     uint32_t master = plat_master() * 100u / 4096u;
-    static const char *const encoder_name[NE] = {"SELECT", "ALGO", "PRESET", "K1", "K2", "K3", "K4"};
     uint32_t signature = 2166136261u;
 
     signature = fm_display_signature_mix(signature, (uint32_t)(note + 1));
@@ -1871,53 +1883,56 @@ static void draw_ui(void)
         draw_foundation_family_page();
         return;
     }
-    cv_text(8, 10, &FONT_B, "FM1 FOUNDATION", C_HI);
-    cv_text(160, 10, &FONT_XS, FOUNDATION_BUILD_LABEL, C_HI);
+    {
+        char note_value[16], master_value[16], octave[16];
+        char cc_number[16], cc_value[16];
+        char control_values[FM_STANDARD_HOME_CONTROL_COUNT][16];
+        const char *control_value_ptrs[FM_STANDARD_HOME_CONTROL_COUNT];
+        const char *cc_number_value = "--";
+        const char *cc_value_value = "--";
 
-    cv_text(8, 48, &FONT_XS, "NOTE", C_GRAY);
-    if (note >= 0) {
-        foundation_int_text(note, value);
-        cv_text(48, 48, &FONT_B, value, C_HI);
-        foundation_note_name(note, note_name);
-        cv_text(78, 48, &FONT_B, note_name, C_HI);
-    } else {
-        cv_text(48, 48, &FONT_B, "--", C_DIM);
+        if (note >= 0) {
+            foundation_int_text(note, note_value);
+            foundation_note_name(note, note_name);
+        } else {
+            note_value[0] = '-'; note_value[1] = '-'; note_value[2] = 0;
+            note_name[0] = '-'; note_name[1] = '-'; note_name[2] = 0;
+        }
+        foundation_int_text((int32_t)master, master_value);
+        foundation_int_text(voice.octave, octave);
+        if (voice.cc_seen) {
+            foundation_int_text(voice.cc_number, cc_number);
+            foundation_int_text(voice.cc_value, cc_value);
+            cc_number_value = cc_number;
+            cc_value_value = cc_value;
+        }
+        for (uint32_t role = 0u;
+             role < FM_STANDARD_HOME_CONTROL_COUNT; ++role) {
+            foundation_int_text(voice.encoders[role], control_values[role]);
+            control_value_ptrs[role] = control_values[role];
+        }
+        fm_standard_render_home(&foundation_render_ops,
+            &(FmHomeRenderModel){
+                .descriptor = &foundation_home,
+                .note = note_value,
+                .note_name = note_name,
+                .note_active = note >= 0,
+                .master = master_value,
+                .control_values = {
+                    control_value_ptrs[0], control_value_ptrs[1],
+                    control_value_ptrs[2], control_value_ptrs[3],
+                    control_value_ptrs[4], control_value_ptrs[5],
+                    control_value_ptrs[6]
+                },
+                .cc_number = cc_number_value,
+                .cc_value = cc_value_value,
+                .cc_active = voice.cc_seen,
+                .octave = octave,
+                .arp = voice.arp.active ? "UP" : "OFF",
+                .arp_active = voice.arp.active,
+                .decoration = foundation_render_home_decoration
+            });
     }
-
-    cv_text(128, 48, &FONT_XS, "MASTER", C_GRAY);
-    foundation_int_text((int32_t)master, value);
-    cv_text(188, 48, &FONT_B, value, C_HI);
-    cv_text(218, 48, &FONT_XS, "%", C_WHITE);
-
-    for (uint32_t role = 0; role < NE; ++role) {
-        int32_t display_role = role < 3u ? role : role - 3u;
-        int32_t x = role < 3u
-            ? 8 + display_role * 77
-            : 8 + display_role * 58;
-        int32_t y = role < 3u ? 78 : 112;
-        cv_text(x, y, &FONT_XS, encoder_name[role], C_GRAY);
-        foundation_int_text(voice.encoders[role], value);
-        cv_text(x, y + 12, &FONT_XS, value, C_HI);
-    }
-
-    draw_foundation_pedalboard();
-    cv_text(8, 205, &FONT_XS, "CC", voice.cc_seen ? C_HI : C_GRAY);
-    if (voice.cc_seen) {
-        foundation_int_text(voice.cc_number, value);
-        cv_text(28, 205, &FONT_XS, value, C_HI);
-        cv_text(46, 205, &FONT_XS, ":", C_GRAY);
-        foundation_int_text(voice.cc_value, value);
-        cv_text(58, 205, &FONT_XS, value, C_HI);
-    } else {
-        cv_text(28, 205, &FONT_XS, "--:--", C_DIM);
-    }
-    cv_text(160, 205, &FONT_XS, "OCT", C_GRAY);
-    foundation_int_text(voice.octave, value);
-    cv_text(186, 205, &FONT_XS, value, C_HI);
-    cv_text(104, 205, &FONT_XS, "ARP", voice.arp.active ? C_HI : C_GRAY);
-    cv_text(132, 205, &FONT_XS, voice.arp.active ? "UP" : "OFF",
-            voice.arp.active ? C_HI : C_DIM);
-    cv_blit(0, 0);
 }
 
 void app_ui_init(void)

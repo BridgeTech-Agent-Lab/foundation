@@ -159,6 +159,14 @@ static const FmCreditsDescriptor starter_credits_descriptor = {
     "INDEPENDENT PROJECT", B_HOME
 };
 
+static const FmHomeDescriptor starter_home_descriptor = {
+    .product_name = APP_NAME,
+    .version_label = PRODUCT_VERSION_LABEL,
+    .control_names = {
+        "SELECT", "ALGO", "PRESET", "K1", "K2", "K3", "K4"
+    }
+};
+
 static void starter_render_begin(void *context)
 {
     (void)context;
@@ -648,6 +656,56 @@ static void starter_draw_family(void)
     }
 }
 
+static void starter_draw_home(void)
+{
+    char note[16], note_name[8], master[16], cc_number[16], cc_value[16];
+    char octave[16], control_values[FM_STANDARD_HOME_CONTROL_COUNT][16];
+    const char *note_value = "--";
+    const char *cc_number_value = "--", *cc_value_value = "--";
+    const char *control_value_ptrs[FM_STANDARD_HOME_CONTROL_COUNT];
+
+    if (starter.dev_state.note >= FM_MIDI_NOTE_MIN) {
+        starter_int_text(starter.dev_state.note, note);
+        fm_keyboard_note_name(starter.dev_state.note, note_name);
+        note_value = note;
+    } else {
+        note_name[0] = '-'; note_name[1] = '-'; note_name[2] = 0;
+    }
+    starter_int_text((int32_t)(plat_master() * 100u / 4096u), master);
+    starter_int_text(starter.dev_state.octave, octave);
+    if (starter.cc_seen) {
+        starter_int_text(starter.cc_number, cc_number);
+        starter_int_text(starter.cc_value, cc_value);
+        cc_number_value = cc_number;
+        cc_value_value = cc_value;
+    }
+    for (uint32_t role = 0u;
+         role < FM_STANDARD_HOME_CONTROL_COUNT; ++role) {
+        starter_int_text(starter.encoders[role], control_values[role]);
+        control_value_ptrs[role] = control_values[role];
+    }
+    fm_standard_render_home(&starter_render_ops,
+        &(FmHomeRenderModel){
+            .descriptor = &starter_home_descriptor,
+            .note = note_value,
+            .note_name = note_name,
+            .note_active = starter.dev_state.note >= FM_MIDI_NOTE_MIN,
+            .master = master,
+            .control_values = {
+                control_value_ptrs[0], control_value_ptrs[1],
+                control_value_ptrs[2], control_value_ptrs[3],
+                control_value_ptrs[4], control_value_ptrs[5],
+                control_value_ptrs[6]
+            },
+            .cc_number = cc_number_value,
+            .cc_value = cc_value_value,
+            .cc_active = starter.cc_seen,
+            .octave = octave,
+            .arp = starter.arp.active ? "UP" : "OFF",
+            .arp_active = starter.arp.active
+        });
+}
+
 static void starter_draw(void)
 {
     uint32_t signature = 2166136261u;
@@ -666,6 +724,9 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter.fx.active);
     signature = fm_display_signature_mix(signature, starter.calibration.page);
     signature = fm_display_signature_mix(signature, starter.main_output.db);
+    signature = fm_display_signature_mix(signature, starter.cc_seen);
+    signature = fm_display_signature_mix(signature, starter.cc_number);
+    signature = fm_display_signature_mix(signature, starter.cc_value);
     for (uint32_t index = 0u; index < NE; ++index)
         signature = fm_display_signature_mix(signature,
                                              (uint32_t)starter.encoders[index]);
@@ -712,15 +773,7 @@ static void starter_draw(void)
         return;
     }
     if (starter.pages.active_id == FM_PAGE_NONE) {
-        cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
-        cv_rect(4, 4, 232, 232, C_GRAY);
-        cv_text(16, 28, &FONT_B, APP_NAME, C_HI);
-        cv_text(16, 64, &FONT_XS, "FOUNDATION PRODUCT STARTER", C_WHITE);
-        cv_text(16, 92, &FONT_XS, "ALL STANDARD PAGES ACTIVE", C_WHITE);
-        cv_text(16, 126, &FONT_XS, "SAFE SILENCE / PRODUCT DSP", C_WHITE);
-        cv_text(16, 208, &FONT_XS, "SHORT: GLO FX EDIT ENV LFO", C_GRAY);
-        cv_text(16, 224, &FONT_XS, "SAVE REC SEQ  LONG EDIT: CREDITS", C_GRAY);
-        cv_blit(0, 0);
+        starter_draw_home();
         return;
     }
     if (starter.fx.active && fm_calibration_active(&starter.calibration)) {

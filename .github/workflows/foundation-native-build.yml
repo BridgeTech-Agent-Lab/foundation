@@ -124,6 +124,8 @@ jobs:
             "$starter/starter-check/app.c"
           grep -Fq 'fm_standard_render_credits' \
             "$starter/starter-check/app.c"
+          grep -Fq 'fm_standard_render_home' \
+            "$starter/starter-check/app.c"
           grep -Fq '#include "framework/page.h"' \
             "$starter/starter-check/app.c"
           grep -Fq 'fm_page_controller_select' \
@@ -227,6 +229,10 @@ jobs:
           python3 tools/check_unity_sources.py \
             --app "$starter/starter-check/app.c" \
             --framework-dir "$starter/framework"
+          test -s "$starter/framework/render.h"
+          grep -Fq 'FmHomeDescriptor' "$starter/framework/render.h"
+          grep -Fq 'FmHomeRenderModel' "$starter/framework/render.h"
+          grep -Fq 'fm_standard_render_home' "$starter/framework/render.h"
           test -s "$starter/framework/touch.h"
           test -s "$starter/framework/calibration.h"
           grep -Fq 'FmCalibrationDescriptor' "$starter/framework/calibration.h"
@@ -760,6 +766,11 @@ jobs:
           grep -Fq 'fm_page_controller_page_count' foundation/framework/page.h
           test -s foundation/framework/render.h
           grep -Fq 'fm_standard_render_credits' foundation/framework/render.h
+          grep -Fq 'fm_standard_render_home' foundation/framework/render.h
+          grep -Fq 'FmHomeDescriptor' foundation/framework/render.h
+          grep -Fq 'FmHomeRenderModel' foundation/framework/render.h
+          grep -Fq 'fm_standard_render_home(&foundation_render_ops' \
+            foundation/app.c
           grep -Fq 'fm_standard_render_midi' foundation/framework/render.h
           grep -Fq 'fm_standard_render_main_output' foundation/framework/render.h
           grep -Fq 'fm_standard_render_lfo' foundation/framework/render.h
