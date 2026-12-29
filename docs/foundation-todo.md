@@ -168,6 +168,13 @@ Foundation native build before the Foundation package is built.
   for HOME plus each available short-page family. This is queued hardening and
   need not be included in the next Foundation release unless selected for that
   release.
+- [ ] Add an optional decoration/raster hook to the standard family renderer,
+  modeled after the existing Credits decoration callback. The shared family
+  layout, navigation, and text contract must remain Foundation-owned; products
+  may supply an optional asset-backed decoration without replacing the renderer
+  with a product-local page. Keep raster assets capability-gated and excluded
+  at build time when unused, and add host coverage for decorated and undecorated
+  family pages. This is queued hardening for a future Foundation release.
 - [x] Make the OCT−/OCT+ behavior a declared product policy so short-press
   MIDI/FX pages can preserve it while long-press informational pages can
   remain intentionally limited. The page descriptor carries the policy as a
