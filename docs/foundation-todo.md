@@ -160,6 +160,14 @@ Foundation native build before the Foundation package is built.
   starter. GLO, FX, and SEQ can each jump directly to the other two families;
   destinations open on page one and HOME returns to root. Products may suppress
   a route only through an explicit conformance exception.
+- [ ] Harden the standard short-page LED affordance. HOME and every active
+  short-press family must illuminate all enabled short-page entry buttons so
+  the complete available navigation graph remains visible. Drive availability
+  from the capability manifest, keep Credits/DEV/Easter eggs and explicitly
+  product-specific actions as separate exceptions, and add starter host tests
+  for HOME plus each available short-page family. This is queued hardening and
+  need not be included in the next Foundation release unless selected for that
+  release.
 - [x] Make the OCT−/OCT+ behavior a declared product policy so short-press
   MIDI/FX pages can preserve it while long-press informational pages can
   remain intentionally limited. The page descriptor carries the policy as a

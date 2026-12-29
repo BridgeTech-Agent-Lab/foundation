@@ -314,6 +314,18 @@ GLO, FX, and SEQ each jump directly to the other two families, each destination
 opens on page one, and HOME returns to root. This routing behavior is part of
 the bootstrap contract, not a product-specific convenience.
 
+### Standard short-page LED affordance
+
+Foundation hardening must make every available short-press family visibly
+reachable from every other available short-press family. On HOME, all enabled
+short-page entry buttons glow. While any short-page family is active, its entry
+button and every other enabled short-page entry button remain illuminated so
+the complete short-press graph is discoverable. Capability manifests determine
+which family buttons are available; Credits, DEV, Easter eggs, and explicitly
+product-specific actions remain separate modal or exception policies. This is
+currently a queued hardening item, not a requirement for the next Foundation
+release unless it is intentionally included.
+
 New products should prefer `FmPageController` and its
 `fm_page_controller_*()` helpers. The controller centralizes selecting a page
 from a pressed entry button, consuming the declared exit button, exposing the
